@@ -5,7 +5,9 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.db import creeaza_motor
+from app.models import Document, Import, RandImport, Utilizator
 from tests.db.baze import baza_temporara, migreaza, url_test
+from tests.db.fabrici import adauga, document, import_, rand, utilizator
 
 
 @pytest.fixture(scope="session")
@@ -27,3 +29,23 @@ def sesiune(motor: Engine) -> Iterator[Session]:
                 yield s
         finally:
             tranzactie.rollback()
+
+
+@pytest.fixture
+def operator(sesiune: Session) -> Utilizator:
+    return adauga(sesiune, utilizator())
+
+
+@pytest.fixture
+def doc(sesiune: Session, operator: Utilizator) -> Document:
+    return adauga(sesiune, document(operator))
+
+
+@pytest.fixture
+def imp(sesiune: Session, doc: Document) -> Import:
+    return adauga(sesiune, import_(doc))
+
+
+@pytest.fixture
+def rand_salvat(sesiune: Session, imp: Import) -> RandImport:
+    return adauga(sesiune, rand(imp))

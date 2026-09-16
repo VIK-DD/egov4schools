@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
@@ -83,7 +84,7 @@ def _enum(tip: type[StrEnum], nume: str) -> Enum:
         name=nume,
         native_enum=False,
         length=16,
-        create_constraint=False,
+        create_constraint=True,
         values_callable=lambda membri: [m.value for m in membri],
     )
 
@@ -114,9 +115,12 @@ def _lista_text() -> MappedColumn[Any]:
 
 class Utilizator(Base):
     __tablename__ = "utilizatori"
+    __table_args__ = (
+        CheckConstraint("email = lower(email) AND position('@' in email) > 1", name="email_valid"),
+    )
 
     id: Mapped[uuid.UUID] = _id_uuid()
-    email: Mapped[str]
+    email: Mapped[str] = mapped_column(unique=True)
     nume: Mapped[str]
     parola_hash: Mapped[str]
     rol: Mapped[Rol] = mapped_column(_enum(Rol, "rol"))
@@ -128,6 +132,10 @@ class Utilizator(Base):
 
 class SesiuneAutentificare(Base):
     __tablename__ = "sesiuni_autentificare"
+    __table_args__ = (
+        CheckConstraint("length(token_hash) = 32", name="token_sha256"),
+        CheckConstraint("expira_la > creat_la", name="expira_dupa_creare"),
+    )
 
     token_hash: Mapped[bytes] = mapped_column(primary_key=True)
     utilizator_id: Mapped[uuid.UUID] = mapped_column(
