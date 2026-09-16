@@ -4,6 +4,11 @@ dist/
 .DS_Store
 .vite/
 
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
 # MUD este copiat din node_modules la fiecare install/dev/build
 public/mud/
 
