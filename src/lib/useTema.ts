@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 
 export type Tema = 'light' | 'dark'
 
@@ -21,7 +21,8 @@ function temaInitiala(): Tema {
 export function useTema() {
   const [tema, setTema] = useState<Tema>(temaInitiala)
 
-  useEffect(() => {
+  // Layout effect: the attribute must land inside the view-transition update callback.
+  useLayoutEffect(() => {
     document.documentElement.setAttribute('data-theme', tema)
     try {
       localStorage.setItem(CHEIE, tema)

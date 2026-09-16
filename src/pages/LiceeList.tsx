@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
 import type { Dataset, Liceu, Limba, Profil } from '../lib/types'
 import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune } from '../lib/types'
 import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
@@ -15,7 +16,12 @@ interface Props {
   date: Dataset
 }
 
-export default function LiceeList({ date }: Props) {
+export default function LiceeList() {
+  useTitlu('Licee')
+  return <CuDate>{(date) => <Lista date={date} />}</CuDate>
+}
+
+function Lista({ date }: Props) {
   const [cautare, setCautare] = useState('')
   const [raion, setRaion] = useState('')
   const [profiluri, setProfiluri] = useState<Profil[]>([])
@@ -65,13 +71,11 @@ export default function LiceeList({ date }: Props) {
 
   return (
     <>
-      <div className="continut titlu">
-        <p className="titlu__fir">Acasă / Licee</p>
-        <h1 className="titlu__h1">Licee din Republica Moldova</h1>
-        <p className="titlu__sub">
-          {numar(date.licee.length)} de licee · rezultate BAC {date.sesiuni.at(-1)} · date MEC/ANCE
-        </p>
-      </div>
+      <TitluPagina
+        fir={[{ eticheta: 'Licee' }]}
+        titlu="Licee din Republica Moldova"
+        sub={`${numar(date.licee.length)} de licee · rezultate BAC ${date.sesiuni.at(-1)} · date MEC/ANCE`}
+      />
 
       <div className="continut lista">
         <aside className="filtre" aria-label="Filtre">

@@ -7,6 +7,12 @@
 :root {
   --continut-max: 1440px;
   --gutter: var(--spacing-80);
+
+  /* Motion derives from MUD's component timing so the app moves like the system does. */
+  --miscare-scurta: var(--button-container-transition-duration);
+  --miscare-medie: calc(var(--button-container-transition-duration) * 2);
+  --miscare-lunga: calc(var(--button-container-transition-duration) * 3);
+  --miscare-curba: var(--button-container-transition-timing-function);
 }
 
 * { box-sizing: border-box; }
@@ -33,6 +39,94 @@ body {
   padding-inline: var(--gutter);
 }
 
+/* ---------- utilitare ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sari-la-continut {
+  position: absolute;
+  inset-inline-start: var(--spacing-16);
+  top: var(--spacing-16);
+  z-index: 100;
+  padding: var(--spacing-8) var(--spacing-16);
+  border-radius: var(--border-radius-8);
+  background: var(--color-background-brand-default);
+  color: var(--color-text-base-inverse-on-color);
+  transform: translateY(-200%);
+}
+.sari-la-continut:focus-visible { transform: none; }
+
+:where(a, button, input, select, [tabindex]):focus-visible {
+  outline: var(--border-width-2) solid var(--color-border-brand-default);
+  outline-offset: var(--spacing-2);
+}
+
+.pagina { flex: 1 0 auto; }
+.sectiune { padding-block: var(--spacing-56) var(--spacing-24); }
+
+/* ---------- buton ---------- */
+
+.buton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  padding: var(--spacing-12) var(--spacing-20);
+  border: var(--border-width-1) solid transparent;
+  border-radius: var(--border-radius-8);
+  font: inherit;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--miscare-scurta) var(--miscare-curba),
+    border-color var(--miscare-scurta) var(--miscare-curba),
+    transform var(--miscare-scurta) var(--miscare-curba);
+}
+.buton:active { transform: scale(0.97); }
+.buton:disabled, .buton[aria-disabled='true'] { opacity: 0.4; cursor: default; transform: none; }
+
+.buton--primar {
+  background: var(--color-background-brand-default);
+  color: var(--color-text-base-inverse-on-color);
+}
+.buton--primar:hover { background: var(--color-background-brand-default-hover); }
+.buton--primar:active { background: var(--color-background-brand-default-active); }
+
+.buton--secundar {
+  background: var(--color-background-base-default);
+  border-color: var(--color-border-base-default);
+  color: var(--color-text-base-default);
+}
+.buton--secundar:hover { background: var(--color-background-base-secondary); }
+
+.buton--mare {
+  padding: var(--spacing-16) var(--spacing-32);
+  border-radius: var(--border-radius-12);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+}
+
+.legatura {
+  color: var(--color-text-brand-default);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.legatura:hover { text-decoration: underline; text-underline-offset: var(--spacing-4); }
+
 /* ---------- antet ---------- */
 
 .antet {
@@ -42,6 +136,7 @@ body {
   background: var(--color-background-base-default);
   border-bottom: var(--border-width-1) solid var(--color-border-base-default);
 }
+html[data-tranzitie='pagina'] .antet { view-transition-name: antet; }
 
 .antet__interior {
   display: flex;
@@ -52,9 +147,17 @@ body {
 
 .antet__marca {
   font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-base-default);
   text-decoration: none;
+}
+
+.antet__zona {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-40);
 }
 
 .antet__nav {
@@ -65,41 +168,100 @@ body {
 }
 
 .antet__link {
+  position: relative;
   font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-base-secondary);
   text-decoration: none;
+  transition: color var(--miscare-scurta) var(--miscare-curba);
 }
-
+.antet__link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--spacing-4) * -1);
+  height: var(--border-width-2);
+  border-radius: var(--border-radius-full);
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--miscare-medie) var(--miscare-curba);
+}
 .antet__link:hover { color: var(--color-text-base-default); }
 .antet__link[aria-current='page'] { color: var(--color-text-brand-default); }
+.antet__link[aria-current='page']::after { transform: scaleX(1); }
+
+.antet__meniu {
+  display: none;
+  margin-inline-start: auto;
+  padding: var(--spacing-12);
+  border: 0;
+  border-radius: var(--border-radius-8);
+  background: transparent;
+  color: var(--color-text-base-default);
+  cursor: pointer;
+}
+.antet__meniu-linie,
+.antet__meniu-linie::before,
+.antet__meniu-linie::after {
+  display: block;
+  width: var(--spacing-20);
+  height: var(--border-width-2);
+  border-radius: var(--border-radius-full);
+  background: currentColor;
+  transition: transform var(--miscare-medie) var(--miscare-curba), opacity var(--miscare-scurta);
+}
+.antet__meniu-linie { position: relative; }
+.antet__meniu-linie::before,
+.antet__meniu-linie::after { content: ''; position: absolute; }
+.antet__meniu-linie::before { transform: translateY(calc(var(--spacing-6) * -1)); }
+.antet__meniu-linie::after { transform: translateY(var(--spacing-6)); }
+.antet__meniu[aria-expanded='true'] .antet__meniu-linie { background: transparent; }
+.antet__meniu[aria-expanded='true'] .antet__meniu-linie::before { transform: rotate(45deg); background: currentColor; }
+.antet__meniu[aria-expanded='true'] .antet__meniu-linie::after { transform: rotate(-45deg); background: currentColor; }
 
 /* ---------- comutator de temă ---------- */
 
 .tema {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--spacing-2);
   padding: var(--spacing-4);
   border-radius: var(--border-radius-full);
   background: var(--color-background-base-secondary);
 }
 
+.tema__indicator {
+  position: absolute;
+  top: var(--spacing-4);
+  bottom: var(--spacing-4);
+  inset-inline-start: var(--spacing-4);
+  width: calc(50% - var(--spacing-4) - var(--spacing-2) / 2);
+  border: var(--border-width-1) solid var(--color-border-base-default);
+  border-radius: var(--border-radius-full);
+  background: var(--color-background-base-default);
+  transition: transform var(--miscare-medie) var(--miscare-curba);
+}
+.tema[data-tema='dark'] .tema__indicator {
+  transform: translateX(calc(100% + var(--spacing-2)));
+}
+
 .tema__optiune {
+  position: relative;
   border: 0;
   cursor: pointer;
   padding: var(--spacing-6) var(--spacing-12);
   border-radius: var(--border-radius-full);
   background: transparent;
   color: var(--color-text-base-secondary);
+  font: inherit;
   font-size: var(--font-size-14);
-  line-height: 1;
+  line-height: var(--line-height-20);
+  transition: color var(--miscare-scurta) var(--miscare-curba);
 }
-
-.tema__optiune[aria-pressed='true'] {
-  background: var(--color-background-base-default);
-  border: var(--border-width-1) solid var(--color-border-base-default);
-  color: var(--color-text-base-default);
-}
+.tema__optiune:hover { color: var(--color-text-base-default); }
+.tema__optiune[aria-pressed='true'] { color: var(--color-text-base-default); }
 
 /* ---------- bara de avertisment pentru date demonstrative ---------- */
 
@@ -120,15 +282,58 @@ body {
 /* ---------- titlu de pagină ---------- */
 
 .titlu { padding-block: var(--spacing-48) var(--spacing-32); }
-.titlu__fir { font-size: var(--font-size-12); color: var(--color-text-base-secondary); }
+.titlu__interior { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-24); }
+.titlu__text { min-width: 0; }
+.titlu__actiuni { display: flex; gap: var(--spacing-12); flex-shrink: 0; }
+
+.titlu__fir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-text-base-secondary);
+}
+.titlu__fir li + li::before { content: '/'; margin-inline-end: var(--spacing-8); }
+.titlu__fir a { color: inherit; text-decoration: none; }
+.titlu__fir a:hover { color: var(--color-text-base-default); text-decoration: underline; }
+
 .titlu__h1 {
-  margin: var(--spacing-8) 0 var(--spacing-8);
+  margin: var(--spacing-8) 0;
   font-size: var(--font-size-32);
   line-height: var(--line-height-40);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -1px;
 }
-.titlu__sub { margin: 0; color: var(--color-text-base-secondary); font-size: var(--font-size-16); }
+.titlu__sub {
+  margin: 0;
+  color: var(--color-text-base-secondary);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+}
+
+/* ---------- stări de încărcare ---------- */
+
+.stare {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-12);
+  padding-block: var(--spacing-80);
+  color: var(--color-text-base-secondary);
+}
+.stare__spinner {
+  width: var(--spacing-24);
+  height: var(--spacing-24);
+  border: var(--border-width-2) solid var(--color-border-base-default);
+  border-top-color: var(--color-border-brand-default);
+  border-radius: var(--border-radius-full);
+  animation: roteste calc(var(--miscare-lunga) * 2) linear infinite;
+}
+@keyframes roteste { to { transform: rotate(1turn); } }
 
 /* ---------- aranjare listă ---------- */
 
@@ -258,6 +463,65 @@ body {
   .rand td:first-child { border-radius: var(--border-radius-12) var(--border-radius-12) 0 0; }
   .rand td:last-child { border-radius: 0 0 var(--border-radius-12) var(--border-radius-12); }
   .tabel th.num, .tabel td.num { text-align: start; }
-  .antet__nav { gap: var(--spacing-16); }
   .subsol__interior { flex-direction: column; gap: var(--spacing-8); }
+  .titlu__interior { flex-direction: column; align-items: flex-start; }
+
+  .antet__interior { flex-wrap: wrap; gap: 0; padding-block: var(--spacing-12); }
+  .antet__meniu { display: inline-flex; }
+  .antet__zona {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-8) var(--spacing-16);
+  }
+  .antet__zona[data-deschis] {
+    display: flex;
+    animation: apare-sus var(--miscare-medie) var(--miscare-curba);
+  }
+  .antet__nav { flex-direction: column; align-items: stretch; align-self: stretch; gap: 0; margin: 0; }
+  .antet__link { padding-block: var(--spacing-12); font-size: var(--font-size-16); }
+  .antet__link::after { display: none; }
+}
+
+/* ---------- mișcare ---------- */
+
+@keyframes apare-sus {
+  from { opacity: 0; transform: translateY(calc(var(--spacing-8) * -1)); }
+}
+
+/* page navigation: cross-fade content, keep the sticky header still */
+html[data-tranzitie='pagina']::view-transition-old(root),
+html[data-tranzitie='pagina']::view-transition-new(root) {
+  animation-duration: var(--miscare-medie);
+  animation-timing-function: var(--miscare-curba);
+}
+html[data-tranzitie='pagina']::view-transition-group(antet),
+html[data-tranzitie='pagina']::view-transition-new(antet) { animation: none; }
+html[data-tranzitie='pagina']::view-transition-old(antet) { display: none; }
+
+/* theme switch: the new theme grows as a circle from the toggle */
+html[data-tranzitie='tema']::view-transition-old(root),
+html[data-tranzitie='tema']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-tranzitie='tema']::view-transition-new(root) {
+  animation: dezvaluie calc(var(--miscare-lunga) + var(--miscare-medie)) var(--miscare-curba);
+}
+@keyframes dezvaluie {
+  from { clip-path: circle(0 at var(--tranzitie-x, 100%) var(--tranzitie-y, 0)); }
+  to { clip-path: circle(var(--tranzitie-raza, 150vmax) at var(--tranzitie-x, 100%) var(--tranzitie-y, 0)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
