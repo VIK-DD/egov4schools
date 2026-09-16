@@ -1,10 +1,12 @@
 import Antet from './components/Antet'
 import BandaDemo from './components/BandaDemo'
 import Subsol from './components/Subsol'
+import TavaComparatie from './components/TavaComparatie'
 import { DateProvider } from './lib/date'
 import { Router, useRuta } from './lib/router'
 import { useTema } from './lib/useTema'
 import Acasa from './pages/Acasa'
+import Comparatie from './pages/Comparatie'
 import LiceeList from './pages/LiceeList'
 import Negasit from './pages/Negasit'
 
@@ -24,6 +26,7 @@ export default function App() {
             <Pagina />
           </main>
           <Subsol />
+          <TavaComparatie />
         </div>
       </DateProvider>
     </Router>
@@ -38,6 +41,8 @@ function Pagina() {
       return <Acasa />
     case 'licee':
       return <LiceeList key={versiune} />
+    case 'comparatie':
+      return <Comparatie />
     default:
       return <Negasit />
   }

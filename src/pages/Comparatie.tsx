@@ -1,0 +1,300 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
+import { MAX_COMPARATIE, comuta, elimina, inlocuieste, useSelectie } from '../lib/comparatie'
+import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
+import { Legatura, scrieParametri, useRuta } from '../lib/router'
+import { acord, ultimulAn } from '../lib/statistici'
+import type { Dataset, Liceu, Sesiune } from '../lib/types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL } from '../lib/types'
+
+const ANI_EVOLUTIE = 4
+
+export default function Comparatie() {
+  useTitlu('Comparație')
+  return <CuDate>{(date) => <Continut date={date} />}</CuDate>
+}
+
+function Continut({ date }: { date: Dataset }) {
+  const { cautare } = useRuta()
+  const selectie = useSelectie()
+  const an = ultimulAn(date)
+  const anStart = Math.max(Math.min(...date.sesiuni), an - ANI_EVOLUTIE)
+
+  // A shared link wins over whatever this browser had selected before.
+  const dinUrl = useRef(cautare.get('licee'))
+  useEffect(() => {
+    if (dinUrl.current) inlocuieste(dinUrl.current.split(',').filter(Boolean))
+  }, [])
+
+  useEffect(() => {
+    const p = new URLSearchParams()
+    if (selectie.length) p.set('licee', selectie.join(','))
+    scrieParametri(p)
+  }, [selectie])
+
+  const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
+  const licee = selectie.map((id) => dupaId.get(id)).filter((l): l is Liceu => Boolean(l))
+  const libere = MAX_COMPARATIE - licee.length
+
+  const din = (l: Liceu, a: number) => l.sesiuni.find((s) => s.an === a)
+  const curente = licee.map((l) => din(l, an))
+
+  return (
+    <>
+      <TitluPagina
+        fir={[{ eticheta: 'Comparație' }]}
+        titlu="Comparație"
+        sub={
+          licee.length
+            ? `${acord(licee.length, 'instituție selectată', 'instituții selectate')} · sesiunea ${an}`
+            : `Alege până la ${MAX_COMPARATIE} licee și vezi-le alăturat`
+        }
+      />
+
+      <div className="continut comparatie">
+        {licee.length === 0 ? (
+          <div className="gol">
+            <p>Nu ai ales încă niciun liceu. Caută mai jos sau apasă „Compară” în lista de licee.</p>
+            <Adauga date={date} exclus={selectie} />
+            <Legatura className="legatura" la="/licee">
+              Deschide lista de licee →
+            </Legatura>
+          </div>
+        ) : (
+          <div className="comparatie__derulare">
+            <table className="comparatie__tabel">
+              <caption className="sr-only">Comparație între licee, sesiunea {an}</caption>
+              <thead>
+                <tr>
+                  <td />
+                  {licee.map((l, i) => (
+                    <th key={l.id} scope="col">
+                      <div className={`comparatie__card${i === 0 ? ' comparatie__card--principal' : ''}`}>
+                        <Legatura className="comparatie__nume" la={`/liceu/${encodeURIComponent(l.id)}`}>
+                          {l.denumire}
+                        </Legatura>
+                        <span className="comparatie__loc">
+                          {l.localitate === l.raion ? l.raion : `${l.localitate}, ${l.raion}`}
+                        </span>
+                        <button type="button" className="comparatie__elimina" onClick={() => elimina(l.id)}>
+                          Elimină<span className="sr-only"> {l.denumire}</span>
+                        </button>
+                      </div>
+                    </th>
+                  ))}
+                  {Array.from({ length: libere }, (_, i) => (
+                    <td key={`liber-${i}`}>{i === 0 && <Adauga date={date} exclus={selectie} compact />}</td>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <Rand
+                  eticheta={`Media BAC ${an}`}
+                  valori={curente.map((s) => s?.mediaExamen)}
+                  format={medie}
+                  evidentiaza
+                  mare
+                  libere={libere}
+                />
+                <Rand
+                  eticheta="Rata de promovare"
+                  valori={curente.map((s) => s?.rataPromovare)}
+                  format={(v) => procent(v, 0)}
+                  evidentiaza
+                  libere={libere}
+                />
+                <Rand
+                  eticheta={`Absolvenți ${an}`}
+                  valori={curente.map((s) => s?.candidati)}
+                  format={numar}
+                  evidentiaza
+                  insigna="cel mai mare"
+                  libere={libere}
+                />
+                <Rand
+                  eticheta="Diferența dintre note"
+                  valori={curente.map((s) => s?.diferenta ?? undefined)}
+                  format={diferenta}
+                  libere={libere}
+                />
+                <RandText
+                  eticheta="Profil"
+                  valori={licee.map((l) => l.profiluri.map((p) => ETICHETE_PROFIL[p]).join(', '))}
+                  libere={libere}
+                />
+                <RandText
+                  eticheta="Limba de instruire"
+                  valori={licee.map((l) => l.limbi.map((x) => ETICHETE_LIMBA[x]).join(', '))}
+                  libere={libere}
+                />
+                <tr>
+                  <th scope="row">
+                    Evoluție {anStart} → {an}
+                  </th>
+                  {licee.map((l) => (
+                    <td key={l.id}>
+                      <Evolutie de={din(l, anStart)} la={din(l, an)} />
+                    </td>
+                  ))}
+                  <Libere n={libere} />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <p className="comparatie__nota">
+          „Cel mai bun” marchează doar valoarea cea mai mare de pe rând. Media nu măsoară singură
+          calitatea predării — citește-o împreună cu numărul de absolvenți.{' '}
+          <Legatura className="legatura" la="/metodologie">
+            Limitările datelor →
+          </Legatura>
+        </p>
+      </div>
+    </>
+  )
+}
+
+function Libere({ n }: { n: number }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <td key={i} aria-hidden="true" />
+      ))}
+    </>
+  )
+}
+
+function Rand({
+  eticheta,
+  valori,
+  format,
+  evidentiaza = false,
+  insigna = 'cel mai bun',
+  mare = false,
+  libere,
+}: {
+  eticheta: string
+  valori: (number | undefined)[]
+  format: (v: number) => string
+  evidentiaza?: boolean
+  insigna?: string
+  mare?: boolean
+  libere: number
+}) {
+  const definite = valori.filter((v): v is number => v !== undefined)
+  const maxim = evidentiaza && definite.length > 1 ? Math.max(...definite) : undefined
+  const unic = maxim !== undefined && definite.filter((v) => v === maxim).length === 1
+
+  return (
+    <tr>
+      <th scope="row">{eticheta}</th>
+      {valori.map((v, i) => (
+        <td key={i}>
+          <span className="comparatie__valoare">
+            <span className={mare ? 'comparatie__cifra comparatie__cifra--mare' : 'comparatie__cifra'}>
+              {v === undefined ? '—' : format(v)}
+            </span>
+            {unic && v === maxim && <span className="insigna insigna--pozitiv">{insigna}</span>}
+          </span>
+        </td>
+      ))}
+      <Libere n={libere} />
+    </tr>
+  )
+}
+
+function RandText({ eticheta, valori, libere }: { eticheta: string; valori: string[]; libere: number }) {
+  return (
+    <tr>
+      <th scope="row">{eticheta}</th>
+      {valori.map((v, i) => (
+        <td key={i}>
+          <span className="comparatie__cifra">{v || '—'}</span>
+        </td>
+      ))}
+      <Libere n={libere} />
+    </tr>
+  )
+}
+
+function Evolutie({ de, la }: { de?: Sesiune; la?: Sesiune }) {
+  if (!de || !la) return <span className="comparatie__cifra">—</span>
+  const d = Math.round((la.mediaExamen - de.mediaExamen) * 100) / 100
+  const ton = d > 0 ? 'pozitiv' : d < 0 ? 'negativ' : 'neutru'
+  return (
+    <span className={`insigna insigna--mare insigna--${ton}`}>
+      {diferenta(d)}
+      <span className="sr-only"> puncte față de {de.an}</span>
+    </span>
+  )
+}
+
+function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: string[]; compact?: boolean }) {
+  const [q, setQ] = useState('')
+  const [deschis, setDeschis] = useState(false)
+  const id = compact ? 'adauga-compact' : 'adauga'
+
+  const rezultate = useMemo(() => {
+    const cheie = cheieCautare(q)
+    if (!cheie) return []
+    return date.licee
+      .filter((l) => !exclus.includes(l.id))
+      .filter((l) => cheieCautare(`${l.denumire} ${l.localitate} ${l.raion}`).includes(cheie))
+      .slice(0, 6)
+  }, [q, date.licee, exclus])
+
+  const vizibil = deschis && Boolean(q.trim())
+  let lista: ReactNode = null
+  if (vizibil) {
+    lista = rezultate.length ? (
+      <ul id={`${id}-lista`} className="adauga__lista">
+        {rezultate.map((l) => (
+          <li key={l.id}>
+            <button
+              type="button"
+              className="adauga__optiune"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                comuta(l.id)
+                setQ('')
+              }}
+            >
+              <span>{l.denumire}</span>
+              <span className="adauga__loc">{l.raion}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p id={`${id}-lista`} className="adauga__lista adauga__gol">
+        Niciun rezultat pentru „{q.trim()}”
+      </p>
+    )
+  }
+
+  return (
+    <div className={`adauga${compact ? ' adauga--compact' : ''}`}>
+      <label className="adauga__eticheta" htmlFor={`${id}-camp`}>
+        + Adaugă un liceu
+      </label>
+      <input
+        id={`${id}-camp`}
+        className="camp"
+        type="search"
+        value={q}
+        placeholder="caută după denumire"
+        autoComplete="off"
+        aria-expanded={vizibil}
+        aria-controls={`${id}-lista`}
+        onFocus={() => setDeschis(true)}
+        onBlur={() => setDeschis(false)}
+        onChange={(e) => {
+          setQ(e.target.value)
+          setDeschis(true)
+        }}
+      />
+      {lista}
+    </div>
+  )
+}
