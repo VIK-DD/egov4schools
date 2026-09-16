@@ -37,10 +37,28 @@ function potriveste(cale: string): Ruta {
 interface Locatie {
   ruta: Ruta
   cautare: URLSearchParams
+  /** Bumps on every navigation, so pages can reset local state even when the path is unchanged. */
+  versiune: number
 }
 
+let versiune = 0
+
 function citeste(): Locatie {
-  return { ruta: potriveste(location.pathname), cautare: new URLSearchParams(location.search) }
+  versiune += 1
+  return {
+    ruta: potriveste(location.pathname),
+    cautare: new URLSearchParams(location.search),
+    versiune,
+  }
+}
+
+/** Mirrors UI state into the query string without triggering a navigation. */
+export function scrieParametri(parametri: URLSearchParams) {
+  const qs = parametri.toString()
+  const url = `${location.pathname}${qs ? `?${qs}` : ''}${location.hash}`
+  if (url !== `${location.pathname}${location.search}${location.hash}`) {
+    history.replaceState(history.state, '', url)
+  }
 }
 
 type Navigheaza = (tinta: string, optiuni?: { inlocuieste?: boolean }) => void

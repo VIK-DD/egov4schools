@@ -31,13 +31,13 @@ export default function App() {
 }
 
 function Pagina() {
-  const { ruta, cautare } = useRuta()
+  const { ruta, versiune } = useRuta()
 
   switch (ruta.nume) {
     case 'acasa':
       return <Acasa />
     case 'licee':
-      return <LiceeList key={cautare.toString()} />
+      return <LiceeList key={versiune} />
     default:
       return <Negasit />
   }
