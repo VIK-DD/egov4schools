@@ -79,6 +79,33 @@ export function clasament(licee: Liceu[]): Liceu[] {
   )
 }
 
+/** Candidate-weighted national average per subject for one session. */
+export function mediiPeDiscipline(date: Dataset, an: number): Map<string, number> {
+  const sume = new Map<string, { suma: number; ponderi: number }>()
+  for (const l of date.licee) {
+    const s = l.sesiuni.find((x) => x.an === an)
+    if (!s?.discipline) continue
+    for (const d of s.discipline) {
+      const acum = sume.get(d.disciplina) ?? { suma: 0, ponderi: 0 }
+      acum.suma += d.medie * s.candidati
+      acum.ponderi += s.candidati
+      sume.set(d.disciplina, acum)
+    }
+  }
+  return new Map([...sume].map(([nume, { suma, ponderi }]) => [nume, suma / ponderi]))
+}
+
+/** 1-based national rank by exam average in a session; ties share the better rank. */
+export function locInClasament(date: Dataset, id: string, an: number): { loc: number; din: number } | null {
+  const medii = date.licee.flatMap((l) => {
+    const s = l.sesiuni.find((x) => x.an === an)
+    return s ? [{ id: l.id, medie: s.mediaExamen }] : []
+  })
+  const proprie = medii.find((m) => m.id === id)
+  if (!proprie) return null
+  return { loc: medii.filter((m) => m.medie > proprie.medie).length + 1, din: medii.length }
+}
+
 /** Romanian numeral agreement: 1 liceu, 19 licee, 20 de licee, 101 licee. */
 export function acord(n: number, singular: string, plural: string): string {
   if (n === 1) return `1 ${singular}`

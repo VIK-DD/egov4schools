@@ -1074,6 +1074,170 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
 .adauga__loc { color: var(--color-text-base-tertiary); white-space: nowrap; }
 .adauga__gol { padding: var(--spacing-12); font-size: var(--font-size-14); color: var(--color-text-base-secondary); }
 
+/* ---------- panouri comune ---------- */
+
+.panou {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-24);
+  border: var(--border-width-1) solid var(--color-border-base-default);
+  border-radius: var(--border-radius-12);
+  background: var(--color-background-base-default);
+}
+.panou--mic { gap: var(--spacing-12); padding: var(--spacing-20); }
+.panou__titlu {
+  margin: 0;
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-28);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.5px;
+}
+.panou__subtitlu { margin: 0; font-size: var(--font-size-16); line-height: var(--line-height-24); font-weight: var(--font-weight-medium); }
+.panou__sub { margin: 0; font-size: var(--font-size-12); line-height: var(--line-height-16); color: var(--color-text-base-tertiary); }
+.panou__text {
+  max-width: 720px;
+  margin: var(--spacing-8) 0 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--color-text-base-secondary);
+}
+.panou__text strong { color: var(--color-text-base-default); font-weight: var(--font-weight-semibold); }
+
+.campuri { display: flex; flex-direction: column; gap: var(--spacing-12); margin: 0; }
+.camp-info { display: flex; flex-direction: column; gap: var(--spacing-2); }
+.camp-info__eticheta { font-size: var(--font-size-12); line-height: var(--line-height-16); color: var(--color-text-base-tertiary); }
+.camp-info__valoare { margin: 0; font-size: var(--font-size-14); line-height: var(--line-height-20); color: var(--color-text-base-secondary); }
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-32);
+  border: var(--border-width-1) solid var(--color-border-base-default);
+  border-radius: var(--border-radius-12);
+  background: var(--color-background-base-default);
+  animation: apare-jos var(--miscare-lunga) var(--miscare-curba) both;
+}
+.grila--kpi { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.grila--kpi > .kpi:nth-child(2) { animation-delay: calc(var(--miscare-scurta) / 3); }
+.grila--kpi > .kpi:nth-child(3) { animation-delay: calc(var(--miscare-scurta) * 2 / 3); }
+.grila--kpi > .kpi:nth-child(4) { animation-delay: var(--miscare-scurta); }
+.kpi__valoare {
+  font-size: var(--font-size-32);
+  line-height: var(--line-height-40);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi__eticheta { font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: var(--font-weight-medium); color: var(--color-text-base-secondary); }
+.kpi__nota { font-size: var(--font-size-12); line-height: var(--line-height-16); color: var(--color-text-base-secondary); }
+.kpi__nota--slab { color: var(--color-text-base-tertiary); }
+
+/* ---------- fișa liceului ---------- */
+
+.fisa { display: flex; gap: var(--spacing-32); align-items: flex-start; padding-block: var(--spacing-8) var(--spacing-64); }
+.fisa__principal { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--spacing-32); min-width: 0; padding-top: var(--spacing-24); }
+.fisa__lateral {
+  position: sticky;
+  top: var(--spacing-96);
+  display: flex;
+  flex: 0 0 320px;
+  flex-direction: column;
+  gap: var(--spacing-16);
+}
+.fisa__spre-comparatie { align-self: center; }
+.fisa__sursa {
+  margin: 0;
+  padding: var(--spacing-16);
+  border-radius: var(--border-radius-8);
+  background: var(--color-background-base-secondary);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-text-base-secondary);
+}
+.fisa__sursa .legatura { font-size: inherit; line-height: inherit; }
+
+.buton--lat { width: 100%; padding: var(--spacing-16) var(--spacing-20); border-radius: var(--border-radius-8); }
+.buton--lat.buton--comparare:not([aria-pressed='true']) {
+  background: var(--color-background-brand-default);
+  color: var(--color-text-base-inverse-on-color);
+}
+.buton--lat.buton--comparare:not([aria-pressed='true']):hover { background: var(--color-background-brand-default-hover); }
+.buton--lat.buton--comparare[aria-pressed='true'] {
+  background: var(--color-background-brand-secondary);
+  color: var(--color-text-brand-on-secondary);
+}
+
+.bare {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-24);
+  margin: 0;
+  padding: var(--spacing-24) 0 0;
+  border-bottom: var(--border-width-1) solid var(--color-border-base-default);
+  list-style: none;
+}
+.bare__coloana { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: var(--spacing-8); min-width: 0; }
+.bare__valoare { font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.bare__bara {
+  display: block;
+  width: 100%;
+  height: calc(var(--spacing-40) + var(--h, 1) * var(--spacing-120));
+  border-radius: var(--border-radius-4) var(--border-radius-4) 0 0;
+  background: var(--color-background-brand-secondary-active);
+  transform-origin: bottom;
+  animation: creste-sus var(--miscare-lunga) var(--miscare-curba) both;
+  animation-delay: calc(var(--i, 0) * var(--miscare-scurta) / 3);
+}
+.bare__bara--curenta { background: var(--color-background-brand-default); }
+.bare__an { font-size: var(--font-size-12); line-height: var(--line-height-16); color: var(--color-text-base-tertiary); padding-bottom: var(--spacing-8); }
+
+.discipline { display: flex; flex-direction: column; gap: var(--spacing-12); margin: 0; padding: var(--spacing-20) 0 0; list-style: none; }
+.discipline__rand { display: grid; grid-template-columns: 180px minmax(0, 1fr) 44px; align-items: center; gap: var(--spacing-16); }
+.discipline__nume { font-size: var(--font-size-14); line-height: var(--line-height-20); color: var(--color-text-base-secondary); }
+.discipline__pista {
+  position: relative;
+  height: var(--spacing-12);
+  border-radius: var(--border-radius-full);
+  background: var(--color-background-base-secondary);
+}
+.discipline__bara {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-background-brand-default);
+  transform: scaleX(var(--w, 0));
+  transform-origin: left;
+  animation: creste-lat var(--miscare-lunga) var(--miscare-curba) both;
+  animation-delay: calc(var(--i, 0) * var(--miscare-scurta) / 3);
+}
+.discipline__national,
+.discipline__legenda {
+  display: inline-block;
+  width: var(--border-width-2);
+  height: var(--spacing-20);
+  border-radius: var(--border-radius-full);
+  background: var(--color-text-base-default);
+}
+.discipline__national {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x, 0) * 100%);
+  transform: translate(-50%, -50%);
+}
+.discipline__legenda { height: var(--spacing-12); vertical-align: middle; }
+.discipline__medie {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes creste-sus { from { transform: scaleY(0); } }
+@keyframes creste-lat { from { transform: scaleX(0); } }
+
 /* ---------- tava de comparație ---------- */
 
 .tava {
@@ -1154,6 +1318,12 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
     line-height: var(--line-height-16);
     color: var(--color-text-base-tertiary);
   }
+  .fisa { flex-direction: column; align-items: stretch; }
+  .fisa__lateral { position: static; flex-basis: auto; }
+  .fisa__principal { padding-top: 0; }
+  .bare { gap: var(--spacing-8); }
+  .discipline__rand { grid-template-columns: minmax(0, 1fr) 44px; row-gap: var(--spacing-6); }
+  .discipline__pista { grid-column: 1 / -1; grid-row: 2; }
   .rand__actiune { justify-content: stretch; }
   .rand__actiune .buton { flex: 1 1 auto; }
   .subsol__interior { flex-direction: column; gap: var(--spacing-8); }

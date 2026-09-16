@@ -111,6 +111,15 @@ function Continut({ date }: { date: Dataset }) {
                   insigna="cel mai mare"
                   libere={libere}
                 />
+                {curente.some((s) => s?.note910 !== undefined) && (
+                  <Rand
+                    eticheta="Note de 9 și 10"
+                    valori={curente.map((s) => s?.note910)}
+                    format={(v) => procent(v, 0)}
+                    evidentiaza
+                    libere={libere}
+                  />
+                )}
                 <Rand
                   eticheta="Diferența dintre note"
                   valori={curente.map((s) => s?.diferenta ?? undefined)}

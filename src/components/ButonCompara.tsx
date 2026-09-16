@@ -9,7 +9,7 @@ export default function ButonCompara({ liceu, mare = false }: { liceu: Liceu; ma
   return (
     <button
       type="button"
-      className={`buton buton--comparare${mare ? '' : ' buton--mic'}`}
+      className={`buton buton--comparare ${mare ? 'buton--mare buton--lat' : 'buton--mic'}`}
       aria-pressed={ales}
       aria-disabled={plin || undefined}
       title={plin ? `Poți compara cel mult ${MAX_COMPARATIE} licee` : undefined}
@@ -18,7 +18,7 @@ export default function ButonCompara({ liceu, mare = false }: { liceu: Liceu; ma
       }}
     >
       <span className="buton__bifa" aria-hidden="true" />
-      {ales ? 'Adăugat' : 'Compară'}
+      {mare ? (ales ? 'Adăugat la comparație' : 'Adaugă la comparație') : ales ? 'Adăugat' : 'Compară'}
       <span className="sr-only"> {liceu.denumire}</span>
     </button>
   )

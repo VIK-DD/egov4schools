@@ -31,6 +31,28 @@ RAIOANE = [
 PROFILURI = [["real"], ["umanist"], ["real", "umanist"], ["real", "arte"], ["umanist", "sport"]]
 LIMBI = [["romana"], ["romana"], ["romana"], ["romana", "rusa"], ["rusa"]]
 
+# Probele BAC: limba de instruire, proba de profil, limba străină, o probă la alegere.
+PROBA_PROFIL = {"real": "Matematică", "umanist": "Istoria românilor și universală"}
+LA_ALEGERE = {
+    "real": ["Fizică", "Chimie", "Biologie", "Informatică"],
+    "umanist": ["Geografie", "Biologie", "Limba străină II"],
+}
+
+
+def discipline_demo(rnd: random.Random, media: float, profiluri: list[str], limbi: list[str]) -> list[dict]:
+    """Per-subject averages around the session average, for demo data only."""
+    profil = "real" if "real" in profiluri else "umanist"
+    probe = [
+        "Limba română" if "romana" in limbi else "Limba rusă",
+        PROBA_PROFIL[profil],
+        "Limba engleză",
+        rnd.choice(LA_ALEGERE[profil]),
+    ]
+    return [
+        {"disciplina": p, "medie": round(max(5.0, min(10.0, media + rnd.uniform(-0.7, 0.6))), 2)}
+        for p in probe
+    ]
+
 
 def genereaza_demo() -> dict:
     rnd = random.Random(2025)  # determinist: aceleași date la fiecare rulare
@@ -56,7 +78,7 @@ def genereaza_demo() -> dict:
                     "mediaLiceu": round(media_liceu, 2),
                     "diferenta": round(media - media_liceu, 2),
                 })
-            licee.append({
+            liceu = {
                 "id": f"demo-{raion.lower().replace(' ', '-').replace('î', 'i').replace('ș', 's')}-{i:03d}",
                 "denumire": f"Liceul Teoretic nr. {i}",
                 "raion": raion,
@@ -64,7 +86,13 @@ def genereaza_demo() -> dict:
                 "profiluri": rnd.choice(PROFILURI),
                 "limbi": rnd.choice(LIMBI),
                 "sesiuni": sesiuni,
-            })
+            }
+            # Separate generator, so these fields leave the figures above unchanged.
+            for s in sesiuni:
+                extra = random.Random(f"{raion}-{i}-{s['an']}")
+                s["discipline"] = discipline_demo(extra, s["mediaExamen"], liceu["profiluri"], liceu["limbi"])
+                s["note910"] = round(max(0.0, min(70.0, (s["mediaExamen"] - 6.6) * 16 + extra.uniform(-5, 5))), 1)
+            licee.append(liceu)
 
     return {
         "provenienta": "demo",

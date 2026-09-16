@@ -7,6 +7,7 @@ import { Router, useRuta } from './lib/router'
 import { useTema } from './lib/useTema'
 import Acasa from './pages/Acasa'
 import Comparatie from './pages/Comparatie'
+import FisaLiceu from './pages/FisaLiceu'
 import LiceeList from './pages/LiceeList'
 import Negasit from './pages/Negasit'
 
@@ -43,6 +44,8 @@ function Pagina() {
       return <LiceeList key={versiune} />
     case 'comparatie':
       return <Comparatie />
+    case 'liceu':
+      return <FisaLiceu key={ruta.id} id={ruta.id} />
     default:
       return <Negasit />
   }
