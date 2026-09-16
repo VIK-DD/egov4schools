@@ -14,6 +14,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Identity,
+    Index,
     LargeBinary,
     MetaData,
     Numeric,
@@ -178,10 +179,15 @@ class Institutie(Base):
 
 class Document(Base):
     __tablename__ = "documente"
+    __table_args__ = (
+        CheckConstraint("length(sha256) = 32", name="sha256_lungime"),
+        CheckConstraint("dimensiune > 0", name="dimensiune_pozitiva"),
+        CheckConstraint("url_sursa ~ '^https?://'", name="url_http"),
+    )
 
     id: Mapped[uuid.UUID] = _id_uuid()
     nume_fisier: Mapped[str]
-    sha256: Mapped[bytes]
+    sha256: Mapped[bytes] = mapped_column(unique=True)
     dimensiune: Mapped[int] = mapped_column(BigInteger)
     cale_stocare: Mapped[str]
     url_sursa: Mapped[str]
@@ -192,6 +198,17 @@ class Document(Base):
 
 class Import(Base):
     __tablename__ = "importuri"
+    __table_args__ = (
+        CheckConstraint("sesiune_an BETWEEN 2000 AND 2100", name="sesiune_an_plauzibil"),
+        CheckConstraint("stare <> 'eroare' OR mesaj_eroare IS NOT NULL", name="eroare_cu_mesaj"),
+        # At most one published import per exam session; replaced ones stay for history.
+        Index(
+            "ux_importuri_publicat_pe_sesiune",
+            "sesiune_an",
+            unique=True,
+            postgresql_where=text("stare = 'publicat'"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = _id_uuid()
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documente.id"), index=True)
