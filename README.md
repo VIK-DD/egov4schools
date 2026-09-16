@@ -30,8 +30,7 @@ Nimic din ce se vede înainte de pasul următor nu reprezintă rezultate reale.
 3. Extrage tabelele și construiește setul:
 
 ```bash
-pip install pdfplumber
-python3 scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
+uv run --project backend python scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
 python3 scripts/match.py --randuri data/randuri.json --report
 npm run data:build
 ```
@@ -56,8 +55,8 @@ Diferențe reale, observate în rapoartele publicate:
 | Localitatea lipită de denumire | `CHIŞINĂULICEUL DE CREATIVITATE…` |
 | Prenume abreviat | `"M.EMINESCU"` vs `„Mihai Eminescu"` |
 
-`scripts/normalize.py` reduce fiecare denumire la o cheie stabilă.
-`scripts/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
+`backend/app/pipeline/normalize.py` reduce fiecare denumire la o cheie stabilă.
+`backend/app/pipeline/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
 
 - **≥ 0,95** — potrivire automată
 - **≥ 0,80** — trimisă la revizuire umană, cu sugestie și motiv
@@ -116,15 +115,32 @@ src/
   lib/          tipuri, formatare românească, hook-ul de temă
   pages/        LiceeList — listare, filtrare, sortare, paginare
   styles/       app.css — doar tokens MUD, nicio valoare scrisă de mână
+backend/
+  app/pipeline/     normalizare, potrivire, extragere PDF — bibliotecă testată
+  tests/            pytest
 scripts/
-  normalize.py      normalizarea denumirilor
-  match.py          potrivirea cu registrul
-  extract_ance.py   PDF ANCE → rânduri
+  normalize.py      exemple de normalizare (peste backend/app/pipeline)
+  match.py          potrivirea cu registrul (peste backend/app/pipeline)
+  extract_ance.py   PDF ANCE → rânduri (peste backend/app/pipeline)
   build_dataset.py  construiește public/data/licee.json
   sync-mud.mjs      copiază MUD în public/
+docs/superpowers/ design și planuri de implementare
 data/raw/       aici pui rapoartele ANCE (ignorat de git)
 public/data/    setul generat, servit de aplicație
 ```
+
+## Backend
+
+În construcție, pe etape — designul complet e în
+[`docs/superpowers/specs/2026-09-16-backend-design.md`](docs/superpowers/specs/2026-09-16-backend-design.md).
+Python 3.13, gestionat cu [uv](https://docs.astral.sh/uv/).
+
+```bash
+npm run backend:test   # testele backend-ului
+```
+
+Etapa 1 (gata): pipeline-ul de date e bibliotecă în `backend/app/pipeline`, cu teste.
+Scripturile din `scripts/` sunt doar comenzi peste ea.
 
 Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
 Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.

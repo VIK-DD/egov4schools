@@ -15,8 +15,12 @@ Răspunde în română.
 - **Fără glassmorphism.** MUD e un sistem construit pe contrast predictibil; suprafețele
   translucide nu pot garanta WCAG. Tema închisă da, sticla nu.
 - **Stack: Vite + React 19 + TypeScript.** Nu Tailwind — stilizarea folosește tokens MUD.
-- **Public înainte de admin.** Panoul de administrare are sens abia după aprobarea MEC,
-  pentru că fluxul lor de lucru îi definește forma.
+  Backend: **Python 3.13 + FastAPI + PostgreSQL**, gestionat cu uv.
+- **Sistem complet înainte de MEC** (schimbat 2026-09-16; înlocuiește „public înainte de
+  admin”). Proiectul se prezintă MEC gata făcut, cu panou admin. Panoul urmează fluxul
+  datelor (import → validare → revizuire → publicare), nu un flux MEC ghicit; rolurile rămân
+  minime. MPass/MCloud doar în spatele unor adaptoare. Site-ul public rămâne static,
+  regenerat la publicare. Design: `docs/superpowers/specs/2026-09-16-backend-design.md`.
 
 ## Regula de stilizare
 
@@ -82,11 +86,15 @@ prezentate ca reale sunt riscul principal al acestui proiect.
 
 ```
 data/raw/*.pdf
-  → scripts/extract_ance.py    tabel din PDF, mapare după antet (anexele vechi au 9 coloane, cele noi 11)
-  → scripts/normalize.py       denumire → cheie stabilă
-  → scripts/match.py           potrivire cu registrul, doar în aceeași localitate
-  → scripts/build_dataset.py   public/data/licee.json
+  → backend/app/pipeline/extract.py    tabel din PDF, mapare după antet (anexele vechi au 9 coloane, cele noi 11)
+  → backend/app/pipeline/normalize.py  denumire → cheie stabilă
+  → backend/app/pipeline/match.py      potrivire cu registrul, doar în aceeași localitate normalizată
+  → scripts/build_dataset.py           public/data/licee.json (deocamdată doar demo)
 ```
+
+`scripts/extract_ance.py`, `normalize.py`, `match.py` sunt doar CLI peste bibliotecă.
+Extragerea rulează prin mediul backend-ului:
+`uv run --project backend python scripts/extract_ance.py <raport.pdf>`.
 
 Rapoartele ANCE **nu conțin cod de instituție**. Identitatea se reconstruiește din
 denumire + localitate. Praguri: ≥ 0,95 automat, ≥ 0,80 revizuire umană, sub — instituție nouă.
@@ -143,3 +151,14 @@ ca acuzație. Poate reflecta și emoția examenului sau profilul clasei.
 - `git status` curat înainte de schimbări mari.
 - Nu adăuga dependențe fără să întrebi. Stack-ul e intenționat mic.
 - Verifică în ambele teme înainte să declari ceva terminat.
+
+## Backend — reguli
+
+- Se construiește pe etape; lista și starea lor sunt în spec (secțiunea „Etape”), planurile
+  în `docs/superpowers/plans/`. Fiecare etapă: teste întâi, apoi implementare.
+- `backend/app/pipeline/` rămâne bibliotecă pură: fără `print`, fără argumente, fără DB.
+- Comentarii în engleză, puține. Identificatorii de domeniu și textele pentru oameni în română.
+- `npm run backend:test` trebuie să treacă înainte de orice commit.
+- Mașina de dezvoltare e macOS 12 Intel: `pyproject.toml` fixează `pypdfium2<5` și
+  `cryptography<49` doar pentru platforma asta (versiunile noi nu mai au wheel-uri).
+  Nu scoate constrângerile fără să verifici.
