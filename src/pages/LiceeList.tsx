@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
+import { useRuta } from '../lib/router'
 import type { Dataset, Liceu, Limba, Profil } from '../lib/types'
 import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune } from '../lib/types'
 import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
@@ -22,8 +23,9 @@ export default function LiceeList() {
 }
 
 function Lista({ date }: Props) {
-  const [cautare, setCautare] = useState('')
-  const [raion, setRaion] = useState('')
+  const { cautare: parametri } = useRuta()
+  const [cautare, setCautare] = useState(() => parametri.get('q') ?? '')
+  const [raion, setRaion] = useState(() => parametri.get('raion') ?? '')
   const [profiluri, setProfiluri] = useState<Profil[]>([])
   const [limbi, setLimbi] = useState<Limba[]>([])
   const [prag, setPrag] = useState(0)

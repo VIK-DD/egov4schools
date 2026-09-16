@@ -4,6 +4,7 @@ import Subsol from './components/Subsol'
 import { DateProvider } from './lib/date'
 import { Router, useRuta } from './lib/router'
 import { useTema } from './lib/useTema'
+import Acasa from './pages/Acasa'
 import LiceeList from './pages/LiceeList'
 import Negasit from './pages/Negasit'
 
@@ -30,11 +31,13 @@ export default function App() {
 }
 
 function Pagina() {
-  const { ruta } = useRuta()
+  const { ruta, cautare } = useRuta()
 
   switch (ruta.nume) {
+    case 'acasa':
+      return <Acasa />
     case 'licee':
-      return <LiceeList />
+      return <LiceeList key={cautare.toString()} />
     default:
       return <Negasit />
   }
