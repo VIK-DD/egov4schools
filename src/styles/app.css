@@ -1183,7 +1183,7 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
 .bare__bara {
   display: block;
   width: 100%;
-  height: calc(var(--spacing-40) + var(--h, 1) * var(--spacing-120));
+  height: calc(var(--h, 1) * (var(--spacing-120) + var(--spacing-40)));
   border-radius: var(--border-radius-4) var(--border-radius-4) 0 0;
   background: var(--color-background-brand-secondary-active);
   transform-origin: bottom;
@@ -1234,6 +1234,49 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+
+.bare__valoare--tare { color: var(--color-text-base-default); font-weight: var(--font-weight-semibold); }
+
+/* ---------- situația națională ---------- */
+
+.national { display: flex; flex-direction: column; gap: var(--spacing-32); padding-block: var(--spacing-24) var(--spacing-80); }
+.grila--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.panou--larg { padding: var(--spacing-32); }
+.panou__nota { padding-top: var(--spacing-12); }
+.kpi__valoare--mare { font-size: var(--font-size-40); line-height: var(--line-height-48); letter-spacing: -1.5px; }
+
+.panou--tabel { padding: 0; overflow: hidden; }
+.tabel-raioane { width: 100%; border-collapse: collapse; font-size: var(--font-size-14); line-height: var(--line-height-20); }
+.tabel-raioane :is(th, td) { padding: var(--spacing-16) var(--spacing-24); text-align: start; font-weight: var(--font-weight-regular); }
+.tabel-raioane .num { width: 142px; text-align: end; color: var(--color-text-base-secondary); }
+.tabel-raioane .num:last-child { width: 114px; }
+.panou .bare { margin-top: auto; }
+.tabel-raioane thead th {
+  padding-block: var(--spacing-12);
+  background: var(--color-background-base-secondary);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-text-base-secondary);
+}
+.tabel-raioane tbody tr + tr > * { border-top: var(--border-width-1) solid var(--color-border-base-default); }
+.tabel-raioane tbody tr { transition: background-color var(--miscare-scurta) var(--miscare-curba); }
+.tabel-raioane tbody tr:hover { background: var(--color-background-base-secondary); }
+.tabel-raioane__link { color: var(--color-text-base-default); font-weight: var(--font-weight-medium); text-decoration: none; }
+.tabel-raioane__link:hover { color: var(--color-text-brand-default); text-decoration: underline; }
+.tabel-raioane__toate {
+  display: block;
+  width: 100%;
+  padding: var(--spacing-16);
+  border: 0;
+  border-top: var(--border-width-1) solid var(--color-border-base-default);
+  background: transparent;
+  color: var(--color-text-brand-default);
+  font: inherit;
+  font-size: var(--font-size-14);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.tabel-raioane__toate:hover { background: var(--color-background-base-secondary); }
 
 @keyframes creste-sus { from { transform: scaleY(0); } }
 @keyframes creste-lat { from { transform: scaleX(0); } }
@@ -1348,7 +1391,10 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   .antet__link::after { display: none; }
 
   .grila--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grila--3 { grid-template-columns: minmax(0, 1fr); }
+  .grila--3, .grila--2 { grid-template-columns: minmax(0, 1fr); }
+  .panou--larg { padding: var(--spacing-24); }
+  .panou--tabel { overflow-x: auto; }
+  .tabel-raioane :is(th, td) { padding-inline: var(--spacing-12); }
   .sectiune__antet { flex-wrap: wrap; }
 
   .erou__interior { padding-block: var(--spacing-48); }

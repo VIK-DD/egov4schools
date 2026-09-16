@@ -10,6 +10,7 @@ import Comparatie from './pages/Comparatie'
 import FisaLiceu from './pages/FisaLiceu'
 import LiceeList from './pages/LiceeList'
 import Negasit from './pages/Negasit'
+import Situatia from './pages/Situatia'
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -46,6 +47,8 @@ function Pagina() {
       return <Comparatie />
     case 'liceu':
       return <FisaLiceu key={ruta.id} id={ruta.id} />
+    case 'national':
+      return <Situatia />
     default:
       return <Negasit />
   }

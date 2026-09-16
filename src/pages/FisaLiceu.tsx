@@ -1,5 +1,6 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import ButonCompara from '../components/ButonCompara'
+import { BareOrizontale, GraficColoane } from '../components/Grafice'
 import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
 import { useSelectie } from '../lib/comparatie'
 import { diferenta, medie, numar, procent } from '../lib/format'
@@ -177,7 +178,6 @@ function Evolutie({ sesiuni, an }: { sesiuni: Sesiune[]; an: number }) {
   const max = Math.max(...valori)
   // Axis starts below the lowest value so small changes stay readable; the caption says so.
   const baza = Math.max(0, min - Math.max(0.3, (max - min) * 0.6))
-  const inaltime = (v: number) => (max === baza ? 1 : (v - baza) / (max - baza))
 
   return (
     <section className="panou apare" aria-labelledby="titlu-evolutie">
@@ -187,23 +187,17 @@ function Evolutie({ sesiuni, an }: { sesiuni: Sesiune[]; an: number }) {
       <p className="panou__sub">
         Media pe instituție, sesiunile {sesiuni[0].an}–{sesiuni.at(-1)?.an}. Axa nu pornește de la zero. Sursa: ANCE.
       </p>
-      <ol className="bare">
-        {sesiuni.map((s, i) => (
-          <li key={s.an} className="bare__coloana">
-            <span className="bare__valoare">
-              <span className="sr-only">{s.an}: </span>
-              {medie(s.mediaExamen)}
-            </span>
-            <span
-              className={`bare__bara${s.an === an ? ' bare__bara--curenta' : ''}`}
-              style={{ '--h': inaltime(s.mediaExamen), '--i': i } as CSSProperties}
-            />
-            <span className="bare__an" aria-hidden="true">
-              {s.an}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <GraficColoane
+        eticheta="Media pe sesiuni"
+        baza={baza}
+        coloane={sesiuni.map((s) => ({
+          cheie: s.an,
+          eticheta: String(s.an),
+          valoare: s.mediaExamen,
+          text: medie(s.mediaExamen),
+          evidentiata: s.an === an,
+        }))}
+      />
     </section>
   )
 }
@@ -218,26 +212,18 @@ function Discipline({ sesiune, nationale }: { sesiune: Sesiune; nationale: Map<s
         Comparat cu media națională pe disciplină, marcată cu o linie verticală{' '}
         <span className="discipline__legenda" aria-hidden="true" />.
       </p>
-      <ul className="discipline">
-        {sesiune.discipline?.map((d, i) => {
+      <BareOrizontale
+        bare={(sesiune.discipline ?? []).map((d) => {
           const nat = nationale.get(d.disciplina)
-          return (
-            <li key={d.disciplina} className="discipline__rand">
-              <span className="discipline__nume">{d.disciplina}</span>
-              <span className="discipline__pista" aria-hidden="true">
-                <span className="discipline__bara" style={{ '--w': d.medie / 10, '--i': i } as CSSProperties} />
-                {nat !== undefined && (
-                  <span className="discipline__national" style={{ '--x': nat / 10 } as CSSProperties} />
-                )}
-              </span>
-              <span className="discipline__medie">
-                {medie(d.medie)}
-                {nat !== undefined && <span className="sr-only">, media națională {medie(nat)}</span>}
-              </span>
-            </li>
-          )
+          return {
+            eticheta: d.disciplina,
+            valoare: d.medie,
+            text: medie(d.medie),
+            referinta: nat,
+            textReferinta: nat === undefined ? undefined : `media națională ${medie(nat)}`,
+          }
         })}
-      </ul>
+      />
     </section>
   )
 }

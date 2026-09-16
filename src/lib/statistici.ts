@@ -1,3 +1,4 @@
+import { numar } from './format'
 import type { Dataset, Liceu, Sesiune } from './types'
 import { ultimaSesiune } from './types'
 
@@ -111,5 +112,5 @@ export function acord(n: number, singular: string, plural: string): string {
   if (n === 1) return `1 ${singular}`
   const rest = n % 100
   const cuDe = rest === 0 ? n > 0 : rest >= 20
-  return `${n} ${cuDe ? 'de ' : ''}${plural}`
+  return `${numar(n)} ${cuDe ? 'de ' : ''}${plural}`
 }
