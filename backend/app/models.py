@@ -18,6 +18,7 @@ from sqlalchemy import (
     MetaData,
     Numeric,
     Text,
+    UniqueConstraint,
     func,
     text,
 )
@@ -35,6 +36,13 @@ CAMPURI_NUMERICE = (
     "media_liceu",
     "diferenta",
 )
+# Same vocabulary as Profil and Limba in src/lib/types.ts.
+PROFILURI = ("real", "umanist", "arte", "sport")
+LIMBI = ("romana", "rusa")
+
+
+def _lista_sql(valori: tuple[str, ...]) -> str:
+    return ", ".join(f"'{v}'" for v in valori)
 
 
 class Rol(StrEnum):
@@ -147,6 +155,13 @@ class SesiuneAutentificare(Base):
 
 class Institutie(Base):
     __tablename__ = "institutii"
+    __table_args__ = (
+        UniqueConstraint("localitate_cheie", "cheie"),
+        CheckConstraint("id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'", name="id_slug"),
+        CheckConstraint("cheie <> ''", name="cheie_nevida"),
+        CheckConstraint(f"profiluri <@ ARRAY[{_lista_sql(PROFILURI)}]::text[]", name="profiluri_cunoscute"),
+        CheckConstraint(f"limbi <@ ARRAY[{_lista_sql(LIMBI)}]::text[]", name="limbi_cunoscute"),
+    )
 
     id: Mapped[str] = mapped_column(primary_key=True)
     cheie: Mapped[str]
