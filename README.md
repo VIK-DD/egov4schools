@@ -1,0 +1,170 @@
+# eGov4Schools
+
+Platformă publică prin care părinții pot compara liceele din Republica Moldova pe baza
+rezultatelor oficiale la bacalaureat.
+
+**Proiect civic independent. Nu reprezintă MEC, ANCE sau AGE.**
+
+Interfața este construită pe [Modelul Unitar de Design](https://mud.egov.md) (MUD),
+sistemul de design al statului, publicat de Agenția de Guvernare Electronică.
+
+---
+
+## Pornire rapidă
+
+```bash
+npm install          # instalează și copiază MUD în public/mud/
+npm run data:build   # generează public/data/licee.json
+npm run dev          # http://localhost:5173
+```
+
+Aplicația pornește cu **date demonstrative** și afișează o bandă galbenă care spune asta.
+Cifrele sunt generate determinist, denumirile sunt generice („Liceul Teoretic nr. 12").
+Nimic din ce se vede înainte de pasul următor nu reprezintă rezultate reale.
+
+## Date reale
+
+1. Descarcă rapoartele finale de la ANCE — de exemplu
+   `bac2023_rezultate_finale_licee.pdf` de pe [ance.gov.md](https://ance.gov.md).
+2. Pune-le în `data/raw/`.
+3. Extrage tabelele și construiește setul:
+
+```bash
+pip install pdfplumber
+python3 scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
+python3 scripts/match.py --randuri data/randuri.json --report
+npm run data:build
+```
+
+Banda de avertisment dispare singură când `provenienta` devine `"ance"`.
+
+---
+
+## De ce există pipeline-ul
+
+Rapoartele ANCE sunt PDF-uri, iar aceeași instituție apare scrisă diferit de la o sesiune
+la alta. Nicăieri nu există un cod de instituție — doar o numerotare care se schimbă anual.
+Identitatea trebuie reconstruită din denumire plus localitate.
+
+Diferențe reale, observate în rapoartele publicate:
+
+| Problemă | Exemplu |
+|---|---|
+| Diacritice cu sedilă în loc de virgulă | `CHIŞINĂU` vs `CHIȘINĂU` |
+| Forma juridică prezentă sau absentă | `INSTITUŢIA PUBLICĂ LICEUL TEORETIC "SPIRU HARET"` vs `Liceul Teoretic „Spiru Haret"` |
+| Ghilimele duplicate din export CSV | `""Spiru Haret""` |
+| Localitatea lipită de denumire | `CHIŞINĂULICEUL DE CREATIVITATE…` |
+| Prenume abreviat | `"M.EMINESCU"` vs `„Mihai Eminescu"` |
+
+`scripts/normalize.py` reduce fiecare denumire la o cheie stabilă.
+`scripts/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
+
+- **≥ 0,95** — potrivire automată
+- **≥ 0,80** — trimisă la revizuire umană, cu sugestie și motiv
+- **< 0,80** — instituție nouă
+
+Ce nu se poate decide mecanic ajunge la un om. Nu se ghicește niciodată.
+
+Verifică normalizatorul pe exemplele reale:
+
+```bash
+npm run data:normalize
+```
+
+---
+
+## MUD: o notă importantă
+
+Pachetul `@egov-moldova/mud@1.1.9` **declară în `exports` patru intrări care lipsesc din
+arhiva publicată pe npm**:
+
+| Declarat | Există |
+|---|---|
+| `dist/index.js` (intrarea principală) | nu |
+| `dist/index.cjs.js` | nu |
+| `dist/esm/loader.js` (ținta lui `@egov-moldova/mud/loader`) | nu |
+| `dist/components/index.js` | nu |
+| `dist/mud/**` | **da** |
+
+Concret: `import { defineCustomElements } from '@egov-moldova/mud/loader'` — varianta din
+README-ul pachetului — nu se poate rezolva, iar build-ul eșuează.
+
+Ce livrează pachetul este exact ce documentează `INTEGRATION.md`: folderul `dist/mud/`,
+încărcat din `<head>` ca fișiere statice. Așa îl folosim și noi.
+`scripts/sync-mud.mjs` copiază folderul în `public/mud/` la fiecare `install`, `dev` și `build`,
+iar `index.html` îl încarcă în trei linii.
+
+Folderul se copiază **întreg**: încărcătorul Stencil își găsește chunk-urile și SVG-urile
+prin `import.meta.url`, relativ la `mud.esm.js`. Mutarea fișierelor individuale strică
+rezolvarea la runtime.
+
+Merită semnalat Agenției — este un bug de împachetare, nu de utilizare.
+
+### Tema închisă
+
+MUD livrează tema închisă ca suprascriere de tokens sub `[data-theme='dark']`.
+`src/lib/useTema.ts` pune atributul pe `<html>` și atât — nu există o a doua foaie de stil
+de întreținut. Preferința se salvează în `localStorage`, cu revenire la setarea sistemului.
+
+---
+
+## Structura
+
+```
+src/
+  components/   Antet, Subsol
+  lib/          tipuri, formatare românească, hook-ul de temă
+  pages/        LiceeList — listare, filtrare, sortare, paginare
+  styles/       app.css — doar tokens MUD, nicio valoare scrisă de mână
+scripts/
+  normalize.py      normalizarea denumirilor
+  match.py          potrivirea cu registrul
+  extract_ance.py   PDF ANCE → rânduri
+  build_dataset.py  construiește public/data/licee.json
+  sync-mud.mjs      copiază MUD în public/
+data/raw/       aici pui rapoartele ANCE (ignorat de git)
+public/data/    setul generat, servit de aplicație
+```
+
+Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
+Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
+
+---
+
+## Ce urmează
+
+- [ ] `extract_ance.py` testat pe rapoartele reale, toate sesiunile
+- [ ] Registru de instituții cu identificatori stabili + tabel de alias-uri
+- [ ] Ecran de comparație (până la 3 instituții)
+- [ ] Fișa instituției, cu evoluția pe sesiuni
+- [ ] Situația națională
+- [ ] Pagina de date și metodologie, cu limitările declarate
+- [ ] Panou de administrare — întâi coada de revizuire, abia apoi încărcarea documentelor
+
+Machetele tuturor acestor ecrane există în Figma, în fișierul „eGov4Schools — MUD",
+în temă deschisă și închisă.
+
+---
+
+## Limitări declarate
+
+Se afișează și în interfață, pe pagina de metodologie:
+
+- Datele acoperă **doar liceele**, clasele X–XII. Gimnaziile și școlile primare nu au un
+  examen național comparabil.
+- Media la bacalaureat **nu măsoară calitatea predării** — depinde și de elevii pe care
+  instituția îi primește.
+- O instituție care trimite la examen doar elevii pregătiți poate avea o medie mare și
+  puțini candidați. Numărul de absolvenți se citește împreună cu media.
+- O singură sesiune nu este o tendință.
+- Dotarea, cadrele didactice și atmosfera școlii nu se văd în aceste date.
+
+---
+
+## Licențe
+
+- Codul acestui proiect: MIT.
+- MUD (cod): MIT, © 2026 e-Governance Agency of Moldova —
+  [github.com/egov-moldova/design-system](https://github.com/egov-moldova/design-system)
+- MUD (documentație și materiale vizuale de pe egov.md): CC BY-NC-ND 4.0
+- Datele: rapoarte publice MEC și ANCE, reutilizate cu menționarea sursei.

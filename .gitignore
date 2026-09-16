@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vite/
+
+# MUD este copiat din node_modules la fiecare install/dev/build
+public/mud/
+
+# rapoartele ANCE descărcate local; nu le redistribuim din repo
+data/raw/*
+!data/raw/.gitkeep
+data/randuri.json
+
+# capturi de verificare
+shot-*.png
+shot.mjs

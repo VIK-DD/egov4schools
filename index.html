@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>eGov4Schools — compară liceele din Republica Moldova</title>
+    <meta
+      name="description"
+      content="Compară rezultatele la bacalaureat ale liceelor din Republica Moldova. Date publice MEC și ANCE. Proiect independent, neoficial."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!--
+      Modelul Unitar de Design, integrat exact cum descrie INTEGRATION.md.
+      Fișierele sunt copiate în public/mud/ de scripts/sync-mud.mjs, pentru că
+      intrarea de bundler a pachetului este ruptă în v1.1.9 (vezi scriptul).
+      Ordinea contează: tokens, apoi tema închisă, apoi resetul.
+    -->
+    <link rel="stylesheet" href="/mud/tokens/core.tokens.css" />
+    <link rel="stylesheet" href="/mud/tokens/core.dark.tokens.css" />
+    <link rel="stylesheet" href="/mud/mud.css" />
+    <script type="module" src="/mud/mud.esm.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
