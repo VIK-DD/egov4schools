@@ -9,6 +9,7 @@ import Acasa from './pages/Acasa'
 import Comparatie from './pages/Comparatie'
 import FisaLiceu from './pages/FisaLiceu'
 import LiceeList from './pages/LiceeList'
+import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
 
@@ -49,6 +50,8 @@ function Pagina() {
       return <FisaLiceu key={ruta.id} id={ruta.id} />
     case 'national':
       return <Situatia />
+    case 'metodologie':
+      return <Metodologie />
     default:
       return <Negasit />
   }

@@ -1278,6 +1278,94 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
 }
 .tabel-raioane__toate:hover { background: var(--color-background-base-secondary); }
 
+/* ---------- date și metodologie ---------- */
+
+.metodologie { display: flex; flex-direction: column; gap: var(--spacing-32); padding-block: var(--spacing-24) var(--spacing-80); }
+.metodologie__sectiune { display: flex; flex-direction: column; gap: var(--spacing-16); padding-top: var(--spacing-16); scroll-margin-top: var(--spacing-96); }
+.metodologie__sectiune .sectiune__antet { margin-bottom: 0; }
+.metodologie__sectiune .sectiune__sub { max-width: 760px; }
+.metodologie__avertisment {
+  margin: 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  border-radius: var(--border-radius-8);
+  background: var(--color-background-warning-secondary);
+  color: var(--color-text-warning-on-secondary);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+}
+.metodologie__licenta {
+  margin: 0;
+  padding: var(--spacing-16) var(--spacing-20);
+  border-radius: var(--border-radius-12);
+  background: var(--color-background-base-secondary);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  color: var(--color-text-base-secondary);
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-8);
+  padding: var(--spacing-32);
+  border: var(--border-width-1) solid var(--color-border-base-default);
+  border-radius: var(--border-radius-12);
+  background: var(--color-background-base-default);
+}
+.card-info--compact { padding: var(--spacing-24); }
+.card-info--compact .buton { margin-top: auto; }
+.card-info--inactiv { border-style: dashed; }
+.card-info__titlu {
+  margin: 0;
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.card-info__text { margin: 0; font-size: var(--font-size-14); line-height: var(--line-height-20); color: var(--color-text-base-secondary); }
+.card-info__text--slab { color: var(--color-text-base-tertiary); }
+.card-info__subsol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8);
+  width: 100%;
+  margin: auto 0 0;
+  padding-top: var(--spacing-8);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  color: var(--color-text-base-tertiary);
+}
+
+.insigna--brand { padding: var(--spacing-4) var(--spacing-12); background: var(--color-background-brand-secondary); color: var(--color-text-brand-on-secondary); }
+.insigna--patrat { padding: var(--spacing-4) var(--spacing-12); border-radius: var(--border-radius-6); }
+
+.pasi__numar {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-32);
+  height: var(--spacing-32);
+  border-radius: var(--border-radius-full);
+  background: var(--color-background-brand-secondary);
+  color: var(--color-text-brand-on-secondary);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-20);
+  font-weight: var(--font-weight-medium);
+}
+
+.limitari {
+  margin: 0;
+  border: var(--border-width-1) solid var(--color-border-base-default);
+  border-radius: var(--border-radius-12);
+  background: var(--color-background-base-default);
+}
+.limitari__rand { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--spacing-20); padding: var(--spacing-16) var(--spacing-24); }
+.limitari__rand + .limitari__rand { border-top: var(--border-width-1) solid var(--color-border-base-default); }
+.limitari dt { font-size: var(--font-size-16); line-height: var(--line-height-24); font-weight: var(--font-weight-medium); }
+.limitari dd { margin: 0; font-size: var(--font-size-14); line-height: var(--line-height-20); color: var(--color-text-base-secondary); }
+
 @keyframes creste-sus { from { transform: scaleY(0); } }
 @keyframes creste-lat { from { transform: scaleX(0); } }
 
@@ -1393,6 +1481,8 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   .grila--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grila--3, .grila--2 { grid-template-columns: minmax(0, 1fr); }
   .panou--larg { padding: var(--spacing-24); }
+  .limitari__rand { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
+  .card-info { padding: var(--spacing-24); }
   .panou--tabel { overflow-x: auto; }
   .tabel-raioane :is(th, td) { padding-inline: var(--spacing-12); }
   .sectiune__antet { flex-wrap: wrap; }
