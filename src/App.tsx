@@ -12,6 +12,7 @@ import LiceeList from './pages/LiceeList'
 import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
+import Import from './pages/admin/Import'
 import Panou from './pages/admin/Panou'
 
 export default function App() {
@@ -70,5 +71,12 @@ function PaginaPublica() {
 }
 
 function PaginaAdmin({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
-  return <Panou tema={tema} onTema={onTema} />
+  const { ruta, versiune } = useRuta()
+
+  switch (ruta.nume) {
+    case 'admin-import':
+      return <Import key={versiune} tema={tema} onTema={onTema} />
+    default:
+      return <Panou tema={tema} onTema={onTema} />
+  }
 }

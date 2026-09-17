@@ -59,6 +59,51 @@ export const ULTIMUL_IMPORT: Import = {
   randuri: { automate: 338, revizuire: 23, respinse: 0 },
 }
 
+export interface Coloana {
+  dinFisier: string
+  camp: string | null
+  exemplu: string
+}
+
+export interface FisierImport {
+  nume: string
+  marime: string
+  randuri: number
+  sursa: string
+}
+
+export interface EtapaProcesare {
+  nume: string
+  detaliu: string
+}
+
+export const FISIER: FisierImport = {
+  nume: 'bac2025_rezultate_finale_licee.pdf',
+  marime: '2,4 MB',
+  randuri: 361,
+  sursa: 'ance.gov.md',
+}
+
+export const COLOANE: Coloana[] = [
+  { dinFisier: 'Raion/ Municipiu', camp: 'raion', exemplu: 'BĂLȚI' },
+  { dinFisier: 'Localitate', camp: 'localitate', exemplu: 'BĂLȚI' },
+  { dinFisier: 'Instituția de învățământ', camp: 'denumire_bruta', exemplu: 'IP LT "M.EMINESCU"' },
+  { dinFisier: 'Total candidați', camp: 'candidati_total', exemplu: '94' },
+  { dinFisier: 'Rata de promovare (%)', camp: 'rata_promovare', exemplu: '100,00' },
+  { dinFisier: 'Media pe examen', camp: 'media_examen', exemplu: '8,46' },
+  { dinFisier: 'Media pe anii de liceu', camp: 'media_liceu', exemplu: '8,57' },
+  { dinFisier: 'Diferența dintre medii', camp: 'diferenta_medii', exemplu: '0,11' },
+  { dinFisier: 'Nr. d/o', camp: null, exemplu: '1' },
+]
+
+/** The stages a report goes through, in order; the screen walks them one by one. */
+export const ETAPE_PROCESARE: EtapaProcesare[] = [
+  { nume: 'Fișier citit', detaliu: `${FISIER.randuri} de rânduri detectate` },
+  { nume: 'Coloane mapate', detaliu: '8 din 9 automat' },
+  { nume: 'Potrivire instituții', detaliu: '338 potrivite · 23 la revizuire' },
+  { nume: 'Publicare sesiune', detaliu: 'în așteptare' },
+]
+
 export const JURNAL: IntrareJurnal[] = [
   { id: 'j1', ora: '11:42', autor: OPERATOR.nume, actiune: 'a importat bac2025_rezultate_finale_licee.pdf' },
   { id: 'j2', ora: '11:39', autor: 'Sistem', actiune: 'a potrivit automat 338 de licee' },
