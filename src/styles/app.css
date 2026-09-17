@@ -365,6 +365,20 @@ html[data-tranzitie='pagina'] .antet { view-transition-name: antet; }
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.5px;
 }
+.filtre__comutator { display: none; }
+.filtre__numar {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--spacing-20);
+  height: var(--spacing-20);
+  padding-inline: var(--spacing-6);
+  border-radius: var(--border-radius-full);
+  background: var(--color-background-brand-default);
+  color: var(--color-text-base-inverse-on-color);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: 0;
+}
 .filtre__reset {
   padding: 0;
   border: 0;
@@ -1428,7 +1442,32 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   :root { --gutter: var(--spacing-24); }
   .lista { flex-direction: column; }
   .lista { align-items: stretch; }
-  .filtre { position: static; flex: 1 1 auto; width: 100%; padding: var(--spacing-24); }
+  .filtre { position: static; flex: 1 1 auto; width: 100%; padding: var(--spacing-16) var(--spacing-20); }
+  .filtre:not([data-deschis]) > :not(.filtre__antet) { display: none; }
+  .filtre[data-deschis] > :not(.filtre__antet) { animation: apare-sus var(--miscare-medie) var(--miscare-curba); }
+  .filtre__titlu-text { display: none; }
+  .filtre__comutator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .filtre__comutator::after {
+    content: '';
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    border: solid currentColor;
+    border-width: 0 var(--border-width-2) var(--border-width-2) 0;
+    transform: translateY(calc(var(--spacing-2) * -1)) rotate(45deg);
+    transition: transform var(--miscare-medie) var(--miscare-curba);
+  }
+  .filtre__comutator[aria-expanded='true']::after { transform: translateY(var(--spacing-2)) rotate(-135deg); }
+  .avertisment__interior span { display: none; }
   .rezultate__bara { flex-wrap: wrap; }
   .tabel-cap { display: none; }
   .rand {
@@ -1483,6 +1522,9 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   .panou--larg { padding: var(--spacing-24); }
   .limitari__rand { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-4); }
   .card-info { padding: var(--spacing-24); }
+  .kpi { padding: var(--spacing-20); }
+  .grila--kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-12); }
+  .kpi__valoare--mare { font-size: var(--font-size-32); line-height: var(--line-height-40); letter-spacing: -1px; }
   .panou--tabel { overflow-x: auto; }
   .tabel-raioane :is(th, td) { padding-inline: var(--spacing-12); }
   .sectiune__antet { flex-wrap: wrap; }
@@ -1541,13 +1583,32 @@ html[data-tranzitie='tema']::view-transition-new(root) {
   to { clip-path: circle(var(--tranzitie-raza, 150vmax) at var(--tranzitie-x, 100%) var(--tranzitie-y, 0)); }
 }
 
+/*
+ * Reduced motion: nothing slides, grows, scales or sweeps. Content still
+ * fades in, because opacity changes do not trigger vestibular discomfort
+ * and keep the interface from feeling abrupt.
+ */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
+  @keyframes apare-jos { from { opacity: 0; } }
+  @keyframes apare-sus { from { opacity: 0; } }
+  @keyframes creste-sus { from { opacity: 0; } }
+  @keyframes creste-lat { from { opacity: 0; } }
+  @keyframes tava-intra { from { opacity: 0; } }
+  @keyframes estompare { from { opacity: 0; } }
+
+  .buton:active,
+  .pastila:active,
+  .prag:active,
+  .card-liceu:hover,
+  .card-liceu:active,
+  .card-raion:hover .card-raion__sageata {
+    transform: none;
+  }
+
+  .antet__link::after { transition: none; }
+  .apare { animation: none; }
+
+  html[data-tranzitie='tema']::view-transition-new(root) {
+    animation: estompare var(--miscare-medie) var(--miscare-curba);
   }
 }

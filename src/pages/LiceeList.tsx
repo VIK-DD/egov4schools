@@ -87,7 +87,9 @@ function Lista({ date }: { date: Dataset }) {
   const pagini = Math.max(1, Math.ceil(filtrate.length / PE_PAGINA))
   const paginaSigura = Math.min(pagina, pagini)
   const vizibile = filtrate.slice((paginaSigura - 1) * PE_PAGINA, paginaSigura * PE_PAGINA)
-  const areFiltre = Boolean(raion || profiluri.length || limbi.length || prag || cautare.trim())
+  const nrFiltre = [raion, cautare.trim(), prag].filter(Boolean).length + profiluri.length + limbi.length
+  const areFiltre = nrFiltre > 0
+  const [filtreDeschise, setFiltreDeschise] = useState(false)
 
   useEffect(() => {
     const p = new URLSearchParams()
@@ -137,9 +139,20 @@ function Lista({ date }: { date: Dataset }) {
       />
 
       <div className="continut lista">
-        <aside className="filtre" aria-label="Filtre">
+        <aside className="filtre" aria-label="Filtre" data-deschis={filtreDeschise || undefined}>
           <div className="filtre__antet">
-            <h2 className="filtre__titlu">Filtre</h2>
+            <h2 className="filtre__titlu">
+              <button
+                type="button"
+                className="filtre__comutator"
+                aria-expanded={filtreDeschise}
+                onClick={() => setFiltreDeschise((d) => !d)}
+              >
+                Filtre
+                {nrFiltre > 0 && <span className="filtre__numar">{nrFiltre}</span>}
+              </button>
+              <span className="filtre__titlu-text">Filtre</span>
+            </h2>
             <button
               type="button"
               className="filtre__reset"

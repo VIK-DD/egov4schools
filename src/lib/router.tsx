@@ -81,8 +81,8 @@ export function cuTranzitie(
   tip: TipTranzitie = 'pagina',
   origine?: { x: number; y: number },
 ) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduce || !document.startViewTransition) {
+  // Reduced motion still gets the transition; CSS turns it into a plain cross-fade.
+  if (!document.startViewTransition) {
     actualizare()
     return
   }
