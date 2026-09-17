@@ -1,8 +1,11 @@
-const nf = new Intl.NumberFormat('ro-MD')
-
-/** 18204 → "18 204" (Intl folosește spațiu îngust; îl normalizăm). */
+/**
+ * 18204 → "18 204", with a no-break space. Built by hand because browsers
+ * disagree on the ro-MD group separator (some emit a dot).
+ */
 export function numar(n: number): string {
-  return nf.format(n).replace(/ | /g, ' ')
+  const [intreg, zecimal] = String(Math.abs(n)).split('.')
+  const grupat = intreg.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  return `${n < 0 ? '−' : ''}${grupat}${zecimal ? `,${zecimal}` : ''}`
 }
 
 /** 8.456 → "8,46" */

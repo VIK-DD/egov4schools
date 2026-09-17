@@ -1,3 +1,5 @@
+import { useEffect, useState, type MouseEvent } from 'react'
+import { Legatura, cuTranzitie, useRuta, type Ruta } from '../lib/router'
 import type { Tema } from '../lib/useTema'
 
 interface Props {
@@ -5,54 +7,83 @@ interface Props {
   onTema: (t: Tema) => void
 }
 
-const NAV = [
-  { href: '#licee', eticheta: 'Licee', curent: true },
-  { href: '#comparatie', eticheta: 'Comparație', curent: false },
-  { href: '#national', eticheta: 'Situația națională', curent: false },
-  { href: '#metodologie', eticheta: 'Date și metodologie', curent: false },
+const NAV: { la: string; eticheta: string; activ: (r: Ruta) => boolean }[] = [
+  { la: '/licee', eticheta: 'Licee', activ: (r) => r.nume === 'licee' || r.nume === 'liceu' },
+  { la: '/comparatie', eticheta: 'Comparație', activ: (r) => r.nume === 'comparatie' },
+  { la: '/national', eticheta: 'Date deschise', activ: (r) => r.nume === 'national' },
+  { la: '/metodologie', eticheta: 'Despre', activ: (r) => r.nume === 'metodologie' },
 ]
 
 export default function Antet({ tema, onTema }: Props) {
+  const { ruta } = useRuta()
+  const [meniu, setMeniu] = useState(false)
+
+  useEffect(() => setMeniu(false), [ruta])
+
+  function schimbaTema(t: Tema, e: MouseEvent<HTMLButtonElement>) {
+    if (t === tema) return
+    const r = e.currentTarget.getBoundingClientRect()
+    cuTranzitie(() => onTema(t), 'tema', { x: r.left + r.width / 2, y: r.top + r.height / 2 })
+  }
+
   return (
     <header className="antet">
       <div className="continut antet__interior">
-        <a className="antet__marca" href="#licee">
+        <Legatura className="antet__marca" la="/">
           eGov4Schools
-        </a>
+        </Legatura>
 
-        <nav className="antet__nav" aria-label="Navigare principală">
-          {NAV.map((n) => (
-            <a
-              key={n.href}
-              className="antet__link"
-              href={n.href}
-              aria-current={n.curent ? 'page' : undefined}
-            >
-              {n.eticheta}
-            </a>
-          ))}
+        <button
+          type="button"
+          className="antet__meniu"
+          aria-expanded={meniu}
+          aria-controls="antet-zona"
+          onClick={() => setMeniu((m) => !m)}
+        >
+          <span className="antet__meniu-linie" aria-hidden="true" />
+          <span className="sr-only">{meniu ? 'Închide meniul' : 'Deschide meniul'}</span>
+        </button>
 
-          <div className="tema" role="group" aria-label="Temă">
+        <div id="antet-zona" className="antet__zona" data-deschis={meniu || undefined}>
+          <nav className="antet__nav" aria-label="Navigare principală">
+            {NAV.map((n) => (
+              <Legatura
+                key={n.la}
+                className="antet__link"
+                la={n.la}
+                aria-current={n.activ(ruta) ? 'page' : undefined}
+              >
+                {n.eticheta}
+              </Legatura>
+            ))}
+          </nav>
+
+          <div className="tema" role="group" aria-label="Temă" data-tema={tema}>
+            <span className="tema__indicator" aria-hidden="true" />
             <button
               type="button"
               className="tema__optiune"
               aria-pressed={tema === 'light'}
               aria-label="Temă deschisă"
-              onClick={() => onTema('light')}
+              onClick={(e) => schimbaTema('light', e)}
             >
-              {'☼'}
+              ☼
             </button>
             <button
               type="button"
               className="tema__optiune"
               aria-pressed={tema === 'dark'}
               aria-label="Temă închisă"
-              onClick={() => onTema('dark')}
+              onClick={(e) => schimbaTema('dark', e)}
             >
-              {'☾'}
+              ☾
             </button>
           </div>
-        </nav>
+
+          <Legatura className="buton buton--primar" la="/licee">
+            Compară licee
+          </Legatura>
+        </div>
       </div>
     </header>
   )

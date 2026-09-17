@@ -14,6 +14,15 @@ export interface Sesiune {
   mediaLiceu: number | null
   /** mediaExamen − mediaLiceu. Indicator de inflație a notelor. */
   diferenta: number | null
+  /** Media pe fiecare probă, dacă raportul o conține. */
+  discipline?: Disciplina[]
+  /** Procentul candidaților cu media 9 sau 10, dacă raportul îl conține. */
+  note910?: number
+}
+
+export interface Disciplina {
+  disciplina: string
+  medie: number
 }
 
 export interface Liceu {

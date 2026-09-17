@@ -1,27 +1,69 @@
-import { useMemo, useState } from 'react'
-import type { Dataset, Liceu, Limba, Profil } from '../lib/types'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import ButonCompara from '../components/ButonCompara'
+import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
+import { cheieCautare, medie, numar, procent } from '../lib/format'
+import { Legatura, scrieParametri, useRuta } from '../lib/router'
+import { acord, ultimulAn } from '../lib/statistici'
+import type { Dataset, Liceu, Limba, Profil, Sesiune } from '../lib/types'
 import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune } from '../lib/types'
-import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
 
 const PE_PAGINA = 10
-const PRAGURI = [
-  { eticheta: 'Oricare', valoare: 0 },
-  { eticheta: '7+', valoare: 7 },
-  { eticheta: '8+', valoare: 8 },
-  { eticheta: '9+', valoare: 9 },
-]
+const PRAGURI = [0, 7, 8, 9]
 
-interface Props {
-  date: Dataset
+const SORTARI = {
+  medie: { eticheta: 'Media BAC', compara: numeric((s) => s.mediaExamen) },
+  promovare: { eticheta: 'Promovare', compara: numeric((s) => s.rataPromovare) },
+  absolventi: { eticheta: 'Absolvenți', compara: numeric((s) => s.candidati) },
+  denumire: {
+    eticheta: 'Denumire',
+    compara: (a: Liceu, b: Liceu) => a.denumire.localeCompare(b.denumire, 'ro', { numeric: true }),
+  },
+} as const
+
+type Sortare = keyof typeof SORTARI
+
+function numeric(valoare: (s: Sesiune) => number) {
+  return (a: Liceu, b: Liceu) => {
+    const va = ultimaSesiune(a)
+    const vb = ultimaSesiune(b)
+    if (!va || !vb) return Number(Boolean(vb)) - Number(Boolean(va))
+    return valoare(vb) - valoare(va)
+  }
 }
 
-export default function LiceeList({ date }: Props) {
-  const [cautare, setCautare] = useState('')
-  const [raion, setRaion] = useState('')
-  const [profiluri, setProfiluri] = useState<Profil[]>([])
-  const [limbi, setLimbi] = useState<Limba[]>([])
-  const [prag, setPrag] = useState(0)
-  const [pagina, setPagina] = useState(1)
+function esteSortare(x: string | null): x is Sortare {
+  return x !== null && x in SORTARI
+}
+
+function lista<T extends string>(brut: string | null, permise: readonly T[]): T[] {
+  if (!brut) return []
+  return brut.split(',').filter((x): x is T => (permise as readonly string[]).includes(x))
+}
+
+const PROFILURI = Object.keys(ETICHETE_PROFIL) as Profil[]
+const LIMBI = Object.keys(ETICHETE_LIMBA) as Limba[]
+
+export default function LiceeList() {
+  useTitlu('Licee')
+  return <CuDate>{(date) => <Lista date={date} />}</CuDate>
+}
+
+function Lista({ date }: { date: Dataset }) {
+  const { cautare: initial } = useRuta()
+  const [cautare, setCautare] = useState(() => initial.get('q') ?? '')
+  const [raion, setRaion] = useState(() => initial.get('raion') ?? '')
+  const [profiluri, setProfiluri] = useState(() => lista(initial.get('profil'), PROFILURI))
+  const [limbi, setLimbi] = useState(() => lista(initial.get('limba'), LIMBI))
+  const [prag, setPrag] = useState(() => {
+    const p = Number(initial.get('min'))
+    return PRAGURI.includes(p) ? p : 0
+  })
+  const [sortare, setSortare] = useState<Sortare>(() => {
+    const s = initial.get('sort')
+    return esteSortare(s) ? s : 'medie'
+  })
+  const [pagina, setPagina] = useState(() => Math.max(1, Number(initial.get('pagina')) || 1))
+  const rezultate = useRef<HTMLElement>(null)
 
   const raioane = useMemo(
     () => [...new Set(date.licee.map((l) => l.raion))].sort((a, b) => a.localeCompare(b, 'ro')),
@@ -35,23 +77,48 @@ export default function LiceeList({ date }: Props) {
         if (raion && l.raion !== raion) return false
         if (profiluri.length && !profiluri.some((p) => l.profiluri.includes(p))) return false
         if (limbi.length && !limbi.some((x) => l.limbi.includes(x))) return false
-        const s = ultimaSesiune(l)
-        if (prag > 0 && (!s || s.mediaExamen < prag)) return false
+        if (prag > 0 && (ultimaSesiune(l)?.mediaExamen ?? 0) < prag) return false
         if (q && !cheieCautare(`${l.denumire} ${l.localitate} ${l.raion}`).includes(q)) return false
         return true
       })
-      .sort((a, b) => (ultimaSesiune(b)?.mediaExamen ?? 0) - (ultimaSesiune(a)?.mediaExamen ?? 0))
-  }, [date.licee, cautare, raion, profiluri, limbi, prag])
+      .sort(SORTARI[sortare].compara)
+  }, [date.licee, cautare, raion, profiluri, limbi, prag, sortare])
 
   const pagini = Math.max(1, Math.ceil(filtrate.length / PE_PAGINA))
   const paginaSigura = Math.min(pagina, pagini)
   const vizibile = filtrate.slice((paginaSigura - 1) * PE_PAGINA, paginaSigura * PE_PAGINA)
+  const nrFiltre = [raion, cautare.trim(), prag].filter(Boolean).length + profiluri.length + limbi.length
+  const areFiltre = nrFiltre > 0
+  const [filtreDeschise, setFiltreDeschise] = useState(false)
 
-  const areFiltre = Boolean(raion || profiluri.length || limbi.length || prag || cautare)
+  useEffect(() => {
+    const p = new URLSearchParams()
+    if (cautare.trim()) p.set('q', cautare.trim())
+    if (raion) p.set('raion', raion)
+    if (profiluri.length) p.set('profil', profiluri.join(','))
+    if (limbi.length) p.set('limba', limbi.join(','))
+    if (prag) p.set('min', String(prag))
+    if (sortare !== 'medie') p.set('sort', sortare)
+    if (paginaSigura > 1) p.set('pagina', String(paginaSigura))
+    scrieParametri(p)
+  }, [cautare, raion, profiluri, limbi, prag, sortare, paginaSigura])
 
-  function comuta<T>(lista: T[], valoare: T, set: (v: T[]) => void) {
-    set(lista.includes(valoare) ? lista.filter((x) => x !== valoare) : [...lista, valoare])
+  function laSchimbare<T>(set: (v: T) => void) {
+    return (v: T) => {
+      set(v)
+      setPagina(1)
+    }
+  }
+
+  function comutaIn<T>(valori: T[], v: T, set: (x: T[]) => void) {
+    set(valori.includes(v) ? valori.filter((x) => x !== v) : [...valori, v])
     setPagina(1)
+  }
+
+  function mergiLa(p: number) {
+    setPagina(p)
+    const sus = rezultate.current?.getBoundingClientRect().top ?? 0
+    if (sus < 0) rezultate.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   function reseteaza() {
@@ -65,48 +132,48 @@ export default function LiceeList({ date }: Props) {
 
   return (
     <>
-      <div className="continut titlu">
-        <p className="titlu__fir">Acasă / Licee</p>
-        <h1 className="titlu__h1">Licee din Republica Moldova</h1>
-        <p className="titlu__sub">
-          {numar(date.licee.length)} de licee · rezultate BAC {date.sesiuni.at(-1)} · date MEC/ANCE
-        </p>
-      </div>
+      <TitluPagina
+        fir={[{ eticheta: 'Licee din Republica Moldova' }]}
+        titlu="Licee din Republica Moldova"
+        sub={`${acord(date.licee.length, 'liceu', 'licee')} · rezultate BAC ${ultimulAn(date)}, date MEC/ANCE`}
+      />
 
       <div className="continut lista">
-        <aside className="filtre" aria-label="Filtre">
+        <aside className="filtre" aria-label="Filtre" data-deschis={filtreDeschise || undefined}>
           <div className="filtre__antet">
-            <h2 className="filtre__titlu">Filtre</h2>
-            {areFiltre && (
-              <button type="button" className="filtre__reset" onClick={reseteaza}>
-                Resetează
+            <h2 className="filtre__titlu">
+              <button
+                type="button"
+                className="filtre__comutator"
+                aria-expanded={filtreDeschise}
+                onClick={() => setFiltreDeschise((d) => !d)}
+              >
+                Filtre
+                {nrFiltre > 0 && <span className="filtre__numar">{nrFiltre}</span>}
               </button>
-            )}
+              <span className="filtre__titlu-text">Filtre</span>
+            </h2>
+            <button
+              type="button"
+              className="filtre__reset"
+              onClick={reseteaza}
+              disabled={!areFiltre}
+            >
+              Resetează
+            </button>
           </div>
 
           <div className="filtre__grup">
             <label className="filtre__eticheta" htmlFor="cautare">
-              Caută
+              Denumire sau localitate
             </label>
             <input
               id="cautare"
+              className="camp"
               type="search"
               value={cautare}
-              placeholder="denumire sau localitate…"
-              onChange={(e) => {
-                setCautare(e.target.value)
-                setPagina(1)
-              }}
-              style={{
-                width: '100%',
-                padding: 'var(--spacing-12)',
-                borderRadius: 'var(--border-radius-8)',
-                border: 'var(--border-width-1) solid var(--color-border-base-secondary)',
-                background: 'var(--color-background-base-default)',
-                color: 'var(--color-text-base-default)',
-                font: 'inherit',
-                fontSize: 'var(--font-size-14)',
-              }}
+              placeholder="ex. Eminescu"
+              onChange={(e) => laSchimbare(setCautare)(e.target.value)}
             />
           </div>
 
@@ -116,21 +183,9 @@ export default function LiceeList({ date }: Props) {
             </label>
             <select
               id="raion"
+              className="camp camp--select"
               value={raion}
-              onChange={(e) => {
-                setRaion(e.target.value)
-                setPagina(1)
-              }}
-              style={{
-                width: '100%',
-                padding: 'var(--spacing-12)',
-                borderRadius: 'var(--border-radius-8)',
-                border: 'var(--border-width-1) solid var(--color-border-base-secondary)',
-                background: 'var(--color-background-base-default)',
-                color: 'var(--color-text-base-default)',
-                font: 'inherit',
-                fontSize: 'var(--font-size-14)',
-              }}
+              onChange={(e) => laSchimbare(setRaion)(e.target.value)}
             >
               <option value="">Toate raioanele</option>
               {raioane.map((r) => (
@@ -141,147 +196,178 @@ export default function LiceeList({ date }: Props) {
             </select>
           </div>
 
-          <fieldset className="filtre__grup" style={{ border: 0, padding: 0, marginInline: 0 }}>
+          <fieldset className="filtre__grup">
             <legend className="filtre__eticheta">Profil</legend>
-            <div className="filtre__optiuni">
-              {(Object.keys(ETICHETE_PROFIL) as Profil[]).map((p) => (
-                <label key={p} style={{ display: 'flex', gap: 'var(--spacing-8)', fontSize: 'var(--font-size-14)' }}>
-                  <input
-                    type="checkbox"
-                    checked={profiluri.includes(p)}
-                    onChange={() => comuta(profiluri, p, setProfiluri)}
-                  />
-                  {ETICHETE_PROFIL[p]}
-                </label>
-              ))}
-            </div>
+            {PROFILURI.map((p) => (
+              <label key={p} className="bifa">
+                <input
+                  type="checkbox"
+                  checked={profiluri.includes(p)}
+                  onChange={() => comutaIn(profiluri, p, setProfiluri)}
+                />
+                {ETICHETE_PROFIL[p]}
+              </label>
+            ))}
           </fieldset>
 
-          <fieldset className="filtre__grup" style={{ border: 0, padding: 0, marginInline: 0 }}>
+          <fieldset className="filtre__grup">
             <legend className="filtre__eticheta">Limba de instruire</legend>
-            <div className="filtre__optiuni">
-              {(Object.keys(ETICHETE_LIMBA) as Limba[]).map((x) => (
-                <label key={x} style={{ display: 'flex', gap: 'var(--spacing-8)', fontSize: 'var(--font-size-14)' }}>
-                  <input
-                    type="checkbox"
-                    checked={limbi.includes(x)}
-                    onChange={() => comuta(limbi, x, setLimbi)}
-                  />
-                  {ETICHETE_LIMBA[x]}
-                </label>
-              ))}
-            </div>
+            {LIMBI.map((x) => (
+              <label key={x} className="bifa">
+                <input
+                  type="checkbox"
+                  checked={limbi.includes(x)}
+                  onChange={() => comutaIn(limbi, x, setLimbi)}
+                />
+                {ETICHETE_LIMBA[x]}
+              </label>
+            ))}
           </fieldset>
 
-          <div className="filtre__grup" style={{ marginBottom: 0 }}>
-            <span className="filtre__eticheta">Media BAC minimă</span>
+          <fieldset className="filtre__grup">
+            <legend className="filtre__eticheta">Media BAC minimă</legend>
             <div className="filtre__praguri">
               {PRAGURI.map((p) => (
                 <button
-                  key={p.eticheta}
+                  key={p}
                   type="button"
                   className="prag"
-                  aria-pressed={prag === p.valoare}
-                  onClick={() => {
-                    setPrag(p.valoare)
-                    setPagina(1)
-                  }}
+                  aria-pressed={prag === p}
+                  onClick={() => laSchimbare(setPrag)(p)}
                 >
-                  {p.eticheta}
+                  {p === 0 ? 'Oricare' : `${p}+`}
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
         </aside>
 
-        <section className="rezultate" aria-label="Rezultate">
+        <section className="rezultate" aria-label="Rezultate" ref={rezultate}>
           <div className="rezultate__bara">
-            <span>
+            <p role="status" className="rezultate__numar">
               {areFiltre
-                ? `${numar(filtrate.length)} ${filtrate.length === 1 ? 'rezultat' : 'de rezultate'} din ${numar(date.licee.length)}`
-                : `${numar(filtrate.length)} de rezultate`}
-            </span>
-            <span>Sortate după media BAC ↓</span>
+                ? `${acord(filtrate.length, 'rezultat', 'rezultate')} din ${numar(date.licee.length)}`
+                : acord(filtrate.length, 'rezultat', 'rezultate')}
+            </p>
+            <label className="sortare">
+              <span>Sortează după:</span>
+              <select
+                className="sortare__control"
+                value={sortare}
+                onChange={(e) => laSchimbare(setSortare)(e.target.value as Sortare)}
+              >
+                {(Object.keys(SORTARI) as Sortare[]).map((s) => (
+                  <option key={s} value={s}>
+                    {SORTARI[s].eticheta} {s === 'denumire' ? '↑' : '↓'}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           {filtrate.length === 0 ? (
-            <p className="gol">
-              Niciun liceu nu corespunde filtrelor. Încearcă să lărgești criteriile sau{' '}
-              <button type="button" className="filtre__reset" onClick={reseteaza}>
-                resetează filtrele
+            <div className="gol">
+              <p>Niciun liceu nu corespunde filtrelor.</p>
+              <button type="button" className="buton buton--secundar" onClick={reseteaza}>
+                Resetează filtrele
               </button>
-              .
-            </p>
+            </div>
           ) : (
-            <table className="tabel">
-              <thead>
-                <tr>
-                  <th scope="col">Instituție</th>
-                  <th scope="col" className="num">Media BAC</th>
-                  <th scope="col" className="num">Promovare</th>
-                  <th scope="col" className="num">Absolvenți</th>
-                  <th scope="col" className="num">Diferența</th>
-                </tr>
-              </thead>
-              <tbody>
-                {vizibile.map((l) => (
-                  <Rand key={l.id} liceu={l} />
+            <>
+              <div className="tabel-cap" aria-hidden="true">
+                <span>Instituție</span>
+                <span className="num">Media BAC</span>
+                <span className="num">Promovare</span>
+                <span className="num">Absolvenți</span>
+                <span />
+              </div>
+              <ol className="randuri" start={(paginaSigura - 1) * PE_PAGINA + 1}>
+                {vizibile.map((l, i) => (
+                  <Rand key={l.id} liceu={l} index={i} />
                 ))}
-              </tbody>
-            </table>
+              </ol>
+            </>
           )}
 
-          {pagini > 1 && (
-            <nav className="paginare" aria-label="Paginare">
-              <button type="button" disabled={paginaSigura === 1} onClick={() => setPagina(paginaSigura - 1)}>
-                ‹
-              </button>
-              {Array.from({ length: pagini }, (_, i) => i + 1).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  aria-current={p === paginaSigura ? 'page' : undefined}
-                  onClick={() => setPagina(p)}
-                >
-                  {p}
-                </button>
-              ))}
-              <button
-                type="button"
-                disabled={paginaSigura === pagini}
-                onClick={() => setPagina(paginaSigura + 1)}
-              >
-                ›
-              </button>
-            </nav>
-          )}
+          {pagini > 1 && <Paginare curenta={paginaSigura} total={pagini} onPagina={mergiLa} />}
         </section>
       </div>
     </>
   )
 }
 
-function Rand({ liceu }: { liceu: Liceu }) {
+function Rand({ liceu, index }: { liceu: Liceu; index: number }) {
   const s = ultimaSesiune(liceu)
+  const loc = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate}, ${liceu.raion}`
   const profil = liceu.profiluri.map((p) => ETICHETE_PROFIL[p]).join(', ')
-  const limba = liceu.limbi.map((x) => ETICHETE_LIMBA[x]).join(', ')
 
   return (
-    <tr className="rand">
-      <td>
-        <div className="rand__denumire">{liceu.denumire}</div>
-        <div className="rand__meta">
-          {liceu.localitate}, {liceu.raion} · {profil} · {limba}
-        </div>
-      </td>
-      <td className="num">
+    <li className="rand" style={{ '--i': index } as CSSProperties}>
+      <div className="rand__info">
+        <Legatura className="rand__denumire" la={`/liceu/${encodeURIComponent(liceu.id)}`}>
+          {liceu.denumire}
+        </Legatura>
+        <span className="rand__meta">
+          {loc} · {profil}
+        </span>
+      </div>
+      <span className="rand__col num">
+        <span className="sr-only">Media BAC </span>
         <span className="rand__medie">{medie(s?.mediaExamen ?? null)}</span>
-      </td>
-      <td className="num">{s ? procent(s.rataPromovare, 0) : '—'}</td>
-      <td className="num">{s ? numar(s.candidati) : '—'}</td>
-      <td className="num" title="Media la examen minus media pe anii de liceu">
-        {diferenta(s?.diferenta ?? null)}
-      </td>
-    </tr>
+      </span>
+      <span className="rand__col num rand__secundar">
+        <span className="sr-only">Promovare </span>
+        {s ? procent(s.rataPromovare, 0) : '—'}
+      </span>
+      <span className="rand__col num rand__secundar">
+        <span className="sr-only">Absolvenți </span>
+        {s ? numar(s.candidati) : '—'}
+      </span>
+      <span className="rand__actiune">
+        <ButonCompara liceu={liceu} />
+      </span>
+    </li>
+  )
+}
+
+function paginiVizibile(curenta: number, total: number): (number | 'gol')[] {
+  const set = new Set([1, total, curenta - 1, curenta, curenta + 1])
+  const sortate = [...set].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b)
+  const rezultat: (number | 'gol')[] = []
+  sortate.forEach((p, i) => {
+    const anterior = sortate[i - 1]
+    if (anterior !== undefined && p - anterior > 1) rezultat.push(p - anterior === 2 ? p - 1 : 'gol')
+    rezultat.push(p)
+  })
+  return rezultat
+}
+
+function Paginare({ curenta, total, onPagina }: { curenta: number; total: number; onPagina: (p: number) => void }) {
+  return (
+    <nav className="paginare" aria-label="Paginare">
+      <button type="button" disabled={curenta === 1} onClick={() => onPagina(curenta - 1)} aria-label="Pagina anterioară">
+        ‹
+      </button>
+      {paginiVizibile(curenta, total).map((p, i) =>
+        p === 'gol' ? (
+          <span key={`gol-${i}`} className="paginare__gol" aria-hidden="true">
+            …
+          </span>
+        ) : (
+          <button
+            key={p}
+            type="button"
+            aria-current={p === curenta ? 'page' : undefined}
+            aria-label={`Pagina ${p}`}
+            onClick={() => onPagina(p)}
+          >
+            {p}
+          </button>
+        ),
+      )}
+      <button type="button" disabled={curenta === total} onClick={() => onPagina(curenta + 1)} aria-label="Pagina următoare">
+        ›
+      </button>
+    </nav>
   )
 }

@@ -1,79 +1,58 @@
-import { useEffect, useState } from 'react'
 import Antet from './components/Antet'
+import BandaDemo from './components/BandaDemo'
 import Subsol from './components/Subsol'
-import LiceeList from './pages/LiceeList'
-import type { Dataset } from './lib/types'
+import TavaComparatie from './components/TavaComparatie'
+import { DateProvider } from './lib/date'
+import { Router, useRuta } from './lib/router'
 import { useTema } from './lib/useTema'
-
-type Stare =
-  | { faza: 'incarcare' }
-  | { faza: 'gata'; date: Dataset }
-  | { faza: 'eroare'; mesaj: string }
+import Acasa from './pages/Acasa'
+import Comparatie from './pages/Comparatie'
+import FisaLiceu from './pages/FisaLiceu'
+import LiceeList from './pages/LiceeList'
+import Metodologie from './pages/Metodologie'
+import Negasit from './pages/Negasit'
+import Situatia from './pages/Situatia'
 
 export default function App() {
   const { tema, setTema } = useTema()
-  const [stare, setStare] = useState<Stare>({ faza: 'incarcare' })
-
-  useEffect(() => {
-    let anulat = false
-    fetch(`${import.meta.env.BASE_URL}data/licee.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json() as Promise<Dataset>
-      })
-      .then((date) => {
-        if (!anulat) setStare({ faza: 'gata', date })
-      })
-      .catch((e: unknown) => {
-        if (!anulat) {
-          setStare({
-            faza: 'eroare',
-            mesaj:
-              e instanceof Error
-                ? `${e.message} — rulează "npm run data:build" ca să generezi public/data/licee.json`
-                : 'Eroare necunoscută',
-          })
-        }
-      })
-    return () => {
-      anulat = true
-    }
-  }, [])
 
   return (
-    <div className="app">
-      {stare.faza === 'gata' && stare.date.provenienta === 'demo' && (
-        <div className="avertisment">
-          <div className="continut avertisment__interior">
-            <strong>Date demonstrative.</strong>
-            <span>
-              Cifrele de mai jos sunt generate pentru dezvoltare și nu reprezintă rezultate reale.
-              Rulează <code>npm run data:build</code> peste rapoartele ANCE pentru datele oficiale.
-            </span>
-          </div>
+    <Router>
+      <DateProvider>
+        <div className="app">
+          <a className="sari-la-continut" href="#continut">
+            Sari la conținut
+          </a>
+          <BandaDemo />
+          <Antet tema={tema} onTema={setTema} />
+          <main id="continut" className="pagina">
+            <Pagina />
+          </main>
+          <Subsol />
+          <TavaComparatie />
         </div>
-      )}
-
-      <Antet tema={tema} onTema={setTema} />
-
-      <main>
-        {stare.faza === 'incarcare' && (
-          <div className="continut" style={{ padding: 'var(--spacing-80) 0' }}>
-            Se încarcă datele…
-          </div>
-        )}
-
-        {stare.faza === 'eroare' && (
-          <div className="continut" style={{ padding: 'var(--spacing-80) 0' }}>
-            <h1 className="titlu__h1">Datele nu au putut fi încărcate</h1>
-            <p className="titlu__sub">{stare.mesaj}</p>
-          </div>
-        )}
-
-        {stare.faza === 'gata' && <LiceeList date={stare.date} />}
-      </main>
-
-      <Subsol />
-    </div>
+      </DateProvider>
+    </Router>
   )
+}
+
+function Pagina() {
+  const { ruta, versiune } = useRuta()
+
+  switch (ruta.nume) {
+    case 'acasa':
+      return <Acasa />
+    case 'licee':
+      return <LiceeList key={versiune} />
+    case 'comparatie':
+      return <Comparatie />
+    case 'liceu':
+      return <FisaLiceu key={ruta.id} id={ruta.id} />
+    case 'national':
+      return <Situatia />
+    case 'metodologie':
+      return <Metodologie />
+    default:
+      return <Negasit />
+  }
 }

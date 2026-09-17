@@ -9,6 +9,17 @@
       content="Compară rezultatele la bacalaureat ale liceelor din Republica Moldova. Date publice MEC și ANCE. Proiect independent, neoficial."
     />
 
+    <script>
+      // Aplică tema salvată înainte de prima randare, ca să nu clipească pagina.
+      try {
+        var t = localStorage.getItem('egov4schools:tema')
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
