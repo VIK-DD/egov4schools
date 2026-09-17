@@ -3,8 +3,8 @@ import BandaDemo from './components/BandaDemo'
 import Subsol from './components/Subsol'
 import TavaComparatie from './components/TavaComparatie'
 import { DateProvider } from './lib/date'
-import { Router, useRuta } from './lib/router'
-import { useTema } from './lib/useTema'
+import { Router, esteAdmin, useRuta } from './lib/router'
+import { useTema, type Tema } from './lib/useTema'
 import Acasa from './pages/Acasa'
 import Comparatie from './pages/Comparatie'
 import FisaLiceu from './pages/FisaLiceu'
@@ -12,6 +12,7 @@ import LiceeList from './pages/LiceeList'
 import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
+import Panou from './pages/admin/Panou'
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -19,24 +20,35 @@ export default function App() {
   return (
     <Router>
       <DateProvider>
-        <div className="app">
-          <a className="sari-la-continut" href="#continut">
-            Sari la conținut
-          </a>
-          <BandaDemo />
-          <Antet tema={tema} onTema={setTema} />
-          <main id="continut" className="pagina">
-            <Pagina />
-          </main>
-          <Subsol />
-          <TavaComparatie />
-        </div>
+        <Aplicatie tema={tema} setTema={setTema} />
       </DateProvider>
     </Router>
   )
 }
 
-function Pagina() {
+function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }) {
+  const { ruta } = useRuta()
+
+  // The admin panel brings its own sidebar shell; the public chrome stays out of it.
+  if (esteAdmin(ruta)) return <PaginaAdmin tema={tema} onTema={setTema} />
+
+  return (
+    <div className="app">
+      <a className="sari-la-continut" href="#continut">
+        Sari la conținut
+      </a>
+      <BandaDemo />
+      <Antet tema={tema} onTema={setTema} />
+      <main id="continut" className="pagina">
+        <PaginaPublica />
+      </main>
+      <Subsol />
+      <TavaComparatie />
+    </div>
+  )
+}
+
+function PaginaPublica() {
   const { ruta, versiune } = useRuta()
 
   switch (ruta.nume) {
@@ -55,4 +67,8 @@ function Pagina() {
     default:
       return <Negasit />
   }
+}
+
+function PaginaAdmin({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
+  return <Panou tema={tema} onTema={onTema} />
 }

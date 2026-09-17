@@ -18,7 +18,16 @@ export type Ruta =
   | { nume: 'liceu'; id: string }
   | { nume: 'national' }
   | { nume: 'metodologie' }
+  | { nume: 'admin' }
+  | { nume: 'admin-import' }
+  | { nume: 'admin-revizuire' }
+  | { nume: 'admin-documente' }
   | { nume: 'negasit' }
+
+/** The admin panel is a separate shell: no public header, footer or compare tray. */
+export function esteAdmin(r: Ruta): boolean {
+  return r.nume.startsWith('admin')
+}
 
 const BAZA = import.meta.env.BASE_URL.replace(/\/$/, '')
 
@@ -29,6 +38,10 @@ function potriveste(cale: string): Ruta {
   if (p === '/comparatie') return { nume: 'comparatie' }
   if (p === '/national') return { nume: 'national' }
   if (p === '/metodologie') return { nume: 'metodologie' }
+  if (p === '/admin') return { nume: 'admin' }
+  if (p === '/admin/import') return { nume: 'admin-import' }
+  if (p === '/admin/revizuire') return { nume: 'admin-revizuire' }
+  if (p === '/admin/documente') return { nume: 'admin-documente' }
   const m = /^\/liceu\/([^/]+)$/.exec(p)
   if (m) return { nume: 'liceu', id: decodeURIComponent(m[1]) }
   return { nume: 'negasit' }
