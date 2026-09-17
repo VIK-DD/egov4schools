@@ -14,6 +14,7 @@ import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
 import Import from './pages/admin/Import'
 import Panou from './pages/admin/Panou'
+import Revizuire from './pages/admin/Revizuire'
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -76,6 +77,8 @@ function PaginaAdmin({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }
   switch (ruta.nume) {
     case 'admin-import':
       return <Import key={versiune} tema={tema} onTema={onTema} />
+    case 'admin-revizuire':
+      return <Revizuire tema={tema} onTema={onTema} />
     default:
       return <Panou tema={tema} onTema={onTema} />
   }
