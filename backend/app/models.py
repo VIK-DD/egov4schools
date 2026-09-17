@@ -234,6 +234,18 @@ class RandImport(Base):
     """One row read from a report: raw values, the machine's proposal and the human decision."""
 
     __tablename__ = "randuri_import"
+    __table_args__ = (
+        UniqueConstraint("import_id", "pozitie"),
+        CheckConstraint(
+            "decizie IS NULL OR decizie = 'exclus' OR institutie_id IS NOT NULL",
+            name="decizie_cu_institutie",
+        ),
+        CheckConstraint(
+            "decizie IS DISTINCT FROM 'exclus' OR motiv_decizie IS NOT NULL",
+            name="excludere_motivata",
+        ),
+        CheckConstraint("(decizie IS NULL) = (decis_la IS NULL)", name="decizie_datata"),
+    )
 
     id: Mapped[int] = _id_serial()
     import_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("importuri.id", ondelete="CASCADE"))
@@ -264,6 +276,10 @@ class RandImport(Base):
 
 class Corectie(Base):
     __tablename__ = "corectii"
+    __table_args__ = (
+        CheckConstraint(f"camp IN ({_lista_sql(CAMPURI_NUMERICE)})", name="camp_numeric"),
+        CheckConstraint("btrim(motiv) <> ''", name="motiv_nevid"),
+    )
 
     id: Mapped[int] = _id_serial()
     rand_id: Mapped[int] = mapped_column(ForeignKey("randuri_import.id", ondelete="CASCADE"), index=True)
@@ -277,6 +293,7 @@ class Corectie(Base):
 
 class Publicare(Base):
     __tablename__ = "publicari"
+    __table_args__ = (CheckConstraint("length(sha256_snapshot) = 32", name="sha256_lungime"),)
 
     versiune: Mapped[int] = mapped_column(Identity(), primary_key=True)
     creat_de: Mapped[uuid.UUID] = mapped_column(ForeignKey("utilizatori.id"))

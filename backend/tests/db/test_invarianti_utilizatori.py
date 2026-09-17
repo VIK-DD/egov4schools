@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import text
 
 from app.models import SesiuneAutentificare
-from tests.db.fabrici import ACUM, adauga, incalca, utilizator
+from tests.db.fabrici import ACUM, adauga, incalca, institutie, utilizator
 
 
 def test_email_must_be_lowercase(sesiune):
@@ -46,5 +46,13 @@ def test_login_session_expires_after_creation(sesiune, operator):
     ],
 )
 def test_enumerated_columns_reject_unknown_values(sesiune, rand_salvat, tabel, coloana, constrangere):
+    if tabel == "randuri_import" and coloana == "decizie":
+        # A matched, dated decision needs institutie_id and decis_la set; give it both
+        # so only the enum check is probed.
+        inst = adauga(sesiune, institutie())
+        sesiune.execute(
+            text("UPDATE randuri_import SET institutie_id = :id, decizie = 'existenta', decis_la = :acum"),
+            {"id": inst.id, "acum": ACUM},
+        )
     with incalca(sesiune, constrangere):
         sesiune.execute(text(f"UPDATE {tabel} SET {coloana} = 'necunoscut'"))
