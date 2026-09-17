@@ -59,11 +59,11 @@ const LIMITARI = [
   },
   {
     titlu: 'Promovarea poate fi filtrată',
-    text: 'O instituție care trimite la examen doar elevii pregătiți poate avea o medie mare și un număr mic de candidați. Priviți întotdeauna și câți absolvenți au susținut examenul.',
+    text: 'O instituție care trimite la examen doar elevii pregătiți poate avea o medie mare și un număr mic de candidați. Privește întotdeauna și câți absolvenți au susținut examenul.',
   },
   {
     titlu: 'O sesiune nu e o tendință',
-    text: 'Un an slab poate însemna o generație, un profesor plecat sau o schimbare de programă. Comparați evoluția pe mai multe sesiuni, nu o singură cifră.',
+    text: 'Un an slab poate însemna o generație, un profesor plecat sau o schimbare de programă. Compară evoluția pe mai multe sesiuni, nu o singură cifră.',
   },
   {
     titlu: 'Diferența dintre note nu e o acuzație',
