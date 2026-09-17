@@ -12,6 +12,7 @@ import LiceeList from './pages/LiceeList'
 import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
+import Documente from './pages/admin/Documente'
 import Import from './pages/admin/Import'
 import Panou from './pages/admin/Panou'
 import Revizuire from './pages/admin/Revizuire'
@@ -79,6 +80,8 @@ function PaginaAdmin({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }
       return <Import key={versiune} tema={tema} onTema={onTema} />
     case 'admin-revizuire':
       return <Revizuire tema={tema} onTema={onTema} />
+    case 'admin-documente':
+      return <Documente tema={tema} onTema={onTema} />
     default:
       return <Panou tema={tema} onTema={onTema} />
   }

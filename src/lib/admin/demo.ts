@@ -320,6 +320,84 @@ export const DE_REVIZUIT: RandRevizuire[] = [
   },
 ]
 
+export interface DocumentMec {
+  id: string
+  titlu: string
+  marime: string
+  categorie: string
+  aplicabil: string
+  publicat: string | null
+  sursa: string | null
+  ciorna?: boolean
+}
+
+export const DOCUMENTE: DocumentMec[] = [
+  {
+    id: 'd1',
+    titlu: 'Ordin nr. 812 — organizarea sesiunii BAC 2025',
+    marime: '1,2 MB',
+    categorie: 'Ordin',
+    aplicabil: 'Toate instituțiile',
+    publicat: '04.09.2025',
+    sursa: 'mec.gov.md',
+  },
+  {
+    id: 'd2',
+    titlu: 'Regulament BAC — ediția 2025',
+    marime: '3,8 MB',
+    categorie: 'Regulament',
+    aplicabil: 'Toate instituțiile',
+    publicat: '28.08.2025',
+    sursa: 'ance.gov.md',
+  },
+  {
+    id: 'd3',
+    titlu: 'Ghid metodologic — evaluarea la matematică',
+    marime: '2,1 MB',
+    categorie: 'Ghid',
+    aplicabil: 'Liceu, profil real',
+    publicat: '12.07.2025',
+    sursa: 'mec.gov.md',
+  },
+  {
+    id: 'd4',
+    titlu: 'Circulară — calendarul admiterii 2025–2026',
+    marime: '480 KB',
+    categorie: 'Circulară',
+    aplicabil: 'Toate instituțiile',
+    publicat: '02.07.2025',
+    sursa: 'mec.gov.md',
+  },
+  {
+    id: 'd5',
+    titlu: 'Raport de activitate ANCE 2024',
+    marime: '6,4 MB',
+    categorie: 'Raport',
+    aplicabil: 'Informativ',
+    publicat: '19.03.2025',
+    sursa: 'ance.gov.md',
+  },
+  {
+    id: 'd6',
+    titlu: 'Ordin nr. 655 — reorganizarea LT „Evrica”',
+    marime: '340 KB',
+    categorie: 'Ordin',
+    aplicabil: 'LT „Evrica”, Chișinău',
+    publicat: '11.02.2025',
+    sursa: 'mec.gov.md',
+  },
+  {
+    id: 'd7',
+    titlu: 'Notă informativă — rezultate preliminare',
+    marime: '890 KB',
+    categorie: 'Notă',
+    aplicabil: 'Informativ',
+    publicat: null,
+    sursa: null,
+    ciorna: true,
+  },
+]
+
 export const JURNAL: IntrareJurnal[] = [
   { id: 'j1', ora: '11:42', autor: OPERATOR.nume, actiune: 'a importat bac2025_rezultate_finale_licee.pdf' },
   { id: 'j2', ora: '11:39', autor: 'Sistem', actiune: 'a potrivit automat 338 de licee' },
