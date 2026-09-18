@@ -54,15 +54,15 @@
 - `setari() -> Setari` (cache).
 - `creeaza_motor(url: URL) -> Engine`.
 
-- [ ] **Step 1:** Test `tests/test_config.py`: cu variabilele de mediu setate (monkeypatch), `database_url`
+- [x] **Step 1:** Test `tests/test_config.py`: cu variabilele de mediu setate (monkeypatch), `database_url`
   are driverul, gazda, portul, baza și parola corecte; `repr(Setari)` nu conține parola; fără parolă → `ValidationError`
   (cu `_env_file=None`, ca să nu citească `.env`).
-- [ ] **Step 2:** Rulează → FAIL (`No module named 'app.config'`).
-- [ ] **Step 3:** `app/config.py`, `app/db.py`.
-- [ ] **Step 4:** Rulează → PASS.
-- [ ] **Step 5:** `docker-compose.yml`, `.env.example`, `.env` local cu parolă aleatoare, `.env` în `.gitignore`;
+- [x] **Step 2:** Rulează → FAIL (`No module named 'app.config'`).
+- [x] **Step 3:** `app/config.py`, `app/db.py`.
+- [x] **Step 4:** Rulează → PASS.
+- [x] **Step 5:** `docker-compose.yml`, `.env.example`, `.env` local cu parolă aleatoare, `.env` în `.gitignore`;
   `npm run db:up` (`docker compose up -d --wait db`) → serviciul `healthy`.
-- [ ] **Step 6:** Commit: `feat(db): local PostgreSQL service and settings`.
+- [x] **Step 6:** Commit: `feat(db): local PostgreSQL service and settings`.
 
 ### Task 2: Modele, Alembic, migrația inițială
 
@@ -76,31 +76,31 @@
 - Fixture-uri: `motor` (sesiune pytest; bază `<db>_test` migrată), `sesiune` (tranzacție anulată la final).
 - `migrations/env.py` ia URL-ul din `config.attributes["url"]`, altfel din `setari()`.
 
-- [ ] **Step 1:** `tests/db/test_migrari.py`: toate cele 10 tabele există după migrare; `compare_metadata` între
+- [x] **Step 1:** `tests/db/test_migrari.py`: toate cele 10 tabele există după migrare; `compare_metadata` între
   modele și baza migrată nu găsește diferențe; upgrade → downgrade base → upgrade pe o bază separată reușește.
-- [ ] **Step 2:** Rulează → FAIL.
-- [ ] **Step 3:** `app/models.py` (coloane, chei, indecși — fără constrângerile din Task 3), `alembic.ini`,
+- [x] **Step 2:** Rulează → FAIL.
+- [x] **Step 3:** `app/models.py` (coloane, chei, indecși — fără constrângerile din Task 3), `alembic.ini`,
   `migrations/env.py`, `migrations/script.py.mako`; generează `0001` cu `alembic revision --autogenerate`, revizuiește-l.
-- [ ] **Step 4:** Rulează → PASS.
-- [ ] **Step 5:** Commit: `feat(db): schema models and initial migration`.
+- [x] **Step 4:** Rulează → PASS.
+- [x] **Step 5:** Commit: `feat(db): schema models and initial migration`.
 
 ### Task 3: Invarianți impuși de bază
 
-- [ ] **Step 1:** `tests/db/test_invarianti.py` — fiecare încălcare → eroare de la PostgreSQL:
+- [x] **Step 1:** `tests/db/test_invarianti.py` — fiecare încălcare → eroare de la PostgreSQL:
   email cu majuscule; id de instituție care nu e slug; cheie goală; aceeași cheie în aceeași localitate;
   profil necunoscut; sha256 de altă lungime; document duplicat; `stare` necunoscută; două importuri `publicat`
   pe aceeași sesiune (dar `publicat` + `inlocuit` e permis); `decizie='existenta'` fără instituție;
   `exclus` fără motiv; decizie fără dată; corecție cu motiv gol; corecție pe câmp nenumeric;
   `UPDATE`, `DELETE`, `TRUNCATE` pe `jurnal_audit`; ștergerea unui utilizator care apare în audit.
-- [ ] **Step 2:** Rulează → FAIL (constrângerile lipsesc).
-- [ ] **Step 3:** Constrângerile în `models.py`; `0001` regenerat (nimic nu e încă publicat) și completat cu
+- [x] **Step 2:** Rulează → FAIL (constrângerile lipsesc).
+- [x] **Step 3:** Constrângerile în `models.py`; `0001` regenerat (nimic nu e încă publicat) și completat cu
   funcția + trigger-ele de audit (`BEFORE UPDATE OR DELETE`, `BEFORE TRUNCATE`), cu `downgrade` simetric.
-- [ ] **Step 4:** Rulează toată suita → PASS.
-- [ ] **Step 5:** Commit: `feat(db): database-enforced invariants and append-only audit`.
+- [x] **Step 4:** Rulează toată suita → PASS.
+- [x] **Step 5:** Commit: `feat(db): database-enforced invariants and append-only audit`.
 
 ### Task 4: Comenzi și documentație
 
-- [ ] **Step 1:** `package.json`: `db:up`, `db:migrate` (`uv run --directory backend alembic upgrade head`).
-- [ ] **Step 2:** `npm run db:migrate` pe baza de dezvoltare → la zi; `npm run backend:test` → tot verde.
-- [ ] **Step 3:** `README.md` (pornirea bazei), `CLAUDE.md` (reguli DB), spec (rafinările de mai sus, Etapa 2 bifată).
-- [ ] **Step 4:** Commit: `docs: database setup and stage 2 notes`.
+- [x] **Step 1:** `package.json`: `db:up`, `db:migrate` (`uv run --directory backend alembic upgrade head`).
+- [x] **Step 2:** `npm run db:migrate` pe baza de dezvoltare → la zi; `npm run backend:test` → tot verde.
+- [x] **Step 3:** `README.md` (pornirea bazei), `CLAUDE.md` (reguli DB), spec (rafinările de mai sus, Etapa 2 bifată).
+- [x] **Step 4:** Commit: `docs: database setup and stage 2 notes`.

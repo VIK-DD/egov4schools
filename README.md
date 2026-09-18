@@ -142,6 +142,29 @@ npm run backend:test   # testele backend-ului
 Etapa 1 (gata): pipeline-ul de date e bibliotecă în `backend/app/pipeline`, cu teste.
 Scripturile din `scripts/` sunt doar comenzi peste ea.
 
+### Baza de date
+
+Etapa 2 (gata): PostgreSQL 17 în Compose, modelele și migrațiile Alembic, cu invarianții
+impuși de bază, nu doar de cod.
+
+```bash
+cp .env.example .env   # pune o parolă în POSTGRES_PASSWORD
+npm run db:up          # pornește Postgres pe 127.0.0.1:5433
+npm run db:migrate     # aduce schema la zi
+```
+
+Baza ascultă doar pe interfața locală și nu e expusă în afara acestei mașini.
+Parola stă în `.env`, care nu intră în repo.
+
+Ce impune baza, dincolo de coloane: rândurile unui import au poziții unice; un rând
+potrivit trebuie să numească instituția; o excludere cere motiv; orice decizie e datată;
+corecțiile ating doar câmpuri numerice și au explicație; jurnalul de audit se poate doar
+completa, nu modifica. Testele din `backend/tests/db/` le verifică una câte una,
+provocând eroarea și citind numele constrângerii.
+
+Migrațiile se adaugă, nu se rescriu: constrângerile noi intră într-un fișier nou din
+`backend/migrations/versions/`, ca în `0003` și `0005`.
+
 Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
 Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
 

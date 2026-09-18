@@ -176,16 +176,26 @@ la pornire.
 
 Fiecare etapă: plan → teste întâi → implementare → verificare → review → commit.
 
-1. **Fundația backend** — proiect uv; pipeline-ul mutat în `app/pipeline` cu teste;
+1. **Fundația backend** *(gata)* — proiect uv; pipeline-ul mutat în `app/pipeline` cu teste;
    `scripts/` devin CLI subțiri; bug-ul de potrivire pe localitate reparat.
-2. **Baza de date** — Postgres în Compose, modele, prima migrație, trigger-ul de audit.
+2. **Baza de date** *(gata)* — Postgres în Compose, modele, migrații, invarianți impuși de
+   bază și jurnal de audit doar-adăugare; comenzile `db:up` și `db:migrate`.
 3. **Autentificare și roluri** — conturi, sesiuni, CLI, blocare, audit.
 4. **Import** — încărcare, deduplicare, extragere în fundal, validare.
 5. **Potrivire și revizuire** — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** — calcule, snapshot versionat, retragere, date deschise.
 7. **Panoul admin** — după Figma, MUD, ambele teme.
 8. **Compose complet** — nginx, date inițiale, scenariul de prezentare.
-9. **Ecranele publice rămase** — comparație, fișă, situație națională, metodologie.
+9. **Ecranele publice rămase** *(gata, înaintea rândului)* — comparație, fișă, situație
+   națională, metodologie.
+
+Rafinare la etapa 2: constrângerile nu se pliază peste migrația inițială, ci intră într-una
+nouă (`0005`), cum s-a procedat și la registru (`0003`) — migrațiile deja aplicate nu se
+rescriu.
+
+Rafinare la etapa 7: ecranele panoului admin sunt deja construite, pe un strat de date
+demonstrative (`src/lib/admin/demo.ts`). Etapa înlocuiește stratul cu apeluri reale;
+machetele nu se redesenează.
 
 ## În afara scopului
 
