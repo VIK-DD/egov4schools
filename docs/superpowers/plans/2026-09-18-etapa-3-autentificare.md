@@ -51,13 +51,13 @@ adaugă stratul care le folosește: parole, sesiuni, blocare, roluri, audit și 
 - `parola_valida(parola: str) -> bool` — minimum 12 caractere.
 - `HASH_FALS` — hash constant, pentru verificarea în gol la conturi inexistente.
 
-- [ ] **Step 1:** `tests/auth/test_securitate.py`: hash-ul diferă la aceeași parolă (sare),
+- [x] **Step 1:** `tests/auth/test_securitate.py`: hash-ul diferă la aceeași parolă (sare),
       verificarea trece pentru parola corectă și pică pentru cea greșită, hash-ul stricat nu aruncă,
       parolele sub 12 caractere sunt respinse.
-- [ ] **Step 2:** Rulează → FAIL (`No module named 'app.securitate'`).
-- [ ] **Step 3:** `argon2-cffi` în `pyproject.toml`; `app/securitate.py`.
-- [ ] **Step 4:** Rulează → PASS.
-- [ ] **Step 5:** Commit: `feat(auth): argon2id password hashing`.
+- [x] **Step 2:** Rulează → FAIL (`No module named 'app.securitate'`).
+- [x] **Step 3:** `argon2-cffi` în `pyproject.toml`; `app/securitate.py`.
+- [x] **Step 4:** Rulează → PASS.
+- [x] **Step 5:** Commit: `feat(auth): argon2id password hashing`.
 
 ### Task 2: Conturi și CLI
 
@@ -67,14 +67,14 @@ adaugă stratul care le folosește: parole, sesiuni, blocare, roluri, audit și 
 - `schimba_parola(sesiune, email, parola_noua, *, actor) -> None`
 - CLI: `python -m app.cli creeaza-utilizator --email … --nume … --rol operator`
 
-- [ ] **Step 1:** `tests/auth/test_conturi.py`: emailul se normalizează la litere mici; email dublat
+- [x] **Step 1:** `tests/auth/test_conturi.py`: emailul se normalizează la litere mici; email dublat
       → eroare; parolă scurtă → eroare; contul creat primește rolul cerut și e activ; dezactivarea
       lasă contul, dar oprește autentificarea; fiecare operație scrie în jurnal.
-- [ ] **Step 2:** Rulează → FAIL.
-- [ ] **Step 3:** `app/audit.py`, `app/conturi.py`, `app/cli.py` (argparse, fără dependență nouă;
+- [x] **Step 2:** Rulează → FAIL.
+- [x] **Step 3:** `app/audit.py`, `app/conturi.py`, `app/cli.py` (argparse, fără dependență nouă;
       parola se citește cu `getpass`, niciodată din argumente).
-- [ ] **Step 4:** Rulează → PASS.
-- [ ] **Step 5:** Commit: `feat(auth): accounts, audit trail and account CLI`.
+- [x] **Step 4:** Rulează → PASS.
+- [x] **Step 5:** Commit: `feat(auth): accounts, audit trail and account CLI`.
 
 ### Task 3: Autentificare, blocare, sesiuni
 
@@ -86,17 +86,17 @@ adaugă stratul care le folosește: parole, sesiuni, blocare, roluri, audit și 
 - `inchide_sesiune(sesiune, token) -> None`.
 - Constante: `MAX_ESECURI = 5`, `DURATA_BLOCARE = 15 min`, `DURATA_SESIUNE = 8 ore`.
 
-- [ ] **Step 1:** `tests/auth/test_autentificare.py`: parolă corectă → utilizatorul, contor zerouit;
+- [x] **Step 1:** `tests/auth/test_autentificare.py`: parolă corectă → utilizatorul, contor zerouit;
       parolă greșită → eroare și contor +1; al cincilea eșec blochează 15 minute; în blocaj, chiar
       și parola corectă e respinsă; după expirarea blocajului merge din nou; cont dezactivat →
       eroare; tokenul se păstrează doar ca hash; sesiunea expirată nu validează; închiderea o șterge.
-- [ ] **Step 2:** Rulează → FAIL.
-- [ ] **Step 3:** `app/autentificare.py`.
-- [ ] **Step 4:** Rulează toată suita → PASS.
-- [ ] **Step 5:** Commit: `feat(auth): login, lockout and session lifetime`.
+- [x] **Step 2:** Rulează → FAIL.
+- [x] **Step 3:** `app/autentificare.py`.
+- [x] **Step 4:** Rulează toată suita → PASS.
+- [x] **Step 5:** Commit: `feat(auth): login, lockout and session lifetime`.
 
 ### Task 4: Documentație
 
-- [ ] **Step 1:** `README.md`: cum se creează primul cont, ce face blocarea, unde stau sesiunile.
-- [ ] **Step 2:** Spec: Etapa 3 bifată, rafinările de mai sus.
-- [ ] **Step 3:** Commit: `docs: accounts and sign-in notes`.
+- [x] **Step 1:** `README.md`: cum se creează primul cont, ce face blocarea, unde stau sesiunile.
+- [x] **Step 2:** Spec: Etapa 3 bifată, rafinările de mai sus.
+- [x] **Step 3:** Commit: `docs: accounts and sign-in notes`.

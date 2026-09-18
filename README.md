@@ -165,6 +165,33 @@ provocând eroarea și citind numele constrângerii.
 Migrațiile se adaugă, nu se rescriu: constrângerile noi intră într-un fișier nou din
 `backend/migrations/versions/`, ca în `0003` și `0005`.
 
+### Conturi
+
+Etapa 3 (gata): parole argon2id, sesiuni, blocare după încercări eșuate, două roluri
+(`operator`, `administrator`) și audit. Nu există înregistrare publică — primul cont se
+creează din terminal:
+
+```bash
+uv run --directory backend python -m app.cli creeaza-utilizator \
+    --email nume@example.md --nume "Nume Complet" --rol administrator
+```
+
+Parola se cere interactiv, niciodată ca argument: un argument ar rămâne în istoricul
+shell-ului și s-ar vedea în lista de procese. Mai există `listeaza-utilizatori`,
+`dezactiveaza-utilizator` și `schimba-parola`.
+
+Ce ține sistemul de la sine:
+
+- Orice autentificare eșuată întoarce același mesaj — parolă greșită, cont inexistent,
+  blocat sau dezactivat, totuna. Motivul real intră doar în jurnalul de audit.
+- O adresă necunoscută e verificată contra unui hash-momeală, ca timpul de răspuns să nu
+  spună dacă adresa există.
+- Cinci eșecuri blochează contul 15 minute; blocarea se citește din ceas, nu dintr-un job.
+- Sesiunile țin 8 ore, iar în bază stă doar `sha256(token)`. Tokenul se întoarce o
+  singură dată, la creare.
+- Contul dezactivat rămâne în bază — jurnalul trimite la el — dar nu se mai autentifică,
+  iar sesiunile lui încetează să mai fie valide.
+
 Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
 Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
 

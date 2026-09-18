@@ -180,7 +180,8 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
    `scripts/` devin CLI subțiri; bug-ul de potrivire pe localitate reparat.
 2. **Baza de date** *(gata)* — Postgres în Compose, modele, migrații, invarianți impuși de
    bază și jurnal de audit doar-adăugare; comenzile `db:up` și `db:migrate`.
-3. **Autentificare și roluri** — conturi, sesiuni, CLI, blocare, audit.
+3. **Autentificare și roluri** *(gata)* — conturi, sesiuni, CLI, blocare, audit. Cookie-urile
+   și verificarea `Origin` rămân pentru etapa 4, odată cu API-ul.
 4. **Import** — încărcare, deduplicare, extragere în fundal, validare.
 5. **Potrivire și revizuire** — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** — calcule, snapshot versionat, retragere, date deschise.
