@@ -1,0 +1,99 @@
+"""Accounts. There is no public sign-up: these run from the CLI or from the admin panel."""
+from __future__ import annotations
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.audit import scrie_audit
+from app.models import Rol, Utilizator
+from app.securitate import LUNGIME_MINIMA, hash_parola, parola_valida
+
+ENTITATE = "utilizator"
+
+
+class ContExistent(Exception):
+    """The address already belongs to an account."""
+
+
+class ContNecunoscut(Exception):
+    """No account for this address."""
+
+
+class ParolaSlaba(Exception):
+    """Shorter than the minimum length."""
+
+
+def normalizeaza_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def gaseste_cont(sesiune: Session, email: str) -> Utilizator | None:
+    return sesiune.scalar(select(Utilizator).where(Utilizator.email == normalizeaza_email(email)))
+
+
+def _cere_cont(sesiune: Session, email: str) -> Utilizator:
+    cont = gaseste_cont(sesiune, email)
+    if cont is None:
+        raise ContNecunoscut(f"nu există un cont pentru {normalizeaza_email(email)}")
+    return cont
+
+
+def _cere_parola_buna(parola: str) -> None:
+    if not parola_valida(parola):
+        raise ParolaSlaba(f"parola trebuie să aibă cel puțin {LUNGIME_MINIMA} caractere")
+
+
+def creeaza_cont(
+    sesiune: Session,
+    email: str,
+    nume: str,
+    parola: str,
+    rol: Rol,
+    *,
+    actor: Utilizator | None = None,
+) -> Utilizator:
+    adresa = normalizeaza_email(email)
+    _cere_parola_buna(parola)
+    if gaseste_cont(sesiune, adresa) is not None:
+        raise ContExistent(f"{adresa} are deja un cont")
+
+    cont = Utilizator(email=adresa, nume=nume.strip(), parola_hash=hash_parola(parola), rol=rol)
+    sesiune.add(cont)
+    sesiune.flush()
+
+    scrie_audit(
+        sesiune,
+        "cont_creat",
+        ENTITATE,
+        str(cont.id),
+        {"email": adresa, "rol": rol.value},
+        actor=actor,
+    )
+    return cont
+
+
+def schimba_parola(
+    sesiune: Session, email: str, parola_noua: str, *, actor: Utilizator | None = None
+) -> None:
+    _cere_parola_buna(parola_noua)
+    cont = _cere_cont(sesiune, email)
+    cont.parola_hash = hash_parola(parola_noua)
+    # A new password ends the lockout: whoever set it proved they hold the account.
+    cont.esecuri_autentificare = 0
+    cont.blocat_pana_la = None
+    sesiune.flush()
+
+    scrie_audit(sesiune, "parola_schimbata", ENTITATE, str(cont.id), {"email": cont.email}, actor=actor)
+
+
+def dezactiveaza_cont(sesiune: Session, email: str, *, actor: Utilizator | None = None) -> None:
+    """The account stays — the audit trail points at it — but it can no longer sign in."""
+    cont = _cere_cont(sesiune, email)
+    cont.activ = False
+    sesiune.flush()
+
+    scrie_audit(sesiune, "cont_dezactivat", ENTITATE, str(cont.id), {"email": cont.email}, actor=actor)
+
+
+def listeaza_conturi(sesiune: Session) -> list[Utilizator]:
+    return list(sesiune.scalars(select(Utilizator).order_by(Utilizator.email)))
