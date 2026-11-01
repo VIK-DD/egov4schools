@@ -1,5 +1,6 @@
 import Antet from './components/Antet'
 import BandaDemo from './components/BandaDemo'
+import LimitaEroare from './components/LimitaEroare'
 import Subsol from './components/Subsol'
 import TavaComparatie from './components/TavaComparatie'
 import { DateProvider } from './lib/date'
@@ -30,10 +31,16 @@ export default function App() {
 }
 
 function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }) {
-  const { ruta } = useRuta()
+  const { ruta, versiune } = useRuta()
 
   // The admin panel brings its own sidebar shell; the public chrome stays out of it.
-  if (esteAdmin(ruta)) return <PaginaAdmin tema={tema} onTema={setTema} />
+  if (esteAdmin(ruta)) {
+    return (
+      <LimitaEroare cheie={versiune}>
+        <PaginaAdmin tema={tema} onTema={setTema} />
+      </LimitaEroare>
+    )
+  }
 
   return (
     <div className="app">
@@ -43,7 +50,10 @@ function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }
       <BandaDemo />
       <Antet tema={tema} onTema={setTema} />
       <main id="continut" className="pagina">
-        <PaginaPublica />
+        {/* A page that throws keeps the header and footer; navigating away clears the error. */}
+        <LimitaEroare cheie={versiune}>
+          <PaginaPublica />
+        </LimitaEroare>
       </main>
       <Subsol />
       <TavaComparatie />
