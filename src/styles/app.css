@@ -1630,7 +1630,8 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   text-align: start;
   cursor: pointer;
 }
-.adauga__optiune:hover { background: var(--color-background-base-secondary); }
+.adauga__optiune:hover,
+.adauga__optiune[aria-selected='true'] { background: var(--color-background-base-secondary); }
 .adauga__loc { color: var(--color-text-base-tertiary); white-space: nowrap; }
 .adauga__gol { padding: var(--spacing-12); font-size: var(--font-size-14); color: var(--color-text-base-secondary); }
 
