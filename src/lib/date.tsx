@@ -8,6 +8,42 @@ export type StareDate =
 
 const Context = createContext<StareDate>({ faza: 'incarcare' })
 
+const esteNumar = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+
+function esteSesiune(x: unknown): boolean {
+  if (typeof x !== 'object' || x === null) return false
+  const s = x as Record<string, unknown>
+  return [s.an, s.candidati, s.promovati, s.rataPromovare, s.mediaExamen].every(esteNumar)
+}
+
+function esteLiceu(x: unknown): boolean {
+  if (typeof x !== 'object' || x === null) return false
+  const l = x as Record<string, unknown>
+  return (
+    [l.id, l.denumire, l.raion, l.localitate].every((v) => typeof v === 'string') &&
+    Array.isArray(l.profiluri) &&
+    Array.isArray(l.limbi) &&
+    Array.isArray(l.sesiuni) &&
+    l.sesiuni.every(esteSesiune)
+  )
+}
+
+/** Checks the shape the pages rely on, so a broken file shows an error instead of crashing a page. */
+function esteDataset(x: unknown): x is Dataset {
+  if (typeof x !== 'object' || x === null) return false
+  const d = x as Record<string, unknown>
+  return (
+    (d.provenienta === 'demo' || d.provenienta === 'ance') &&
+    typeof d.generatLa === 'string' &&
+    !Number.isNaN(Date.parse(d.generatLa)) &&
+    Array.isArray(d.sesiuni) &&
+    d.sesiuni.length > 0 &&
+    d.sesiuni.every(esteNumar) &&
+    Array.isArray(d.licee) &&
+    d.licee.every(esteLiceu)
+  )
+}
+
 export function DateProvider({ children }: { children: ReactNode }) {
   const [stare, setStare] = useState<StareDate>({ faza: 'incarcare' })
 
@@ -16,17 +52,21 @@ export function DateProvider({ children }: { children: ReactNode }) {
     fetch(`${import.meta.env.BASE_URL}data/licee.json`, { signal: control.signal })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json() as Promise<Dataset>
+        return r.json() as Promise<unknown>
       })
-      .then((date) => setStare({ faza: 'gata', date }))
+      .then((brut) => {
+        if (!esteDataset(brut)) throw new Error('Fișierul de date are un format neașteptat')
+        setStare({ faza: 'gata', date: brut })
+      })
       .catch((e: unknown) => {
         if (control.signal.aborted) return
+        // The build hint is for developers; visitors only need to know what failed.
+        const indiciu = import.meta.env.DEV
+          ? ' — rulează "npm run data:build" ca să generezi public/data/licee.json'
+          : ''
         setStare({
           faza: 'eroare',
-          mesaj:
-            e instanceof Error
-              ? `${e.message} — rulează "npm run data:build" ca să generezi public/data/licee.json`
-              : 'Eroare necunoscută',
+          mesaj: e instanceof Error ? `${e.message}${indiciu}` : 'Eroare necunoscută',
         })
       })
     return () => control.abort()
