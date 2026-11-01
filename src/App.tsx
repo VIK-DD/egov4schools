@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import Antet from './components/Antet'
 import BandaDemo from './components/BandaDemo'
 import LimitaEroare from './components/LimitaEroare'
@@ -13,10 +14,12 @@ import LiceeList from './pages/LiceeList'
 import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
-import Documente from './pages/admin/Documente'
-import Import from './pages/admin/Import'
-import Panou from './pages/admin/Panou'
-import Revizuire from './pages/admin/Revizuire'
+
+// Admin screens load on first visit to /admin, so public visitors never download them.
+const Documente = lazy(() => import('./pages/admin/Documente'))
+const Import = lazy(() => import('./pages/admin/Import'))
+const Panou = lazy(() => import('./pages/admin/Panou'))
+const Revizuire = lazy(() => import('./pages/admin/Revizuire'))
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -37,7 +40,9 @@ function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }
   if (esteAdmin(ruta)) {
     return (
       <LimitaEroare cheie={versiune}>
-        <PaginaAdmin tema={tema} onTema={setTema} />
+        <Suspense fallback={null}>
+          <PaginaAdmin tema={tema} onTema={setTema} />
+        </Suspense>
       </LimitaEroare>
     )
   }
