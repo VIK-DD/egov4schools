@@ -43,7 +43,14 @@ function potriveste(cale: string): Ruta {
   if (p === '/admin/revizuire') return { nume: 'admin-revizuire' }
   if (p === '/admin/documente') return { nume: 'admin-documente' }
   const m = /^\/liceu\/([^/]+)$/.exec(p)
-  if (m) return { nume: 'liceu', id: decodeURIComponent(m[1]) }
+  if (m) {
+    // A malformed escape (/liceu/%E0) throws URIError; treat it as an unknown address.
+    try {
+      return { nume: 'liceu', id: decodeURIComponent(m[1]) }
+    } catch {
+      return { nume: 'negasit' }
+    }
+  }
   return { nume: 'negasit' }
 }
 
