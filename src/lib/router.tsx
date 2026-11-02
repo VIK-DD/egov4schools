@@ -31,8 +31,16 @@ export function esteAdmin(r: Ruta): boolean {
 
 const BAZA = import.meta.env.BASE_URL.replace(/\/$/, '')
 
+/**
+ * The admin screens still run on demo data, so the public build leaves them out:
+ * they exist in dev and in a build made with VITE_ADMIN=1. This is not access
+ * control — sign-in is enforced by the API, server-side.
+ */
+const ADMIN_ACTIV = import.meta.env.DEV || import.meta.env.VITE_ADMIN === '1'
+
 function potriveste(cale: string): Ruta {
   const p = cale.slice(BAZA.length).replace(/\/+$/, '') || '/'
+  if (!ADMIN_ACTIV && (p === '/admin' || p.startsWith('/admin/'))) return { nume: 'negasit' }
   if (p === '/') return { nume: 'acasa' }
   if (p === '/licee') return { nume: 'licee' }
   if (p === '/comparatie') return { nume: 'comparatie' }
@@ -43,7 +51,14 @@ function potriveste(cale: string): Ruta {
   if (p === '/admin/revizuire') return { nume: 'admin-revizuire' }
   if (p === '/admin/documente') return { nume: 'admin-documente' }
   const m = /^\/liceu\/([^/]+)$/.exec(p)
-  if (m) return { nume: 'liceu', id: decodeURIComponent(m[1]) }
+  if (m) {
+    // A malformed escape (/liceu/%E0) throws URIError; treat it as an unknown address.
+    try {
+      return { nume: 'liceu', id: decodeURIComponent(m[1]) }
+    } catch {
+      return { nume: 'negasit' }
+    }
+  }
   return { nume: 'negasit' }
 }
 

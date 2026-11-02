@@ -62,6 +62,12 @@ export function inlocuieste(ids: string[]) {
   scrie(ids.slice(0, MAX_COMPARATIE))
 }
 
+/** Drops ids the dataset no longer has, so they do not hold slots nobody can see or free. */
+export function pastreaza(exista: (id: string) => boolean) {
+  const valide = selectie.filter(exista)
+  if (valide.length !== selectie.length) scrie(valide)
+}
+
 export function goleste() {
   scrie([])
 }

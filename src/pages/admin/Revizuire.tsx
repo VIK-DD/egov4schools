@@ -53,8 +53,10 @@ export default function Revizuire({ tema, onTema }: { tema: Tema; onTema: (t: Te
 
   useEffect(() => {
     function laTasta(e: KeyboardEvent) {
-      const tinta = e.target as HTMLElement
-      if (tinta.tagName === 'INPUT' || tinta.tagName === 'TEXTAREA') return
+      if (!(e.target instanceof HTMLElement)) return
+      if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      // Enter belongs to the focused button or link; the shortcut only fires from the page itself.
+      if (e.key === 'Enter' && e.target.closest('a, button')) return
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()

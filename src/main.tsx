@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 
 import './styles/app.css'
 import App from './App'
+import LimitaEroare from './components/LimitaEroare'
 
 // Tokens-urile MUD și înregistrarea elementelor <mud-*> se fac din index.html,
 // prin fișierele statice din public/mud/. Motivul e explicat în scripts/sync-mud.mjs:
@@ -10,6 +11,9 @@ import App from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* Outermost net: also catches errors thrown while <Router> reads the URL. */}
+    <LimitaEroare>
+      <App />
+    </LimitaEroare>
   </StrictMode>,
 )

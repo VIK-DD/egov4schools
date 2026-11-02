@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
-import { MAX_COMPARATIE, comuta, elimina, inlocuieste, useSelectie } from '../lib/comparatie'
+import { MAX_COMPARATIE, comuta, elimina, inlocuieste, pastreaza, useSelectie } from '../lib/comparatie'
 import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura, scrieParametri, useRuta } from '../lib/router'
 import { acord, ultimulAn } from '../lib/statistici'
@@ -20,11 +20,15 @@ function Continut({ date }: { date: Dataset }) {
   const an = ultimulAn(date)
   const anStart = Math.max(Math.min(...date.sesiuni), an - ANI_EVOLUTIE)
 
-  // A shared link wins over whatever this browser had selected before.
+  const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
+
+  // A shared link wins over whatever this browser had selected before. Old links and a
+  // regenerated dataset can carry ids that no longer exist; those are dropped either way.
   const dinUrl = useRef(cautare.get('licee'))
   useEffect(() => {
-    if (dinUrl.current) inlocuieste(dinUrl.current.split(',').filter(Boolean))
-  }, [])
+    if (dinUrl.current) inlocuieste(dinUrl.current.split(',').filter((id) => dupaId.has(id)))
+    pastreaza((id) => dupaId.has(id))
+  }, [dupaId])
 
   useEffect(() => {
     const p = new URLSearchParams()
@@ -32,7 +36,6 @@ function Continut({ date }: { date: Dataset }) {
     scrieParametri(p)
   }, [selectie])
 
-  const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
   const licee = selectie.map((id) => dupaId.get(id)).filter((l): l is Liceu => Boolean(l))
   const libere = MAX_COMPARATIE - licee.length
 
@@ -242,6 +245,7 @@ function Evolutie({ de, la }: { de?: Sesiune; la?: Sesiune }) {
 function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: string[]; compact?: boolean }) {
   const [q, setQ] = useState('')
   const [deschis, setDeschis] = useState(false)
+  const [activ, setActiv] = useState(-1)
   const id = compact ? 'adauga-compact' : 'adauga'
 
   const rezultate = useMemo(() => {
@@ -254,20 +258,50 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
   }, [q, date.licee, exclus])
 
   const vizibil = deschis && Boolean(q.trim())
+  const areLista = vizibil && rezultate.length > 0
+  const optiune = areLista ? rezultate[activ] : undefined
+
+  function alege(l: Liceu) {
+    comuta(l.id)
+    setQ('')
+    setActiv(-1)
+  }
+
+  // Combobox pattern: focus stays in the input, the arrows move the highlighted option.
+  function laTasta(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'ArrowDown' && rezultate.length) {
+      e.preventDefault()
+      setDeschis(true)
+      setActiv((a) => Math.min(a + 1, rezultate.length - 1))
+    } else if (e.key === 'ArrowUp' && rezultate.length) {
+      e.preventDefault()
+      setActiv((a) => Math.max(a - 1, 0))
+    } else if (e.key === 'Enter' && optiune) {
+      e.preventDefault()
+      alege(optiune)
+    } else if (e.key === 'Escape' && vizibil) {
+      // First Escape closes the list; only a second one lets the search field clear its text.
+      e.preventDefault()
+      setDeschis(false)
+      setActiv(-1)
+    }
+  }
+
   let lista: ReactNode = null
   if (vizibil) {
     lista = rezultate.length ? (
-      <ul id={`${id}-lista`} className="adauga__lista">
-        {rezultate.map((l) => (
-          <li key={l.id}>
+      <ul id={`${id}-lista`} className="adauga__lista" role="listbox" aria-label="Licee găsite">
+        {rezultate.map((l, i) => (
+          <li key={l.id} role="none">
             <button
               type="button"
+              role="option"
+              id={`${id}-${l.id}`}
+              aria-selected={i === activ}
+              tabIndex={-1}
               className="adauga__optiune"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                comuta(l.id)
-                setQ('')
-              }}
+              onClick={() => alege(l)}
             >
               <span>{l.denumire}</span>
               <span className="adauga__loc">{l.raion}</span>
@@ -276,7 +310,7 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
         ))}
       </ul>
     ) : (
-      <p id={`${id}-lista`} className="adauga__lista adauga__gol">
+      <p className="adauga__lista adauga__gol" role="status">
         Niciun rezultat pentru „{q.trim()}”
       </p>
     )
@@ -291,16 +325,24 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
         id={`${id}-camp`}
         className="camp"
         type="search"
+        role="combobox"
         value={q}
         placeholder="caută după denumire"
         autoComplete="off"
-        aria-expanded={vizibil}
-        aria-controls={`${id}-lista`}
+        aria-autocomplete="list"
+        aria-expanded={areLista}
+        aria-controls={areLista ? `${id}-lista` : undefined}
+        aria-activedescendant={optiune ? `${id}-${optiune.id}` : undefined}
         onFocus={() => setDeschis(true)}
-        onBlur={() => setDeschis(false)}
+        onBlur={() => {
+          setDeschis(false)
+          setActiv(-1)
+        }}
+        onKeyDown={laTasta}
         onChange={(e) => {
           setQ(e.target.value)
           setDeschis(true)
+          setActiv(-1)
         }}
       />
       {lista}

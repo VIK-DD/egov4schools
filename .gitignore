@@ -4,6 +4,14 @@ dist/
 .DS_Store
 .vite/
 
+# secrete locale; .env.example rămâne în repo
+.env
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
 # MUD este copiat din node_modules la fiecare install/dev/build
 public/mud/
 
@@ -15,3 +23,11 @@ data/randuri.json
 # capturi de verificare
 shot-*.png
 shot.mjs
+
+# celelalte fișiere .env (.env.local, .env.production); doar exemplul intră în repo
+.env.*
+!.env.example
+
+# jurnale și rapoarte de acoperire
+*.log
+coverage/

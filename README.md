@@ -22,6 +22,10 @@ Aplicația pornește cu **date demonstrative** și afișează o bandă galbenă 
 Cifrele sunt generate determinist, denumirile sunt generice („Liceul Teoretic nr. 12").
 Nimic din ce se vede înainte de pasul următor nu reprezintă rezultate reale.
 
+Panoul de administrare (`/admin`) există în `npm run dev` și într-un build făcut cu
+`VITE_ADMIN=1 npm run build` (demo local). În build-ul public, adresele `/admin` dau 404.
+Asta nu este control de acces: autentificarea o face API-ul, pe server.
+
 ## Date reale
 
 1. Descarcă rapoartele finale de la ANCE — de exemplu

@@ -1,5 +1,7 @@
+import { lazy, Suspense } from 'react'
 import Antet from './components/Antet'
 import BandaDemo from './components/BandaDemo'
+import LimitaEroare from './components/LimitaEroare'
 import Subsol from './components/Subsol'
 import TavaComparatie from './components/TavaComparatie'
 import { DateProvider } from './lib/date'
@@ -12,10 +14,12 @@ import LiceeList from './pages/LiceeList'
 import Metodologie from './pages/Metodologie'
 import Negasit from './pages/Negasit'
 import Situatia from './pages/Situatia'
-import Documente from './pages/admin/Documente'
-import Import from './pages/admin/Import'
-import Panou from './pages/admin/Panou'
-import Revizuire from './pages/admin/Revizuire'
+
+// Admin screens load on first visit to /admin, so public visitors never download them.
+const Documente = lazy(() => import('./pages/admin/Documente'))
+const Import = lazy(() => import('./pages/admin/Import'))
+const Panou = lazy(() => import('./pages/admin/Panou'))
+const Revizuire = lazy(() => import('./pages/admin/Revizuire'))
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -30,10 +34,18 @@ export default function App() {
 }
 
 function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }) {
-  const { ruta } = useRuta()
+  const { ruta, versiune } = useRuta()
 
   // The admin panel brings its own sidebar shell; the public chrome stays out of it.
-  if (esteAdmin(ruta)) return <PaginaAdmin tema={tema} onTema={setTema} />
+  if (esteAdmin(ruta)) {
+    return (
+      <LimitaEroare cheie={versiune}>
+        <Suspense fallback={null}>
+          <PaginaAdmin tema={tema} onTema={setTema} />
+        </Suspense>
+      </LimitaEroare>
+    )
+  }
 
   return (
     <div className="app">
@@ -43,7 +55,10 @@ function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }
       <BandaDemo />
       <Antet tema={tema} onTema={setTema} />
       <main id="continut" className="pagina">
-        <PaginaPublica />
+        {/* A page that throws keeps the header and footer; navigating away clears the error. */}
+        <LimitaEroare cheie={versiune}>
+          <PaginaPublica />
+        </LimitaEroare>
       </main>
       <Subsol />
       <TavaComparatie />
