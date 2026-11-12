@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException
 from app.api import autentificare, importuri
 from app.api.dependinte import verifica_origine
 from app.api.erori import Problema, raspuns_problema
+from app.api.limite import LimitaCorp
 from app.config import Setari
 from app.config import setari as setari_din_mediu
 from app.db import creeaza_motor
@@ -30,6 +31,7 @@ def creeaza_aplicatie(setari: Setari | None = None) -> FastAPI:
     )
     app.state.setari = setari
     app.state.motor = creeaza_motor(setari.database_url)
+    app.add_middleware(LimitaCorp)
 
     @app.exception_handler(Problema)
     def _problema(_: Request, eroare: Problema) -> JSONResponse:
