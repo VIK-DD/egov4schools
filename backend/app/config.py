@@ -20,6 +20,11 @@ class Setari(BaseSettings):
     postgres_user: str = "egov"
     postgres_password: SecretStr
 
+    # The one origin allowed to send requests that change something (the admin panel's address).
+    origine_permisa: str = "http://localhost:5173"
+    # Off only for plain-http development; browsers drop Secure cookies outside https.
+    cookie_secure: bool = True
+
     @property
     def database_url(self) -> URL:
         return URL.create(
