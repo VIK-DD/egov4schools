@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -10,7 +12,9 @@ ANTET_11 = [
     "Media pe examen", "Media pe anii de liceu", "Diferența dintre medii",
 ]
 ANTET_9 = ANTET_11[:9]
-RAPOARTE_REALE = sorted((Path(__file__).resolve().parents[3] / "data" / "raw").glob("*.pdf"))
+RADACINA = Path(__file__).resolve().parents[3]
+RAPOARTE_REALE = sorted((RADACINA / "data" / "raw").glob("*.pdf"))
+SURSE = json.loads((RADACINA / "data" / "surse.json").read_text(encoding="utf-8"))
 
 
 def rand(nr: int, denumire: str | None) -> list[str | None]:
@@ -90,3 +94,24 @@ def test_real_ance_report_yields_complete_rows(raport):
     randuri = extrage(raport)
     assert randuri
     assert all(r.denumire and r.candidati is not None for r in randuri)
+
+
+@pytest.mark.parametrize("sursa", SURSE, ids=lambda s: s["fisier"])
+def test_source_report_extracts_the_recorded_rows(sursa):
+    """Pins what each published report yields, so a parser change cannot silently drop schools."""
+    cale = RADACINA / "data" / "raw" / sursa["fisier"]
+    if not cale.is_file():
+        pytest.skip("raportul nu e descărcat în data/raw/")
+    assert hashlib.sha256(cale.read_bytes()).hexdigest() == sursa["sha256"], "ANCE a republicat fișierul"
+
+    randuri = extrage(cale)
+
+    assert len(randuri) == sursa["randuri"]
+    assert sum(r.candidati or 0 for r in randuri) == sursa["candidati"]
+    assert all(r.candidati == r.promovati + r.respinsi for r in randuri)
+
+
+def test_sources_list_one_report_per_session_type_and_population():
+    chei = [(s["sesiune"], s["tip"], s["populatie"]) for s in SURSE]
+    assert len(chei) == len(set(chei))
+    assert all(s["url"].startswith("https://ance.gov.md/") for s in SURSE)
