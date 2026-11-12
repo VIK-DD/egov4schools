@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app.api import autentificare
+from app.api import autentificare, importuri
 from app.api.dependinte import verifica_origine
 from app.api.erori import Problema, raspuns_problema
 from app.config import Setari
@@ -54,4 +54,5 @@ def creeaza_aplicatie(setari: Setari | None = None) -> FastAPI:
         return raspuns_problema(500, "eroare internă; încearcă din nou")
 
     app.include_router(autentificare.ruter)
+    app.include_router(importuri.ruter)
     return app

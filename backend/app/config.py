@@ -8,7 +8,8 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-_ENV = Path(__file__).resolve().parents[2] / ".env"
+_RADACINA = Path(__file__).resolve().parents[2]
+_ENV = _RADACINA / ".env"
 
 
 class Setari(BaseSettings):
@@ -24,6 +25,8 @@ class Setari(BaseSettings):
     origine_permisa: str = "http://localhost:5173"
     # Off only for plain-http development; browsers drop Secure cookies outside https.
     cookie_secure: bool = True
+    # Uploaded reports. Must stay outside every directory the web server serves.
+    director_documente: Path = _RADACINA / "var" / "documente"
 
     @property
     def database_url(self) -> URL:
