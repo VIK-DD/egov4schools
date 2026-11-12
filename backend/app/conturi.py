@@ -27,8 +27,13 @@ def normalizeaza_email(email: str) -> str:
     return email.strip().lower()
 
 
-def gaseste_cont(sesiune: Session, email: str) -> Utilizator | None:
-    return sesiune.scalar(select(Utilizator).where(Utilizator.email == normalizeaza_email(email)))
+def gaseste_cont(sesiune: Session, email: str, *, blocheaza: bool = False) -> Utilizator | None:
+    """`blocheaza` takes a row lock until the transaction ends, for read-then-write on the account."""
+    interogare = select(Utilizator).where(Utilizator.email == normalizeaza_email(email))
+    if blocheaza:
+        # populate_existing: a copy already in this session would otherwise hide what the lock waited for.
+        interogare = interogare.with_for_update().execution_options(populate_existing=True)
+    return sesiune.scalar(interogare)
 
 
 def _cere_cont(sesiune: Session, email: str) -> Utilizator:

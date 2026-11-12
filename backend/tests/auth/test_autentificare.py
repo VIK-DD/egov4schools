@@ -1,9 +1,11 @@
 """Signing in: what the account remembers about failures, and how long a session lives."""
 import hashlib
+import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.autentificare import (
     DURATA_BLOCARE,
@@ -15,8 +17,10 @@ from app.autentificare import (
     inchide_sesiune,
     sesiune_valida,
 )
-from app.conturi import creeaza_cont, dezactiveaza_cont
+from app.conturi import creeaza_cont, dezactiveaza_cont, gaseste_cont
+from app.db import creeaza_motor
 from app.models import InregistrareAudit, Rol, SesiuneAutentificare
+from tests.db.baze import baza_temporara, migreaza, url_test
 
 PAROLA = "parolă-lungă-de-test"
 GRESITA = "cu totul altă parolă"
@@ -138,3 +142,56 @@ def test_closing_a_session_removes_it(sesiune, cont):
     inchide_sesiune(sesiune, token)
     assert sesiune_valida(sesiune, token) is None
     assert list(sesiune.scalars(select(SesiuneAutentificare))) == []
+
+
+@pytest.fixture
+def motor_izolat():
+    """A database of its own, for the one test that has to commit for real."""
+    with baza_temporara(url_test("concurenta")) as url:
+        migreaza(url)
+        motor = creeaza_motor(url)
+        yield motor
+        motor.dispose()
+
+
+def test_concurrent_wrong_passwords_are_all_counted(motor_izolat, monkeypatch):
+    """Parallel guesses must not read the same counter and each write counter + 1.
+
+    Runs on its own connections and commits for real: a row lock cannot be seen from
+    inside the single rolled-back transaction the other tests share.
+    """
+    motor = motor_izolat
+    email = "concurent@example.md"
+    incercari = 3
+    with Session(motor) as s:
+        creeaza_cont(s, email, "Concurent", PAROLA, Rol.OPERATOR)
+        s.commit()
+
+    bariera = threading.Barrier(incercari)
+
+    def verificare_tinuta_pe_loc(_hash: str, _parola: str) -> bool:
+        # Every attempt stops here, after reading the counter and before writing it.
+        # Unlocked, all three arrive and leave together; locked, they pass one at a time.
+        try:
+            bariera.wait(timeout=1)
+        except threading.BrokenBarrierError:
+            pass
+        return False
+
+    monkeypatch.setattr("app.autentificare.verifica_parola", verificare_tinuta_pe_loc)
+
+    def incearca() -> None:
+        with Session(motor) as s:
+            try:
+                autentifica(s, email, GRESITA)
+            except AutentificareEsuata:
+                s.commit()
+
+    fire = [threading.Thread(target=incearca) for _ in range(incercari)]
+    for fir in fire:
+        fir.start()
+    for fir in fire:
+        fir.join(timeout=10)
+
+    with Session(motor) as s:
+        assert gaseste_cont(s, email).esecuri_autentificare == incercari

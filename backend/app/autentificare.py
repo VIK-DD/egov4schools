@@ -59,7 +59,9 @@ def _inregistreaza_esec(sesiune: Session, cont: Utilizator, acum: datetime, moti
 
 def autentifica(sesiune: Session, email: str, parola: str) -> Utilizator:
     acum = datetime.now(UTC)
-    cont = gaseste_cont(sesiune, email)
+    # Locked until the caller commits: parallel guesses queue up here, so each one sees the
+    # failures counted before it and the lockout cannot be outrun.
+    cont = gaseste_cont(sesiune, email, blocheaza=True)
 
     if cont is None:
         # Verify against a decoy so the answer takes the same time as for a real account.
