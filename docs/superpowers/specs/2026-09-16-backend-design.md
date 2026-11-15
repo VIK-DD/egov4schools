@@ -102,7 +102,8 @@ plus `anulat` din orice stare nepublicată.
    cu mesaj pentru operator.
 3. **Validare** pe fiecare rând. Blocante: denumire lipsă, candidați ≠ promovați + respinși,
    medii în afara [1, 10], valori numerice necitibile. Avertismente: rata de promovare
-   diferă cu peste 0,1 p.p. de cea calculată, diferența ≠ media examen − media liceu.
+   diferă cu peste 0,1 p.p. de cea calculată, diferența ≠ |media examen − media liceu|
+   (ANCE tipărește diferența fără semn; sensul se ia din cele două medii).
 4. **Potrivire**, doar în aceeași localitate normalizată:
    ≥ 0,95 și fără avertismente de normalizare → `auto`;
    ≥ 0,80 → `revizuire`, cu cel mult 3 sugestii;
@@ -182,7 +183,7 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
    bază și jurnal de audit doar-adăugare; comenzile `db:up` și `db:migrate`.
 3. **Autentificare și roluri** *(gata)* — conturi, sesiuni, CLI, blocare, audit. Cookie-urile
    și verificarea `Origin` rămân pentru etapa 4, odată cu API-ul.
-4. **Import** — încărcare, deduplicare, extragere în fundal, validare.
+4. **Import** *(gata)* — încărcare, deduplicare, extragere în fundal, validare.
 5. **Potrivire și revizuire** — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** — calcule, snapshot versionat, retragere, date deschise.
 7. **Panoul admin** — după Figma, MUD, ambele teme.
@@ -193,6 +194,24 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
 Rafinare la etapa 2: constrângerile nu se pliază peste migrația inițială, ci intră într-una
 nouă (`0005`), cum s-a procedat și la registru (`0003`) — migrațiile deja aplicate nu se
 rescriu.
+
+Rafinări la etapa 4:
+
+- PDF-ul se recunoaște după primii octeți (`%PDF-`), nu după nume.
+- Corpul cererii e limitat înainte de parsare și de autentificare (20 MB + 1 MB pentru
+  formular); fișierul e numărat, semnat cu SHA-256 și scris într-o singură trecere.
+- `extragere` se salvează înainte de lucru, ca un proces oprit la mijloc să lase importul
+  vizibil în starea aceea. Orice eșec, inclusiv o eroare internă, duce importul în `eroare`
+  fără rânduri scrise pe jumătate.
+- Limita de 300 de pagini se verifică parcurgând leneș arborele de pagini, fără a construi
+  paginile.
+- Rândurile stau cu propunerea `noua` până la potrivirea din etapa 5.
+- Media la examen lipsă e normală când nimeni n-a promovat (ANCE lasă celula goală);
+  media pe anii de liceu lipsește din rapoartele de până în 2019.
+- `pregatit` cere zero rânduri blocante și fiecare rând decis; ruta HTTP vine cu deciziile,
+  în etapa 5.
+- Rămâne pentru etapa 8: extragerea într-un proces separat, cu limite de memorie și timp,
+  și `client_max_body_size` în nginx.
 
 Rafinare la etapa 7: ecranele panoului admin sunt deja construite, pe un strat de date
 demonstrative (`src/lib/admin/demo.ts`). Etapa înlocuiește stratul cu apeluri reale;

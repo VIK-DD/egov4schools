@@ -191,6 +191,52 @@ Ce ține sistemul de la sine:
   singură dată, la creare.
 - Contul dezactivat rămâne în bază — jurnalul trimite la el — dar nu se mai autentifică,
   iar sesiunile lui încetează să mai fie valide.
+- Încercările făcute în paralel se numără toate: contul e blocat pe rând în timpul verificării.
+
+### API și import
+
+Etapa 4 (gata). Pornire locală, cu baza deja migrată:
+
+```bash
+uv run --directory backend uvicorn app.api:creeaza_aplicatie --factory --port 8000
+```
+
+Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
+
+| Rută | Ce face |
+|---|---|
+| `POST /api/autentificare` | email + parolă → cookie `sesiune` (HttpOnly, Secure, SameSite=Strict, Path=/api) |
+| `GET /api/autentificare` | contul autentificat |
+| `DELETE /api/autentificare` | închide sesiunea pe server și șterge cookie-ul |
+| `POST /api/importuri` | încarcă un raport (multipart) |
+| `GET /api/importuri` | importurile, cele mai noi întâi |
+| `GET /api/importuri/{id}` | starea, numărul de rânduri și de probleme |
+
+**Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
+`url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
+Fișierul e recunoscut după conținut (`%PDF-`), nu după nume, și are cel mult 20 MB. Același
+fișier a doua oară întoarce 409 cu `import_id` al importului existent.
+
+**Unde ajung fișierele:** în `DIRECTOR_DOCUMENTE` (implicit `var/documente/`, ignorat de git),
+numite după amprenta SHA-256. Directorul nu trebuie să fie servit de serverul web.
+
+**Ce urmează după încărcare:** răspunsul vine imediat, cu starea `incarcat`; extragerea rulează
+în fundal: `incarcat → extragere → revizuire` sau `eroare`, cu mesaj pentru operator (peste 300
+de pagini, PDF ilizibil, niciun tabel de rezultate). Un import rămas în `extragere` înseamnă că
+procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
+
+**Validarea** fiecărui rând separă ce oprește publicarea de ce doar atrage atenția:
+
+- blocante: denumire lipsă, valori necitibile, candidați ≠ promovați + respinși, medii în
+  afara [1, 10], media la examen lipsă deși cineva a promovat;
+- avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
+  tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
+
+Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis.
+
+Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
+ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
+înainte de a fi citit, chiar și fără autentificare.
 
 Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
 Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
