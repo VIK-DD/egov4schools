@@ -7,6 +7,7 @@ from __future__ import annotations
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 
 from app.api import autentificare, importuri
@@ -31,6 +32,8 @@ def creeaza_aplicatie(setari: Setari | None = None) -> FastAPI:
     )
     app.state.setari = setari
     app.state.motor = creeaza_motor(setari.database_url)
+    # One way to get a session, shared by the routes and the work they leave for after the response.
+    app.state.deschide_sesiune = lambda: Session(app.state.motor)
     app.add_middleware(LimitaCorp)
 
     @app.exception_handler(Problema)

@@ -23,7 +23,7 @@ def setari_aplicatie(request: Request) -> Setari:
 
 def sesiune_db(request: Request) -> Iterator[Session]:
     """Routes commit their own work; whatever is left uncommitted is rolled back on close."""
-    with Session(request.app.state.motor) as sesiune:
+    with request.app.state.deschide_sesiune() as sesiune:
         yield sesiune
 
 

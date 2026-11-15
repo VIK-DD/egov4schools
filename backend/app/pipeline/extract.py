@@ -89,8 +89,18 @@ def randuri_din_tabele(tabele: Iterable[tuple[int, Tabel]]) -> Iterator[RandExtr
                 yield rand
 
 
-def extrage(cale_pdf: Path) -> list[RandExtras]:
+class RaportPreaLung(Exception):
+    """More pages than the caller is willing to read."""
+
+    def __init__(self, pagini: int) -> None:
+        super().__init__(f"raportul are {pagini} pagini")
+        self.pagini = pagini
+
+
+def extrage(cale_pdf: Path, *, max_pagini: int | None = None) -> list[RandExtras]:
     with pdfplumber.open(cale_pdf) as pdf:
+        if max_pagini is not None and len(pdf.pages) > max_pagini:
+            raise RaportPreaLung(len(pdf.pages))
         tabele = (
             (numar_pagina, tabel)
             for numar_pagina, pagina in enumerate(pdf.pages, start=1)

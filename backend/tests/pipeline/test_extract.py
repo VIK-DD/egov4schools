@@ -4,7 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from app.pipeline.extract import RandExtras, extrage, mapeaza_coloane, numar, randuri_din_tabele
+from app.pipeline.extract import (
+    RandExtras,
+    RaportPreaLung,
+    extrage,
+    mapeaza_coloane,
+    numar,
+    randuri_din_tabele,
+)
+from tests.api.pdfuri import pdf_gol
 
 ANTET_11 = [
     "Nr. d/o", "Raion/Municipiu", "Localitate", "Instituția de învățământ",
@@ -87,6 +95,23 @@ def test_whitespace_inside_cells_is_collapsed():
     tabele = [(1, [ANTET_11, rand(1, "Liceul Teoretic\n„Spiru  Haret”")])]
     [r] = randuri_din_tabele(tabele)
     assert r.denumire == "Liceul Teoretic „Spiru Haret”"
+
+
+def test_a_report_longer_than_the_page_limit_is_refused(tmp_path):
+    raport = tmp_path / "lung.pdf"
+    raport.write_bytes(pdf_gol(3))
+
+    with pytest.raises(RaportPreaLung) as eroare:
+        extrage(raport, max_pagini=2)
+
+    assert eroare.value.pagini == 3
+
+
+def test_a_report_exactly_at_the_page_limit_is_read(tmp_path):
+    raport = tmp_path / "la-limita.pdf"
+    raport.write_bytes(pdf_gol(2))
+
+    assert extrage(raport, max_pagini=2) == []
 
 
 @pytest.mark.parametrize("raport", RAPOARTE_REALE, ids=lambda p: p.name)

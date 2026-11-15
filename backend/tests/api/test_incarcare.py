@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app import stocare
-from app.models import Document, Import, InregistrareAudit, StareImport
+from app.models import Document, Import, InregistrareAudit
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 PDF = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
@@ -89,7 +89,7 @@ def test_a_pdf_with_its_metadata_creates_an_import(operator_autentificat, cont, 
 
     salvat = sesiune.scalar(select(Import))
     assert str(salvat.id) == corp["id"]
-    assert salvat.stare is StareImport.INCARCAT
+    # Its state has moved on by now: extraction runs right after the response (test_extragere).
     assert salvat.creat_de == cont.id
 
 

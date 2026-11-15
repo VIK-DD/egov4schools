@@ -2,18 +2,22 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
+from contextlib import AbstractContextManager as ContextManager
 from datetime import date, datetime
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, Form, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, UploadFile
 from pydantic import BaseModel
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import stocare
 from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
-from app.importuri import DocumentExistent, creeaza_import
-from app.models import Document, Import, Rol, StareImport, Utilizator
+from app.importuri import DocumentExistent, creeaza_import, extrage_import
+from app.models import Document, Import, RandImport, Rol, StareImport, Utilizator
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 ruter = APIRouter(prefix="/api/importuri")
@@ -33,17 +37,23 @@ class ImportRaspuns(BaseModel):
     stare: StareImport
     mesaj_eroare: str | None
     creat_la: datetime
+    # When the state last changed: for an import stuck in `extragere`, when extraction started.
+    actualizat_la: datetime
+    randuri: int
     document: DocumentRaspuns
 
 
 def _raspuns(sesiune: Session, importul: Import) -> ImportRaspuns:
     document = sesiune.get_one(Document, importul.document_id)
+    randuri = sesiune.scalar(select(func.count()).where(RandImport.import_id == importul.id)) or 0
     return ImportRaspuns(
         id=importul.id,
         sesiune_an=importul.sesiune_an,
         stare=importul.stare,
         mesaj_eroare=importul.mesaj_eroare,
         creat_la=importul.creat_la,
+        actualizat_la=importul.actualizat_la,
+        randuri=randuri,
         document=DocumentRaspuns(
             nume_fisier=document.nume_fisier,
             sha256=document.sha256.hex(),
@@ -54,8 +64,35 @@ def _raspuns(sesiune: Session, importul: Import) -> ImportRaspuns:
     )
 
 
+def _extrage_in_fundal(deschide_sesiune: Callable[[], ContextManager[Session]], id_import: uuid.UUID, director: Path) -> None:
+    with deschide_sesiune() as sesiune:
+        extrage_import(sesiune, id_import, director=director)
+
+
+@ruter.get("")
+def listeaza(
+    _: Utilizator = Depends(cere_rol(Rol.OPERATOR)), sesiune: Session = Depends(sesiune_db)
+) -> list[ImportRaspuns]:
+    importuri = sesiune.scalars(select(Import).order_by(Import.creat_la.desc(), Import.id))
+    return [_raspuns(sesiune, i) for i in importuri]
+
+
+@ruter.get("/{id_import}")
+def citeste(
+    id_import: uuid.UUID,
+    _: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
+    sesiune: Session = Depends(sesiune_db),
+) -> ImportRaspuns:
+    importul = sesiune.get(Import, id_import)
+    if importul is None:
+        raise Problema(404, "importul nu există")
+    return _raspuns(sesiune, importul)
+
+
 @ruter.post("", status_code=201)
 def incarca(
+    request: Request,
+    fundal: BackgroundTasks,
     fisier: UploadFile,
     sesiune_an: int = Form(ge=2000, le=2100),
     url_sursa: str = Form(pattern=r"^https?://"),
@@ -92,4 +129,9 @@ def incarca(
         ) from eroare
 
     sesiune.commit()
-    return _raspuns(sesiune, importul)
+    raspuns = _raspuns(sesiune, importul)
+    # After the response: the operator gets the import at once and follows its state.
+    fundal.add_task(
+        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari.director_documente
+    )
+    return raspuns

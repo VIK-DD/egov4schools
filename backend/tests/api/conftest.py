@@ -1,5 +1,6 @@
 """API tests go through FastAPI's TestClient, against the same throwaway database."""
 from collections.abc import Iterator
+from contextlib import nullcontext
 
 import pytest
 from fastapi import FastAPI
@@ -7,7 +8,6 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.api import creeaza_aplicatie
-from app.api.dependinte import sesiune_db
 from app.config import Setari
 from app.conturi import creeaza_cont
 from app.models import Rol, Utilizator
@@ -28,8 +28,8 @@ def aplicatie(sesiune: Session, tmp_path) -> FastAPI:
         director_documente=tmp_path / "documente",
     )
     app = creeaza_aplicatie(setari)
-    # Every request shares the test's session, so its work is rolled back with the test.
-    app.dependency_overrides[sesiune_db] = lambda: sesiune
+    # Routes and background work share the test's session, so it all rolls back with the test.
+    app.state.deschide_sesiune = lambda: nullcontext(sesiune)
     return app
 
 

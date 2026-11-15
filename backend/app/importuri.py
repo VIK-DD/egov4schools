@@ -1,16 +1,32 @@
 """Imports: one per uploaded report, moving through the states of the import flow."""
 from __future__ import annotations
 
+import uuid
 from datetime import date
+from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
-from app.models import Document, Import, StareImport, Utilizator
+from app.models import CAMPURI_NUMERICE, Document, Import, RandImport, StareImport, Utilizator
+from app.pipeline.extract import RandExtras, RaportPreaLung, extrage
+from app.pipeline.match import Decizie as Propunere
+from app.pipeline.normalize import normalizeaza
 from app.stocare import DocumentStocat
 
 ENTITATE = "import"
+MAX_PAGINI = 300
+
+
+class StareNepotrivita(Exception):
+    """The import is not in the state this step starts from."""
+
+    def __init__(self, stare: StareImport) -> None:
+        super().__init__(f"importul este în starea „{stare}”")
+        self.stare = stare
 
 
 class DocumentExistent(Exception):
@@ -69,3 +85,109 @@ def creeaza_import(
         actor=actor,
     )
     return importul
+
+
+def _blocheaza(sesiune: Session, id_import: uuid.UUID) -> Import:
+    importul = sesiune.get(Import, id_import, with_for_update=True, populate_existing=True)
+    if importul is None:
+        raise LookupError(f"importul {id_import} nu există")
+    return importul
+
+
+def _creator(sesiune: Session, importul: Import) -> Utilizator:
+    # The background work acts on behalf of whoever uploaded the report.
+    return sesiune.get_one(Utilizator, importul.creat_de)
+
+
+def porneste_extragerea(sesiune: Session, id_import: uuid.UUID) -> Import:
+    """incarcat → extragere. The caller commits, so the state is visible while the work runs."""
+    importul = _blocheaza(sesiune, id_import)
+    if importul.stare is not StareImport.INCARCAT:
+        raise StareNepotrivita(importul.stare)
+
+    importul.stare = StareImport.EXTRAGERE
+    sesiune.flush()
+    scrie_audit(sesiune, "extragere_pornita", ENTITATE, str(importul.id), actor=_creator(sesiune, importul))
+    return importul
+
+
+def _esueaza(sesiune: Session, importul: Import, mesaj: str) -> None:
+    importul.stare = StareImport.EROARE
+    importul.mesaj_eroare = mesaj
+    sesiune.flush()
+    scrie_audit(
+        sesiune, "extragere_esuata", ENTITATE, str(importul.id), {"mesaj": mesaj}, actor=_creator(sesiune, importul)
+    )
+
+
+def _valoare(numar: float | None) -> Decimal | None:
+    # Through str: the float 7.35 is not exactly 7.35, its printed form is.
+    return None if numar is None else Decimal(str(numar))
+
+
+def _rand(importul: Import, pozitie: int, extras: RandExtras) -> RandImport:
+    return RandImport(
+        import_id=importul.id,
+        pagina=extras.pagina,
+        pozitie=pozitie,
+        raion=extras.raion,
+        localitate=extras.localitate,
+        denumire_bruta=extras.denumire,
+        cheie=normalizeaza(extras.denumire, extras.localitate).cheie,
+        # Matching against the registry is stage 5; until it runs, nothing is assumed to exist.
+        propunere=Propunere.NOUA,
+        **{camp: _valoare(getattr(extras, camp)) for camp in CAMPURI_NUMERICE},
+    )
+
+
+def extrage_import(sesiune: Session, id_import: uuid.UUID, *, director: Path) -> Import:
+    """Read the stored report into rows: incarcat → extragere → revizuire | eroare.
+
+    Commits twice: once on entering `extragere`, so a crash mid-way leaves the import visibly
+    stuck there, and once at the end. A report that cannot be read becomes `eroare` with a
+    message for the operator; it never escapes as an exception.
+    """
+    importul = porneste_extragerea(sesiune, id_import)
+    sesiune.commit()
+
+    document = sesiune.get_one(Document, importul.document_id)
+    importul = _blocheaza(sesiune, id_import)
+    try:
+        extrase = extrage(director / document.cale_stocare, max_pagini=MAX_PAGINI)
+    except RaportPreaLung as eroare:
+        _esueaza(sesiune, importul, f"raportul are {eroare.pagini} pagini; limita este {MAX_PAGINI}")
+    except Exception as eroare:  # noqa: BLE001 — any reader failure is the document's fault, recorded on the import
+        _esueaza(sesiune, importul, f"documentul nu a putut fi citit ca PDF ({type(eroare).__name__})")
+    else:
+        if not extrase:
+            _esueaza(sesiune, importul, "nu am găsit niciun tabel de rezultate în document")
+        else:
+            _scrie_randuri(sesiune, importul, extrase)
+
+    sesiune.commit()
+    return importul
+
+
+def _scrie_randuri(sesiune: Session, importul: Import, extrase: list[RandExtras]) -> None:
+    try:
+        with sesiune.begin_nested():
+            sesiune.add_all(_rand(importul, pozitie, extras) for pozitie, extras in enumerate(extrase, start=1))
+    except DBAPIError as eroare:
+        # The savepoint is gone and the rows with it; the import is still ours to mark.
+        _esueaza(
+            sesiune,
+            importul,
+            f"rândurile nu au putut fi salvate: o valoare depășește ce poate păstra registrul ({type(eroare.orig).__name__})",
+        )
+        return
+
+    importul.stare = StareImport.REVIZUIRE
+    sesiune.flush()
+    scrie_audit(
+        sesiune,
+        "extragere_incheiata",
+        ENTITATE,
+        str(importul.id),
+        {"randuri": len(extrase)},
+        actor=_creator(sesiune, importul),
+    )
