@@ -8,9 +8,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 
 import pdfplumber
+from pdfminer.pdfpage import PDFPage
 
 type Celula = str | None
 type Tabel = Sequence[Sequence[Celula]]
@@ -90,17 +92,20 @@ def randuri_din_tabele(tabele: Iterable[tuple[int, Tabel]]) -> Iterator[RandExtr
 
 
 class RaportPreaLung(Exception):
-    """More pages than the caller is willing to read."""
+    """More pages than the caller is willing to read. `pagini` is the count reached: limit + 1."""
 
     def __init__(self, pagini: int) -> None:
-        super().__init__(f"raportul are {pagini} pagini")
+        super().__init__(f"raportul are cel puțin {pagini} pagini")
         self.pagini = pagini
 
 
 def extrage(cale_pdf: Path, *, max_pagini: int | None = None) -> list[RandExtras]:
     with pdfplumber.open(cale_pdf) as pdf:
-        if max_pagini is not None and len(pdf.pages) > max_pagini:
-            raise RaportPreaLung(len(pdf.pages))
+        if max_pagini is not None:
+            # pdf.pages would build every page the file declares; walk the page tree lazily instead.
+            numarate = sum(1 for _ in islice(PDFPage.create_pages(pdf.doc), max_pagini + 1))
+            if numarate > max_pagini:
+                raise RaportPreaLung(numarate)
         tabele = (
             (numar_pagina, tabel)
             for numar_pagina, pagina in enumerate(pdf.pages, start=1)

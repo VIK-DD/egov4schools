@@ -94,7 +94,7 @@ def test_a_report_over_300_pages_ends_in_eroare_with_a_message(operator_autentif
 
     dupa = detaliu(operator_autentificat, importul["id"])
     assert dupa["stare"] == "eroare"
-    assert "301" in dupa["mesaj_eroare"] and "300" in dupa["mesaj_eroare"]
+    assert "peste 300 de pagini" in dupa["mesaj_eroare"]
 
 
 def test_an_unreadable_pdf_ends_in_eroare_instead_of_an_escaped_exception(operator_autentificat, sesiune):

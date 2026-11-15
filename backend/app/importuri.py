@@ -204,7 +204,7 @@ def extrage_import(sesiune: Session, id_import: uuid.UUID, *, director: Path) ->
     try:
         extrase = extrage(director / document.cale_stocare, max_pagini=MAX_PAGINI)
     except RaportPreaLung as eroare:
-        _esueaza(sesiune, importul, f"raportul are {eroare.pagini} pagini; limita este {MAX_PAGINI}")
+        _esueaza(sesiune, importul, f"raportul are peste {MAX_PAGINI} de pagini, limita acceptată")
     except Exception as eroare:  # noqa: BLE001 — any reader failure is the document's fault, recorded on the import
         _esueaza(sesiune, importul, f"documentul nu a putut fi citit ca PDF ({type(eroare).__name__})")
     else:

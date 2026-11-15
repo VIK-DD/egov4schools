@@ -107,6 +107,17 @@ def test_a_report_longer_than_the_page_limit_is_refused(tmp_path):
     assert eroare.value.pagini == 3
 
 
+def test_the_page_count_stops_one_past_the_limit_instead_of_walking_every_page(tmp_path):
+    raport = tmp_path / "foarte-lung.pdf"
+    raport.write_bytes(pdf_gol(50))
+
+    with pytest.raises(RaportPreaLung) as eroare:
+        extrage(raport, max_pagini=2)
+
+    # A hostile file can declare an enormous page tree; reading stops at limit + 1.
+    assert eroare.value.pagini == 3
+
+
 def test_a_report_exactly_at_the_page_limit_is_read(tmp_path):
     raport = tmp_path / "la-limita.pdf"
     raport.write_bytes(pdf_gol(2))
