@@ -61,6 +61,20 @@ def test_numar(text, asteptat):
     assert numar(text) == asteptat
 
 
+def test_a_number_too_large_for_a_float_is_unreadable_not_infinite():
+    assert numar("9" * 400) is None
+
+
+def test_validation_of_a_row_with_an_overflowing_cell_reports_it_instead_of_raising():
+    from app.validare import valideaza_rand
+
+    tabele = [(1, [ANTET_11, ["1", "Chișinău", "Chișinău", "Liceul Teoretic Alfa", "9" * 400,
+                              "40", "10", "80", "7,5", "8", "0,5"]])]
+    [r] = randuri_din_tabele(tabele)
+
+    assert [p.cod for p in valideaza_rand(r) if p.blocant] == ["numar_necitibil"]
+
+
 def test_rows_follow_repeated_headers_and_keep_page_numbers():
     tabele = [
         (1, [ANTET_11, rand(1, "Liceul Teoretic „Spiru Haret”")]),

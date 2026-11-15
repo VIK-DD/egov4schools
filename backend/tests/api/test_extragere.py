@@ -205,6 +205,24 @@ def test_a_real_ance_report_goes_through_upload_and_extraction(operator_autentif
     assert dupa["randuri"] == sursa["randuri"]
 
 
+def test_an_unexpected_failure_marks_the_import_and_still_reaches_the_log(
+    aplicatie, sesiune, import_incarcat, monkeypatch
+):
+    def defect(_rand):
+        raise RuntimeError("defect intern simulat")
+
+    monkeypatch.setattr("app.importuri.valideaza_rand", defect)
+
+    with pytest.raises(RuntimeError, match="defect intern simulat"):
+        extrage_import(sesiune, import_incarcat.id, director=aplicatie.state.setari.director_documente)
+
+    importul = sesiune.get(Import, import_incarcat.id)
+    sesiune.refresh(importul)
+    assert importul.stare is StareImport.EROARE
+    assert "eroare internă" in importul.mesaj_eroare
+    assert sesiune.scalar(select(RandImport)) is None
+
+
 def test_extraction_state_lives_in_the_database(sesiune, import_incarcat):
     porneste_extragerea(sesiune, import_incarcat.id)
 

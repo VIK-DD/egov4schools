@@ -196,11 +196,30 @@ def extrage_import(sesiune: Session, id_import: uuid.UUID, *, director: Path) ->
     stuck there, and once at the end. A report that cannot be read becomes `eroare` with a
     message for the operator; it never escapes as an exception.
     """
-    importul = porneste_extragerea(sesiune, id_import)
+    porneste_extragerea(sesiune, id_import)
     sesiune.commit()
 
-    document = sesiune.get_one(Document, importul.document_id)
+    try:
+        importul = _proceseaza(sesiune, id_import, director)
+    except Exception:
+        # A bug of ours, not the document's: the import must not stay in `extragere` forever,
+        # and the error must still reach the server log.
+        sesiune.rollback()
+        _esueaza(
+            sesiune,
+            _blocheaza(sesiune, id_import),
+            "eroare internă la extragere; detaliile sunt în jurnalul serverului",
+        )
+        sesiune.commit()
+        raise
+
+    sesiune.commit()
+    return importul
+
+
+def _proceseaza(sesiune: Session, id_import: uuid.UUID, director: Path) -> Import:
     importul = _blocheaza(sesiune, id_import)
+    document = sesiune.get_one(Document, importul.document_id)
     try:
         extrase = extrage(director / document.cale_stocare, max_pagini=MAX_PAGINI)
     except RaportPreaLung as eroare:
@@ -212,8 +231,6 @@ def extrage_import(sesiune: Session, id_import: uuid.UUID, *, director: Path) ->
             _esueaza(sesiune, importul, "nu am găsit niciun tabel de rezultate în document")
         else:
             _scrie_randuri(sesiune, importul, extrase)
-
-    sesiune.commit()
     return importul
 
 

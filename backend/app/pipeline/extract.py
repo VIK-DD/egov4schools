@@ -5,6 +5,7 @@ ones 11, so columns are located by header text rather than by position.
 """
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -71,9 +72,11 @@ def mapeaza_coloane(antet: Sequence[Celula]) -> dict[str, int]:
 def numar(celula: Celula) -> float | None:
     curat = re.sub(r"[^\d,.\-]", "", celula or "").replace(",", ".")
     try:
-        return float(curat)
+        valoare = float(curat)
     except ValueError:
         return None
+    # A long enough run of digits overflows to inf; no report has such a number.
+    return valoare if math.isfinite(valoare) else None
 
 
 def randuri_din_tabele(tabele: Iterable[tuple[int, Tabel]]) -> Iterator[RandExtras]:
