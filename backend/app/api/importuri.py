@@ -16,7 +16,7 @@ from app import stocare
 from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
-from app.importuri import DocumentExistent, creeaza_import, extrage_import
+from app.importuri import DocumentExistent, creeaza_import, extrage_import, numara_probleme
 from app.models import Document, Import, RandImport, Rol, StareImport, Utilizator
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
@@ -40,13 +40,19 @@ class ImportRaspuns(BaseModel):
     # When the state last changed: for an import stuck in `extragere`, when extraction started.
     actualizat_la: datetime
     randuri: int
+    # Rows, not problems: a row with a blocking problem counts once, under probleme_blocante.
+    probleme_blocante: int
+    avertismente: int
     document: DocumentRaspuns
 
 
 def _raspuns(sesiune: Session, importul: Import) -> ImportRaspuns:
     document = sesiune.get_one(Document, importul.document_id)
     randuri = sesiune.scalar(select(func.count()).where(RandImport.import_id == importul.id)) or 0
+    blocante, avertismente = numara_probleme(sesiune, importul.id)
     return ImportRaspuns(
+        probleme_blocante=blocante,
+        avertismente=avertismente,
         id=importul.id,
         sesiune_an=importul.sesiune_an,
         stare=importul.stare,

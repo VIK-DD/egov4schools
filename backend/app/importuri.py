@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
@@ -16,6 +16,7 @@ from app.pipeline.extract import RandExtras, RaportPreaLung, extrage
 from app.pipeline.match import Decizie as Propunere
 from app.pipeline.normalize import normalizeaza
 from app.stocare import DocumentStocat
+from app.validare import valideaza_rand
 
 ENTITATE = "import"
 MAX_PAGINI = 300
@@ -27,6 +28,53 @@ class StareNepotrivita(Exception):
     def __init__(self, stare: StareImport) -> None:
         super().__init__(f"importul este în starea „{stare}”")
         self.stare = stare
+
+
+class ImportNepregatit(Exception):
+    """The import cannot become `pregatit` yet; the message says what is missing."""
+
+
+def _randuri(n: int) -> str:
+    """Romanian numeral agreement: 1 rând, 2 rânduri, 20 de rânduri."""
+    if n == 1:
+        return "1 rând"
+    rest = n % 100
+    return f"{n} {'de ' if rest == 0 or rest >= 20 else ''}rânduri"
+
+
+def numara_probleme(sesiune: Session, id_import: uuid.UUID) -> tuple[int, int]:
+    """(rows with a blocking problem, rows with advisories only) for one import."""
+    blocante = avertismente = 0
+    for probleme in sesiune.scalars(select(RandImport.probleme).where(RandImport.import_id == id_import)):
+        if any(p["blocant"] for p in probleme):
+            blocante += 1
+        elif probleme:
+            avertismente += 1
+    return blocante, avertismente
+
+
+def marcheaza_pregatit(sesiune: Session, id_import: uuid.UUID, *, actor: Utilizator) -> Import:
+    """revizuire → pregatit: zero blocking problems and every row decided. The caller commits."""
+    importul = _blocheaza(sesiune, id_import)
+    if importul.stare is not StareImport.REVIZUIRE:
+        raise ImportNepregatit(f"importul este în starea „{importul.stare}”, nu în revizuire")
+
+    blocante, _ = numara_probleme(sesiune, id_import)
+    nedecise = sesiune.scalar(
+        select(func.count()).where(RandImport.import_id == id_import, RandImport.decizie.is_(None))
+    ) or 0
+    motive = []
+    if blocante:
+        motive.append(f"{_randuri(blocante)} cu probleme blocante")
+    if nedecise:
+        motive.append(f"{_randuri(nedecise)} fără decizie")
+    if motive:
+        raise ImportNepregatit("; ".join(motive))
+
+    importul.stare = StareImport.PREGATIT
+    sesiune.flush()
+    scrie_audit(sesiune, "import_pregatit", ENTITATE, str(importul.id), actor=actor)
+    return importul
 
 
 class DocumentExistent(Exception):
@@ -136,6 +184,7 @@ def _rand(importul: Import, pozitie: int, extras: RandExtras) -> RandImport:
         cheie=normalizeaza(extras.denumire, extras.localitate).cheie,
         # Matching against the registry is stage 5; until it runs, nothing is assumed to exist.
         propunere=Propunere.NOUA,
+        probleme=[p.ca_json() for p in valideaza_rand(extras)],
         **{camp: _valoare(getattr(extras, camp)) for camp in CAMPURI_NUMERICE},
     )
 
