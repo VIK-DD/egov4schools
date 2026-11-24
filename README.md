@@ -34,8 +34,7 @@ Asta nu este control de acces: autentificarea o face API-ul, pe server.
 3. Extrage tabelele și construiește setul:
 
 ```bash
-pip install pdfplumber
-python3 scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
+uv run --project backend python scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
 python3 scripts/match.py --randuri data/randuri.json --report
 npm run data:build
 ```
@@ -60,8 +59,8 @@ Diferențe reale, observate în rapoartele publicate:
 | Localitatea lipită de denumire | `CHIŞINĂULICEUL DE CREATIVITATE…` |
 | Prenume abreviat | `"M.EMINESCU"` vs `„Mihai Eminescu"` |
 
-`scripts/normalize.py` reduce fiecare denumire la o cheie stabilă.
-`scripts/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
+`backend/app/pipeline/normalize.py` reduce fiecare denumire la o cheie stabilă.
+`backend/app/pipeline/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
 
 - **≥ 0,95** — potrivire automată
 - **≥ 0,80** — trimisă la revizuire umană, cu sugestie și motiv
@@ -120,15 +119,129 @@ src/
   lib/          tipuri, formatare românească, hook-ul de temă
   pages/        LiceeList — listare, filtrare, sortare, paginare
   styles/       app.css — doar tokens MUD, nicio valoare scrisă de mână
+backend/
+  app/pipeline/     normalizare, potrivire, extragere PDF — bibliotecă testată
+  tests/            pytest
 scripts/
-  normalize.py      normalizarea denumirilor
-  match.py          potrivirea cu registrul
-  extract_ance.py   PDF ANCE → rânduri
+  normalize.py      exemple de normalizare (peste backend/app/pipeline)
+  match.py          potrivirea cu registrul (peste backend/app/pipeline)
+  extract_ance.py   PDF ANCE → rânduri (peste backend/app/pipeline)
   build_dataset.py  construiește public/data/licee.json
   sync-mud.mjs      copiază MUD în public/
+docs/superpowers/ design și planuri de implementare
 data/raw/       aici pui rapoartele ANCE (ignorat de git)
 public/data/    setul generat, servit de aplicație
 ```
+
+## Backend
+
+În construcție, pe etape — designul complet e în
+[`docs/superpowers/specs/2026-09-16-backend-design.md`](docs/superpowers/specs/2026-09-16-backend-design.md).
+Python 3.13, gestionat cu [uv](https://docs.astral.sh/uv/).
+
+```bash
+npm run backend:test   # testele backend-ului
+```
+
+Etapa 1 (gata): pipeline-ul de date e bibliotecă în `backend/app/pipeline`, cu teste.
+Scripturile din `scripts/` sunt doar comenzi peste ea.
+
+### Baza de date
+
+Etapa 2 (gata): PostgreSQL 17 în Compose, modelele și migrațiile Alembic, cu invarianții
+impuși de bază, nu doar de cod.
+
+```bash
+cp .env.example .env   # pune o parolă în POSTGRES_PASSWORD
+npm run db:up          # pornește Postgres pe 127.0.0.1:5433
+npm run db:migrate     # aduce schema la zi
+```
+
+Baza ascultă doar pe interfața locală și nu e expusă în afara acestei mașini.
+Parola stă în `.env`, care nu intră în repo.
+
+Ce impune baza, dincolo de coloane: rândurile unui import au poziții unice; un rând
+potrivit trebuie să numească instituția; o excludere cere motiv; orice decizie e datată;
+corecțiile ating doar câmpuri numerice și au explicație; jurnalul de audit se poate doar
+completa, nu modifica. Testele din `backend/tests/db/` le verifică una câte una,
+provocând eroarea și citind numele constrângerii.
+
+Migrațiile se adaugă, nu se rescriu: constrângerile noi intră într-un fișier nou din
+`backend/migrations/versions/`, ca în `0003` și `0005`.
+
+### Conturi
+
+Etapa 3 (gata): parole argon2id, sesiuni, blocare după încercări eșuate, două roluri
+(`operator`, `administrator`) și audit. Nu există înregistrare publică — primul cont se
+creează din terminal:
+
+```bash
+uv run --directory backend python -m app.cli creeaza-utilizator \
+    --email nume@example.md --nume "Nume Complet" --rol administrator
+```
+
+Parola se cere interactiv, niciodată ca argument: un argument ar rămâne în istoricul
+shell-ului și s-ar vedea în lista de procese. Mai există `listeaza-utilizatori`,
+`dezactiveaza-utilizator` și `schimba-parola`.
+
+Ce ține sistemul de la sine:
+
+- Orice autentificare eșuată întoarce același mesaj — parolă greșită, cont inexistent,
+  blocat sau dezactivat, totuna. Motivul real intră doar în jurnalul de audit.
+- O adresă necunoscută e verificată contra unui hash-momeală, ca timpul de răspuns să nu
+  spună dacă adresa există.
+- Cinci eșecuri blochează contul 15 minute; blocarea se citește din ceas, nu dintr-un job.
+- Sesiunile țin 8 ore, iar în bază stă doar `sha256(token)`. Tokenul se întoarce o
+  singură dată, la creare.
+- Contul dezactivat rămâne în bază — jurnalul trimite la el — dar nu se mai autentifică,
+  iar sesiunile lui încetează să mai fie valide.
+- Încercările făcute în paralel se numără toate: contul e blocat pe rând în timpul verificării.
+
+### API și import
+
+Etapa 4 (gata). Pornire locală, cu baza deja migrată:
+
+```bash
+uv run --directory backend uvicorn app.api:creeaza_aplicatie --factory --port 8000
+```
+
+Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
+
+| Rută | Ce face |
+|---|---|
+| `POST /api/autentificare` | email + parolă → cookie `sesiune` (HttpOnly, Secure, SameSite=Strict, Path=/api) |
+| `GET /api/autentificare` | contul autentificat |
+| `DELETE /api/autentificare` | închide sesiunea pe server și șterge cookie-ul |
+| `POST /api/importuri` | încarcă un raport (multipart) |
+| `GET /api/importuri` | importurile, cele mai noi întâi (`limita` ≤ 200, implicit 50; `deplasare`) |
+| `GET /api/importuri/{id}` | starea, numărul de rânduri și de probleme |
+| `POST /api/importuri/{id}/reluare` | reia extragerea unui import rămas în `incarcat`, în `eroare` sau blocat în `extragere` de peste 10 minute |
+
+**Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
+`url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
+Fișierul e recunoscut după conținut (`%PDF-`), nu după nume, și are cel mult 20 MB. Același
+fișier a doua oară întoarce 409 cu `import_id` al importului existent.
+
+**Unde ajung fișierele:** în `DIRECTOR_DOCUMENTE` (implicit `var/documente/`, ignorat de git),
+numite după amprenta SHA-256. Directorul nu trebuie să fie servit de serverul web.
+
+**Ce urmează după încărcare:** răspunsul vine imediat, cu starea `incarcat`; extragerea rulează
+în fundal: `incarcat → extragere → revizuire` sau `eroare`, cu mesaj pentru operator (peste 300
+de pagini, PDF ilizibil, niciun tabel de rezultate). Un import rămas în `extragere` înseamnă că
+procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
+
+**Validarea** fiecărui rând separă ce oprește publicarea de ce doar atrage atenția:
+
+- blocante: denumire lipsă, valori necitibile, candidați ≠ promovați + respinși, medii în
+  afara [1, 10], media la examen lipsă deși cineva a promovat;
+- avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
+  tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
+
+Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis.
+
+Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
+ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
+înainte de a fi citit, chiar și fără autentificare.
 
 Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
 Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
