@@ -76,8 +76,22 @@ def autentifica(sesiune: Session, email: str, parola: str) -> Utilizator:
         raise AutentificareEsuata
 
     if _blocat(cont, acum):
-        _inregistreaza_esec(sesiune, cont, acum, "cont blocat")
+        # Refused without counting: if attempts on a locked account extended the lock, anyone
+        # knowing the address could keep it locked forever.
+        scrie_audit(
+            sesiune,
+            "autentificare_esuata",
+            ENTITATE,
+            str(cont.id),
+            {"email": cont.email, "motiv": "cont blocat", "esecuri": cont.esecuri_autentificare},
+        )
         raise AutentificareEsuata
+
+    if cont.blocat_pana_la is not None:
+        # The lock has run out: start counting afresh, so one more mistake does not relock.
+        cont.esecuri_autentificare = 0
+        cont.blocat_pana_la = None
+        sesiune.flush()
 
     if not cont.activ:
         _inregistreaza_esec(sesiune, cont, acum, "cont dezactivat")

@@ -82,6 +82,27 @@ def test_after_the_lock_expires_the_right_password_works_again(sesiune, cont):
     assert autentifica(sesiune, cont.email, PAROLA).id == cont.id
 
 
+def test_attempts_while_locked_neither_count_nor_extend_the_lock(sesiune, cont):
+    esueaza(sesiune, cont, MAX_ESECURI)
+    blocat_pana_la = cont.blocat_pana_la
+
+    esueaza(sesiune, cont, 3)
+
+    assert cont.blocat_pana_la == blocat_pana_la
+    assert cont.esecuri_autentificare == MAX_ESECURI
+
+
+def test_after_the_lock_expires_one_wrong_password_does_not_lock_again(sesiune, cont):
+    esueaza(sesiune, cont, MAX_ESECURI)
+    cont.blocat_pana_la = datetime.now(UTC) - timedelta(seconds=1)
+    sesiune.flush()
+
+    esueaza(sesiune, cont, 1)
+
+    assert cont.blocat_pana_la is None
+    assert cont.esecuri_autentificare == 1
+
+
 def test_a_disabled_account_cannot_sign_in(sesiune, cont):
     dezactiveaza_cont(sesiune, cont.email, actor=cont)
     with pytest.raises(AutentificareEsuata):
