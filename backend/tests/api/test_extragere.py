@@ -1,13 +1,19 @@
 """Extraction after an upload: the rows it writes, the states an import passes through, the audit."""
 import io
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import select
 
-from app.importuri import StareNepotrivita, creeaza_import, extrage_import, porneste_extragerea
+from app.importuri import (
+    EXTRAGERE_BLOCATA_DUPA,
+    StareNepotrivita,
+    creeaza_import,
+    extrage_import,
+    porneste_extragerea,
+)
 from app.models import Import, InregistrareAudit, RandImport, StareImport
 from app.stocare import stocheaza_document
 from tests.api.pdfuri import pdf_cu_tabel, pdf_gol, rand_raport
@@ -221,6 +227,79 @@ def test_an_unexpected_failure_marks_the_import_and_still_reaches_the_log(
     assert importul.stare is StareImport.EROARE
     assert "eroare internă" in importul.mesaj_eroare
     assert sesiune.scalar(select(RandImport)) is None
+
+
+def test_a_reader_failure_reaches_the_server_log(aplicatie, sesiune, import_incarcat, monkeypatch, caplog):
+    def stricat(*_args, **_kwargs):
+        raise IndexError("regresie în extragere")
+
+    monkeypatch.setattr("app.importuri.extrage", stricat)
+
+    extrage_import(sesiune, import_incarcat.id, director=aplicatie.state.setari.director_documente)
+
+    assert import_incarcat.stare is StareImport.EROARE
+    [inregistrare] = [r for r in caplog.records if r.exc_info]
+    assert inregistrare.levelname == "ERROR"
+    assert inregistrare.exc_info[0] is IndexError
+
+
+def reia(client, id_import):
+    return client.post(f"/api/importuri/{id_import}/reluare")
+
+
+def stare_in_db(sesiune, importul, stare, *, vechime=timedelta(0)):
+    importul.stare = stare
+    importul.mesaj_eroare = "eroare de test" if stare is StareImport.EROARE else None
+    importul.actualizat_la = datetime.now(UTC) - vechime
+    sesiune.flush()
+
+
+def test_an_import_that_never_started_extraction_can_be_resumed(operator_autentificat, import_incarcat):
+    raspuns = reia(operator_autentificat, import_incarcat.id)
+
+    assert raspuns.status_code == 200, raspuns.text
+    dupa = detaliu(operator_autentificat, str(import_incarcat.id))
+    assert (dupa["stare"], dupa["randuri"]) == ("revizuire", 2)
+
+
+def test_an_import_in_error_can_be_resumed_and_its_message_is_cleared(
+    operator_autentificat, sesiune, import_incarcat
+):
+    stare_in_db(sesiune, import_incarcat, StareImport.EROARE)
+
+    assert reia(operator_autentificat, import_incarcat.id).status_code == 200
+
+    dupa = detaliu(operator_autentificat, str(import_incarcat.id))
+    assert (dupa["stare"], dupa["mesaj_eroare"], dupa["randuri"]) == ("revizuire", None, 2)
+
+
+def test_an_extraction_stuck_for_long_can_be_resumed(operator_autentificat, sesiune, import_incarcat):
+    stare_in_db(sesiune, import_incarcat, StareImport.EXTRAGERE, vechime=EXTRAGERE_BLOCATA_DUPA + timedelta(minutes=1))
+
+    assert reia(operator_autentificat, import_incarcat.id).status_code == 200
+    assert detaliu(operator_autentificat, str(import_incarcat.id))["stare"] == "revizuire"
+
+
+def test_an_extraction_still_running_cannot_be_resumed(operator_autentificat, sesiune, import_incarcat):
+    stare_in_db(sesiune, import_incarcat, StareImport.EXTRAGERE)
+
+    raspuns = reia(operator_autentificat, import_incarcat.id)
+
+    assert raspuns.status_code == 409
+    assert raspuns.headers["content-type"].startswith(PROBLEMA)
+
+
+def test_an_import_under_review_cannot_be_resumed(operator_autentificat, sesiune, import_incarcat):
+    stare_in_db(sesiune, import_incarcat, StareImport.REVIZUIRE)
+
+    assert reia(operator_autentificat, import_incarcat.id).status_code == 409
+
+
+def test_resuming_is_audited_and_unknown_imports_answer_404(operator_autentificat, sesiune, cont, import_incarcat):
+    reia(operator_autentificat, import_incarcat.id)
+
+    assert "extragere_reluata" in actiuni(sesiune, str(import_incarcat.id))
+    assert reia(operator_autentificat, uuid.uuid4()).status_code == 404
 
 
 def test_extraction_state_lives_in_the_database(sesiune, import_incarcat):

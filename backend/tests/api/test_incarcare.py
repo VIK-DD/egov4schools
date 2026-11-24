@@ -1,11 +1,13 @@
 """Uploading a report: what is accepted, where the file lands, and what a duplicate gets back."""
 import hashlib
 import io
+from datetime import date, timedelta
 
 import pytest
 from sqlalchemy import select
 
-from app import stocare
+from app import importuri, stocare
+from app.importuri import DocumentExistent, creeaza_import
 from app.models import Document, Import, InregistrareAudit
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
@@ -156,6 +158,45 @@ def test_implausible_metadata_is_refused_with_422(operator_autentificat, directo
 
     assert raspuns.status_code == 422
     assert fisiere(director) == []
+
+
+def test_a_download_dated_tomorrow_is_accepted_for_operators_ahead_of_the_server_clock(operator_autentificat):
+    maine = (date.today() + timedelta(days=1)).isoformat()
+
+    assert incarca(operator_autentificat, descarcat_la=maine).status_code == 201
+
+
+def test_a_download_dated_two_days_ahead_is_refused(operator_autentificat):
+    poimaine = (date.today() + timedelta(days=2)).isoformat()
+
+    assert incarca(operator_autentificat, descarcat_la=poimaine).status_code == 422
+
+
+def test_a_simultaneous_duplicate_upload_answers_409_not_500(operator_autentificat, director, sesiune, cont, monkeypatch):
+    primul = incarca(operator_autentificat).json()
+    original = importuri._import_existent
+    apeluri = []
+
+    def ratat_o_data(*argumente):
+        # The other request's insert lands between this one's lookup and its own insert.
+        apeluri.append(argumente)
+        return None if len(apeluri) == 1 else original(*argumente)
+
+    monkeypatch.setattr(importuri, "_import_existent", ratat_o_data)
+    stocat = stocheaza_document(io.BytesIO(PDF), director=director)
+
+    with pytest.raises(DocumentExistent) as eroare:
+        creeaza_import(
+            sesiune,
+            stocat,
+            nume_fisier="dublura.pdf",
+            sesiune_an=2025,
+            url_sursa=METADATE["url_sursa"],
+            descarcat_la=date(2026, 11, 10),
+            actor=cont,
+        )
+
+    assert str(eroare.value.import_existent.id) == primul["id"]
 
 
 def test_every_upload_is_written_to_the_audit_trail(operator_autentificat, cont, sesiune):

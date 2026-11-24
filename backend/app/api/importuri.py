@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager as ContextManager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, UploadFile
@@ -16,7 +16,14 @@ from app import stocare
 from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
-from app.importuri import DocumentExistent, creeaza_import, extrage_import, numara_probleme
+from app.importuri import (
+    DocumentExistent,
+    StareNepotrivita,
+    creeaza_import,
+    extrage_import,
+    numara_probleme,
+    reia_extragerea,
+)
 from app.models import Document, Import, RandImport, Rol, StareImport, Utilizator
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
@@ -95,6 +102,31 @@ def citeste(
     return _raspuns(sesiune, importul)
 
 
+@ruter.post("/{id_import}/reluare")
+def reia(
+    id_import: uuid.UUID,
+    request: Request,
+    fundal: BackgroundTasks,
+    cont: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
+    sesiune: Session = Depends(sesiune_db),
+    setari: Setari = Depends(setari_aplicatie),
+) -> ImportRaspuns:
+    """Run extraction again for an import that never got through it."""
+    if sesiune.get(Import, id_import) is None:
+        raise Problema(404, "importul nu există")
+    try:
+        importul = reia_extragerea(sesiune, id_import, actor=cont)
+    except StareNepotrivita as eroare:
+        raise Problema(409, f"{eroare}; extragerea se reia doar pentru un import blocat sau în eroare") from eroare
+
+    sesiune.commit()
+    raspuns = _raspuns(sesiune, importul)
+    fundal.add_task(
+        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari.director_documente
+    )
+    return raspuns
+
+
 @ruter.post("", status_code=201)
 def incarca(
     request: Request,
@@ -107,7 +139,8 @@ def incarca(
     sesiune: Session = Depends(sesiune_db),
     setari: Setari = Depends(setari_aplicatie),
 ) -> ImportRaspuns:
-    if descarcat_la > date.today():
+    # One day of slack: operators date in Moldova time, the server clock may be UTC.
+    if descarcat_la > date.today() + timedelta(days=1):
         raise Problema(422, "data descărcării nu poate fi în viitor")
 
     try:

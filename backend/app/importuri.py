@@ -1,13 +1,14 @@
 """Imports: one per uploaded report, moving through the states of the import flow."""
 from __future__ import annotations
 
+import logging
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from sqlalchemy import func, select
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
@@ -20,6 +21,10 @@ from app.validare import valideaza_rand
 
 ENTITATE = "import"
 MAX_PAGINI = 300
+# Real reports take seconds; an import still in `extragere` after this was abandoned.
+EXTRAGERE_BLOCATA_DUPA = timedelta(minutes=10)
+
+log = logging.getLogger(__name__)
 
 
 class StareNepotrivita(Exception):
@@ -85,6 +90,16 @@ class DocumentExistent(Exception):
         self.import_existent = import_existent
 
 
+def _import_existent(sesiune: Session, amprenta: bytes) -> Import | None:
+    return sesiune.scalar(
+        select(Import)
+        .join(Document, Import.document_id == Document.id)
+        .where(Document.sha256 == amprenta)
+        .order_by(Import.creat_la)
+        .limit(1)
+    )
+
+
 def creeaza_import(
     sesiune: Session,
     document: DocumentStocat,
@@ -95,13 +110,7 @@ def creeaza_import(
     descarcat_la: date,
     actor: Utilizator,
 ) -> Import:
-    existent = sesiune.scalar(
-        select(Import)
-        .join(Document, Import.document_id == Document.id)
-        .where(Document.sha256 == document.amprenta)
-        .order_by(Import.creat_la)
-        .limit(1)
-    )
+    existent = _import_existent(sesiune, document.amprenta)
     if existent is not None:
         raise DocumentExistent(existent)
 
@@ -115,8 +124,15 @@ def creeaza_import(
         descarcat_la=descarcat_la,
         incarcat_de=actor.id,
     )
-    sesiune.add(stocat)
-    sesiune.flush()
+    try:
+        with sesiune.begin_nested():
+            sesiune.add(stocat)
+    except IntegrityError:
+        # Another upload of the same bytes committed between our lookup and this insert.
+        existent = _import_existent(sesiune, document.amprenta)
+        if existent is None:
+            raise
+        raise DocumentExistent(existent) from None
 
     importul = Import(
         document_id=stocat.id, sesiune_an=sesiune_an, stare=StareImport.INCARCAT, creat_de=actor.id
@@ -145,6 +161,30 @@ def _blocheaza(sesiune: Session, id_import: uuid.UUID) -> Import:
 def _creator(sesiune: Session, importul: Import) -> Utilizator:
     # The background work acts on behalf of whoever uploaded the report.
     return sesiune.get_one(Utilizator, importul.creat_de)
+
+
+def reia_extragerea(sesiune: Session, id_import: uuid.UUID, *, actor: Utilizator) -> Import:
+    """Put an import whose extraction never finished back to `incarcat`. The caller commits.
+
+    Allowed from `incarcat` (the background task never ran), from `eroare`, and from an
+    `extragere` older than EXTRAGERE_BLOCATA_DUPA (the process died mid-way).
+    """
+    importul = _blocheaza(sesiune, id_import)
+    blocata = importul.stare is StareImport.EXTRAGERE and (
+        importul.actualizat_la < datetime.now(UTC) - EXTRAGERE_BLOCATA_DUPA
+    )
+    if importul.stare not in (StareImport.INCARCAT, StareImport.EROARE) and not blocata:
+        raise StareNepotrivita(importul.stare)
+
+    sesiune.execute(delete(RandImport).where(RandImport.import_id == importul.id))
+    anterioara = importul.stare
+    importul.stare = StareImport.INCARCAT
+    importul.mesaj_eroare = None
+    sesiune.flush()
+    scrie_audit(
+        sesiune, "extragere_reluata", ENTITATE, str(importul.id), {"din_starea": str(anterioara)}, actor=actor
+    )
+    return importul
 
 
 def porneste_extragerea(sesiune: Session, id_import: uuid.UUID) -> Import:
@@ -224,7 +264,8 @@ def _proceseaza(sesiune: Session, id_import: uuid.UUID, director: Path) -> Impor
         extrase = extrage(director / document.cale_stocare, max_pagini=MAX_PAGINI)
     except RaportPreaLung as eroare:
         _esueaza(sesiune, importul, f"raportul are peste {MAX_PAGINI} de pagini, limita acceptată")
-    except Exception as eroare:  # noqa: BLE001 — any reader failure is the document's fault, recorded on the import
+    except Exception as eroare:  # noqa: BLE001 — recorded on the import, and logged in case it is our bug
+        log.exception("reading the report of import %s failed", importul.id)
         _esueaza(sesiune, importul, f"documentul nu a putut fi citit ca PDF ({type(eroare).__name__})")
     else:
         if not extrase:
