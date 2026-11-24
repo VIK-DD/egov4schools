@@ -28,6 +28,13 @@ def test_expanded_initial_scores_below_auto():
     assert scor("MEMINESCU", "MIHAIEMINESCU") == (0.90, "inițială expandată")
 
 
+def test_an_expansion_with_different_numbers_is_reported_as_different_numbers():
+    valoare, motiv = scor("S12", "S112")
+
+    assert valoare < PRAG_AUTO
+    assert motiv.startswith("numere diferite")
+
+
 def test_different_numbers_never_reach_auto():
     valoare, motiv = scor("ALEXANDRUIOANCUZANUMARUL1", "ALEXANDRUIOANCUZANUMARUL2")
     assert valoare < PRAG_AUTO

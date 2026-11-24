@@ -51,6 +51,10 @@ def valideaza_rand(rand: RandExtras) -> list[Problema]:
     candidati, promovati, respinsi = _d(rand.candidati), _d(rand.promovati), _d(rand.respinsi)
     examen, liceu = _d(rand.media_examen), _d(rand.media_liceu)
 
+    for nume, valoare in (("candidați", candidati), ("promovați", promovati), ("respinși", respinsi)):
+        if valoare is not None and valoare < 0:
+            probleme.append(Problema("numar_negativ", f"{nume} ({valoare:f}) nu poate fi negativ", True))
+
     # With nobody passing, ANCE leaves the exam average empty; otherwise it must be there.
     if examen is None and promovati is not None and promovati > 0:
         probleme.append(Problema("numar_necitibil", "valoarea „media_examen” lipsește sau nu e un număr", True))

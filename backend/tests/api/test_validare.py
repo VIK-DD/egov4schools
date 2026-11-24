@@ -78,6 +78,13 @@ def test_an_unreadable_count_or_rate_blocks(camp):
     assert any(camp in p.mesaj for p in probleme)
 
 
+@pytest.mark.parametrize("camp", ["candidati", "promovati", "respinsi"])
+def test_a_negative_count_blocks(camp):
+    rand = cu(candidati=-5.0, promovati=-5.0, respinsi=0.0, rata_promovare=0.0)
+
+    assert ("numar_negativ", True) in coduri(valideaza_rand(dataclasses.replace(rand, **{camp: -5.0})))
+
+
 def test_an_unreadable_exam_average_blocks_when_someone_passed():
     assert ("numar_necitibil", True) in coduri(valideaza_rand(cu(media_examen=None)))
 

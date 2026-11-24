@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from app.importuri import (
     EXTRAGERE_BLOCATA_DUPA,
@@ -184,6 +184,36 @@ def test_the_list_shows_imports_newest_first(operator_autentificat, sesiune):
 
     assert raspuns.status_code == 200
     assert [(i["id"], i["stare"]) for i in raspuns.json()] == [(nou["id"], "eroare"), (vechi["id"], "revizuire")]
+
+
+def test_the_list_is_paginated(operator_autentificat):
+    incarca(operator_autentificat, RAPORT)
+    incarca(operator_autentificat, pdf_gol(1))
+
+    prima = operator_autentificat.get("/api/importuri", params={"limita": 1}).json()
+    a_doua = operator_autentificat.get("/api/importuri", params={"limita": 1, "deplasare": 1}).json()
+
+    assert len(prima) == len(a_doua) == 1
+    assert prima[0]["id"] != a_doua[0]["id"]
+
+
+def test_the_list_costs_the_same_number_of_queries_however_many_imports(operator_autentificat, motor):
+    def interogari() -> int:
+        numarate = []
+        ascultator = lambda *_: numarate.append(1)  # noqa: E731
+        event.listen(motor, "before_cursor_execute", ascultator)
+        try:
+            assert operator_autentificat.get("/api/importuri").status_code == 200
+        finally:
+            event.remove(motor, "before_cursor_execute", ascultator)
+        return len(numarate)
+
+    incarca(operator_autentificat, RAPORT)
+    cu_unul = interogari()
+    incarca(operator_autentificat, pdf_gol(1))
+    incarca(operator_autentificat, pdf_cu_tabel([rand_raport(1, "Liceul Teoretic Gama")]))
+
+    assert interogari() == cu_unul
 
 
 @pytest.mark.parametrize("cale", ["/api/importuri", f"/api/importuri/{uuid.uuid4()}"])

@@ -6,8 +6,9 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+from typing import NamedTuple
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import and_, delete, func, not_, select
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
@@ -47,15 +48,36 @@ def _randuri(n: int) -> str:
     return f"{n} {'de ' if rest == 0 or rest >= 20 else ''}rânduri"
 
 
+class SumarRanduri(NamedTuple):
+    randuri: int = 0
+    # Rows, not problems: a row with a blocking problem counts once, under blocante.
+    blocante: int = 0
+    avertismente: int = 0
+
+
+def sumar_randuri(sesiune: Session, id_importuri: list[uuid.UUID]) -> dict[uuid.UUID, SumarRanduri]:
+    """Row and problem counts for many imports in one grouped query; absent ids have no rows."""
+    if not id_importuri:
+        return {}
+    blocant = RandImport.probleme.contains([{"blocant": True}])
+    cu_probleme = func.jsonb_array_length(RandImport.probleme) > 0
+    randuri = sesiune.execute(
+        select(
+            RandImport.import_id,
+            func.count(),
+            func.count().filter(blocant),
+            func.count().filter(and_(cu_probleme, not_(blocant))),
+        )
+        .where(RandImport.import_id.in_(id_importuri))
+        .group_by(RandImport.import_id)
+    )
+    return {id_import: SumarRanduri(total, b, a) for id_import, total, b, a in randuri}
+
+
 def numara_probleme(sesiune: Session, id_import: uuid.UUID) -> tuple[int, int]:
     """(rows with a blocking problem, rows with advisories only) for one import."""
-    blocante = avertismente = 0
-    for probleme in sesiune.scalars(select(RandImport.probleme).where(RandImport.import_id == id_import)):
-        if any(p["blocant"] for p in probleme):
-            blocante += 1
-        elif probleme:
-            avertismente += 1
-    return blocante, avertismente
+    sumar = sumar_randuri(sesiune, [id_import]).get(id_import, SumarRanduri())
+    return sumar.blocante, sumar.avertismente
 
 
 def marcheaza_pregatit(sesiune: Session, id_import: uuid.UUID, *, actor: Utilizator) -> Import:

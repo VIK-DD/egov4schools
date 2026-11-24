@@ -79,12 +79,16 @@ def expandare_initiala(a: str, b: str) -> bool:
 def scor(a: str, b: str) -> tuple[float, str]:
     if a == b:
         return 1.0, "identic"
+    numere_diferite = re.findall(r"\d+", a) != re.findall(r"\d+", b)
     if expandare_initiala(a, b):
+        # The number check comes first: 'S12' vs 'S112' must not read as a mere abbreviation.
+        if numere_diferite:
+            return 0.90, "numere diferite — necesită confirmare"
         return 0.90, "inițială expandată"
     raport = SequenceMatcher(None, a, b).ratio()
     if raport < PRAG_REVIZUIRE:
         return raport, "diferit"
-    if re.findall(r"\d+", a) != re.findall(r"\d+", b):
+    if numere_diferite:
         return min(raport, _SCOR_MAXIM_NUMERE_DIFERITE), "numere diferite — necesită confirmare"
     if raport >= 0.92:
         return raport, "aproape identic"

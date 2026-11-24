@@ -7,9 +7,9 @@ from contextlib import AbstractContextManager as ContextManager
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request, UploadFile
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import stocare
@@ -19,12 +19,13 @@ from app.config import Setari
 from app.importuri import (
     DocumentExistent,
     StareNepotrivita,
+    SumarRanduri,
     creeaza_import,
     extrage_import,
-    numara_probleme,
     reia_extragerea,
+    sumar_randuri,
 )
-from app.models import Document, Import, RandImport, Rol, StareImport, Utilizator
+from app.models import Document, Import, Rol, StareImport, Utilizator
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 ruter = APIRouter(prefix="/api/importuri")
@@ -55,18 +56,20 @@ class ImportRaspuns(BaseModel):
 
 def _raspuns(sesiune: Session, importul: Import) -> ImportRaspuns:
     document = sesiune.get_one(Document, importul.document_id)
-    randuri = sesiune.scalar(select(func.count()).where(RandImport.import_id == importul.id)) or 0
-    blocante, avertismente = numara_probleme(sesiune, importul.id)
+    return _construieste(importul, document, sumar_randuri(sesiune, [importul.id]).get(importul.id, SumarRanduri()))
+
+
+def _construieste(importul: Import, document: Document, sumar: SumarRanduri) -> ImportRaspuns:
     return ImportRaspuns(
-        probleme_blocante=blocante,
-        avertismente=avertismente,
+        probleme_blocante=sumar.blocante,
+        avertismente=sumar.avertismente,
         id=importul.id,
         sesiune_an=importul.sesiune_an,
         stare=importul.stare,
         mesaj_eroare=importul.mesaj_eroare,
         creat_la=importul.creat_la,
         actualizat_la=importul.actualizat_la,
-        randuri=randuri,
+        randuri=sumar.randuri,
         document=DocumentRaspuns(
             nume_fisier=document.nume_fisier,
             sha256=document.sha256.hex(),
@@ -84,10 +87,21 @@ def _extrage_in_fundal(deschide_sesiune: Callable[[], ContextManager[Session]], 
 
 @ruter.get("")
 def listeaza(
-    _: Utilizator = Depends(cere_rol(Rol.OPERATOR)), sesiune: Session = Depends(sesiune_db)
+    limita: int = Query(50, ge=1, le=200),
+    deplasare: int = Query(0, ge=0),
+    _: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
+    sesiune: Session = Depends(sesiune_db),
 ) -> list[ImportRaspuns]:
-    importuri = sesiune.scalars(select(Import).order_by(Import.creat_la.desc(), Import.id))
-    return [_raspuns(sesiune, i) for i in importuri]
+    """Newest first, one page at a time; three queries whatever the page holds."""
+    perechi = sesiune.execute(
+        select(Import, Document)
+        .join(Document, Import.document_id == Document.id)
+        .order_by(Import.creat_la.desc(), Import.id)
+        .limit(limita)
+        .offset(deplasare)
+    ).all()
+    sumare = sumar_randuri(sesiune, [importul.id for importul, _ in perechi])
+    return [_construieste(i, d, sumare.get(i.id, SumarRanduri())) for i, d in perechi]
 
 
 @ruter.get("/{id_import}")
