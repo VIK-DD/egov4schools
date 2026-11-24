@@ -14,7 +14,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "data:build": "python3 scripts/build_dataset.py",
-    "data:normalize": "python3 scripts/normalize.py"
+    "data:normalize": "python3 scripts/normalize.py",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "uv run --directory backend alembic upgrade head",
+    "backend:test": "uv run --directory backend pytest"
   },
   "dependencies": {
     "@egov-moldova/mud": "^1.1.9",

@@ -1,0 +1,44 @@
+import pytest
+from pydantic import ValidationError
+
+from app.config import Setari
+
+VARIABILE = ("POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD")
+
+
+@pytest.fixture(autouse=True)
+def mediu_curat(monkeypatch):
+    for nume in VARIABILE:
+        monkeypatch.delenv(nume, raising=False)
+
+
+def test_database_url_is_built_from_postgres_variables(monkeypatch):
+    monkeypatch.setenv("POSTGRES_HOST", "db")
+    monkeypatch.setenv("POSTGRES_PORT", "5432")
+    monkeypatch.setenv("POSTGRES_DB", "egov")
+    monkeypatch.setenv("POSTGRES_USER", "operator")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "p@ss:w/rd")
+
+    url = Setari(_env_file=None).database_url
+
+    assert url.drivername == "postgresql+psycopg"
+    assert (url.host, url.port, url.database, url.username) == ("db", 5432, "egov", "operator")
+    assert url.password == "p@ss:w/rd"
+
+
+def test_defaults_target_the_local_compose_database(monkeypatch):
+    monkeypatch.setenv("POSTGRES_PASSWORD", "x")
+    url = Setari(_env_file=None).database_url
+    assert (url.host, url.port, url.database, url.username) == ("localhost", 5433, "egov4schools", "egov")
+
+
+def test_password_never_appears_in_repr(monkeypatch):
+    monkeypatch.setenv("POSTGRES_PASSWORD", "secret-de-test")
+    setari = Setari(_env_file=None)
+    assert "secret-de-test" not in repr(setari)
+    assert "secret-de-test" not in repr(setari.database_url)
+
+
+def test_password_is_required():
+    with pytest.raises(ValidationError):
+        Setari(_env_file=None)

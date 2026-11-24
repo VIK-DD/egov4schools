@@ -20,6 +20,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/randuri.json
 
+# documentele încărcate prin panoul admin (DIRECTOR_DOCUMENTE)
+var/
+
 # capturi de verificare
 shot-*.png
 shot.mjs
