@@ -209,8 +209,9 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/autentificare` | contul autentificat |
 | `DELETE /api/autentificare` | închide sesiunea pe server și șterge cookie-ul |
 | `POST /api/importuri` | încarcă un raport (multipart) |
-| `GET /api/importuri` | importurile, cele mai noi întâi |
+| `GET /api/importuri` | importurile, cele mai noi întâi (`limita` ≤ 200, implicit 50; `deplasare`) |
 | `GET /api/importuri/{id}` | starea, numărul de rânduri și de probleme |
+| `POST /api/importuri/{id}/reluare` | reia extragerea unui import rămas în `incarcat`, în `eroare` sau blocat în `extragere` de peste 10 minute |
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
 `url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
