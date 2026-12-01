@@ -159,6 +159,5 @@ ca acuzație. Poate reflecta și emoția examenului sau profilul clasei.
 - `backend/app/pipeline/` rămâne bibliotecă pură: fără `print`, fără argumente, fără DB.
 - Comentarii în engleză, puține. Identificatorii de domeniu și textele pentru oameni în română.
 - `npm run backend:test` trebuie să treacă înainte de orice commit.
-- Mașina de dezvoltare e macOS 12 Intel: `pyproject.toml` fixează `pypdfium2<5` și
-  `cryptography<49` doar pentru platforma asta (versiunile noi nu mai au wheel-uri).
-  Nu scoate constrângerile fără să verifici.
+- Nu se mai dezvoltă pe macOS 12 Intel (din 2026-12-01), deci `pyproject.toml` nu mai
+  fixează `pypdfium2<5` și `cryptography<49`; toate platformele iau ultimele versiuni.
