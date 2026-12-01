@@ -285,3 +285,9 @@ Se afișează și în interfață, pe pagina de metodologie:
   [github.com/egov-moldova/design-system](https://github.com/egov-moldova/design-system)
 - MUD (documentație și materiale vizuale de pe egov.md): CC BY-NC-ND 4.0
 - Datele: rapoarte publice MEC și ANCE, reutilizate cu menționarea sursei.
+
+---
+
+<p align="center">
+  <strong>Calm, capable and yours</strong> · Made in Moldova 🇲🇩
+</p>
