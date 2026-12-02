@@ -20,12 +20,12 @@
     "backend:test": "uv run --directory backend pytest"
   },
   "dependencies": {
-    "@egov-moldova/mud": "^1.1.9",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "@egov-moldova/mud": "^1.2.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "^7.0.2",
