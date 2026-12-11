@@ -5,7 +5,6 @@ import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager as ContextManager
 from datetime import date, datetime, timedelta
-from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Query, Request, UploadFile
 from pydantic import BaseModel
@@ -23,6 +22,7 @@ from app.importuri import (
     SumarRanduri,
     creeaza_import,
     extrage_import,
+    extrage_izolat,
     marcheaza_pregatit,
     reia_extragerea,
     sumar_randuri,
@@ -88,9 +88,19 @@ def _construieste(importul: Import, document: Document, sumar: SumarRanduri) -> 
     )
 
 
-def _extrage_in_fundal(deschide_sesiune: Callable[[], ContextManager[Session]], id_import: uuid.UUID, director: Path) -> None:
+def _extrage_in_fundal(
+    deschide_sesiune: Callable[[], ContextManager[Session]], id_import: uuid.UUID, setari: Setari
+) -> None:
+    if setari.extragere_izolata:
+        extrage_izolat(
+            id_import,
+            deschide_sesiune=deschide_sesiune,
+            timp=setari.extragere_timp_s,
+            memorie_mb=setari.extragere_memorie_mb,
+        )
+        return
     with deschide_sesiune() as sesiune:
-        extrage_import(sesiune, id_import, director=director)
+        extrage_import(sesiune, id_import, director=setari.director_documente)
 
 
 @ruter.get("")
@@ -144,7 +154,7 @@ def reia(
     sesiune.commit()
     raspuns = _raspuns(sesiune, importul)
     fundal.add_task(
-        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari.director_documente
+        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari
     )
     return raspuns
 
@@ -210,6 +220,6 @@ def incarca(
     raspuns = _raspuns(sesiune, importul)
     # After the response: the operator gets the import at once and follows its state.
     fundal.add_task(
-        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari.director_documente
+        _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari
     )
     return raspuns

@@ -29,6 +29,11 @@ class Setari(BaseSettings):
     director_documente: Path = _RADACINA / "var" / "documente"
     # Published snapshots: versiuni/v{N}/ plus the `curent` link the web server serves at /data/.
     director_publicare: Path = _RADACINA / "var" / "publicat"
+    # Each report is read in a child process with these limits, so a hostile PDF cannot take
+    # the API down with it. Off only in tests, which need the extraction inside their transaction.
+    extragere_izolata: bool = True
+    extragere_timp_s: int = 120
+    extragere_memorie_mb: int = 1024
 
     @property
     def database_url(self) -> URL:
