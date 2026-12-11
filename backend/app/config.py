@@ -27,6 +27,8 @@ class Setari(BaseSettings):
     cookie_secure: bool = True
     # Uploaded reports. Must stay outside every directory the web server serves.
     director_documente: Path = _RADACINA / "var" / "documente"
+    # Published snapshots: versiuni/v{N}/ plus the `curent` link the web server serves at /data/.
+    director_publicare: Path = _RADACINA / "var" / "publicat"
 
     @property
     def database_url(self) -> URL:

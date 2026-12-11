@@ -297,6 +297,9 @@ class Publicare(Base):
     __table_args__ = (CheckConstraint("length(sha256_snapshot) = 32", name="sha256_lungime"),)
 
     versiune: Mapped[int] = mapped_column(Identity(), primary_key=True)
+    # What this version put live, and what it took down: retraction restores both.
+    import_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("importuri.id"))
+    import_inlocuit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("importuri.id"))
     creat_de: Mapped[uuid.UUID] = mapped_column(ForeignKey("utilizatori.id"))
     creat_la: Mapped[datetime] = _creat_la()
     sha256_snapshot: Mapped[bytes]
