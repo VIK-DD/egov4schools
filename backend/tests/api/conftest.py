@@ -26,6 +26,7 @@ def aplicatie(sesiune: Session, tmp_path) -> FastAPI:
         postgres_password="x",
         origine_permisa=ORIGINE,
         director_documente=tmp_path / "documente",
+        director_publicare=tmp_path / "publicat",
     )
     app = creeaza_aplicatie(setari)
     # Routes and background work share the test's session, so it all rolls back with the test.

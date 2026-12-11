@@ -26,7 +26,7 @@ def test_valid_records_are_accepted(sesiune, operator, imp):
         SesiuneAutentificare(token_hash=bytes(32), utilizator_id=operator.id,
                              expira_la=ACUM + timedelta(hours=8)),
     )
-    adauga(sesiune, Publicare(creat_de=operator.id, sha256_snapshot=bytes(32)))
+    adauga(sesiune, Publicare(import_id=imp.id, creat_de=operator.id, sha256_snapshot=bytes(32)))
     adauga(
         sesiune,
         InregistrareAudit(utilizator_id=operator.id, actiune="import.creat",

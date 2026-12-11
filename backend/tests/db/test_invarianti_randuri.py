@@ -46,6 +46,6 @@ def test_corrections_are_explained_and_numeric(sesiune, operator, rand_salvat, c
         adauga(sesiune, Corectie(**(implicit | campuri)))
 
 
-def test_publication_hash_is_sha256(sesiune, operator):
+def test_publication_hash_is_sha256(sesiune, operator, imp):
     with incalca(sesiune, "ck_publicari_sha256_lungime"):
-        adauga(sesiune, Publicare(creat_de=operator.id, sha256_snapshot=b"x"))
+        adauga(sesiune, Publicare(import_id=imp.id, creat_de=operator.id, sha256_snapshot=b"x"))
