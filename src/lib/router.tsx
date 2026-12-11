@@ -32,7 +32,7 @@ export function esteAdmin(r: Ruta): boolean {
 const BAZA = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 /**
- * The admin screens still run on demo data, so the public build leaves them out:
+ * The admin screens need the API next to them, so the public static build leaves them out:
  * they exist in dev and in a build made with VITE_ADMIN=1. This is not access
  * control — sign-in is enforced by the API, server-side.
  */
