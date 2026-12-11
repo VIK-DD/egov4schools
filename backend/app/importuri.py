@@ -2,7 +2,12 @@
 from __future__ import annotations
 
 import logging
+import resource
+import subprocess
+import sys
 import uuid
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -365,3 +370,46 @@ def _scrie_randuri(sesiune: Session, importul: Import, extrase: list[RandExtras]
         {"randuri": len(extrase)},
         actor=_creator(sesiune, importul),
     )
+
+
+def _limiteaza_memoria(memorie_mb: int) -> Callable[[], None]:
+    def aplica() -> None:
+        octeti = memorie_mb * 1024 * 1024
+        try:
+            resource.setrlimit(resource.RLIMIT_AS, (octeti, octeti))
+        except (ValueError, OSError):
+            pass  # macOS does not enforce RLIMIT_AS; the limit holds in the Linux container
+
+    return aplica
+
+
+def extrage_izolat(
+    id_import: uuid.UUID,
+    *,
+    deschide_sesiune: Callable[[], AbstractContextManager[Session]],
+    timp: int,
+    memorie_mb: int,
+    comanda: list[str] | None = None,
+) -> None:
+    """Extract in a child process with memory and time limits (`python -m app.extragere`).
+
+    The child records its own outcome. If it is killed, overruns or dies before doing so, the
+    import would stay in `extragere`; this marks it `eroare` instead, with the reason.
+    """
+    comanda = comanda or [sys.executable, "-m", "app.extragere", str(id_import)]
+    try:
+        rezultat = subprocess.run(
+            comanda, timeout=timp, preexec_fn=_limiteaza_memoria(memorie_mb), capture_output=True, text=True
+        )
+        mesaj = f"procesul de extragere s-a oprit (cod {rezultat.returncode}); detaliile sunt în jurnalul serverului"
+        if rezultat.returncode != 0:
+            log.error("extraction of import %s exited with %s: %s", id_import, rezultat.returncode, rezultat.stderr[-2000:])
+    except subprocess.TimeoutExpired:
+        mesaj = f"extragerea a depășit {timp} s și a fost oprită"
+        log.error("extraction of import %s overran %s s", id_import, timp)
+
+    with deschide_sesiune() as sesiune:
+        importul = _blocheaza(sesiune, id_import)
+        if importul.stare in (StareImport.INCARCAT, StareImport.EXTRAGERE):
+            _esueaza(sesiune, importul, mesaj)
+            sesiune.commit()

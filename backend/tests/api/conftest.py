@@ -27,6 +27,7 @@ def aplicatie(sesiune: Session, tmp_path) -> FastAPI:
         origine_permisa=ORIGINE,
         director_documente=tmp_path / "documente",
         director_publicare=tmp_path / "publicat",
+        extragere_izolata=False,
     )
     app = creeaza_aplicatie(setari)
     # Routes and background work share the test's session, so it all rolls back with the test.

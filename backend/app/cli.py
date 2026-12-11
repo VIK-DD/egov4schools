@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import sys
 from getpass import getpass
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,7 @@ from app.conturi import (
     ParolaSlaba,
     creeaza_cont,
     dezactiveaza_cont,
+    gaseste_cont,
     listeaza_conturi,
     schimba_parola,
 )
@@ -34,6 +36,10 @@ def _cere_parola() -> str:
     if parola != getpass("Repetă parola: "):
         raise SystemExit("Parolele nu coincid.")
     return parola
+
+
+# Next to the repo locally; Compose mounts the same folder at /srv/date.
+_DATE_IMPLICIT = Path("/srv/date") if Path("/srv/date").is_dir() else Path(__file__).resolve().parents[2] / "data"
 
 
 def _sesiune() -> Session:
@@ -71,6 +77,25 @@ def comanda_schimba_parola(argumente: argparse.Namespace) -> None:
         print(f"Parolă schimbată pentru {argumente.email}")
 
 
+def comanda_date_initiale(argumente: argparse.Namespace) -> None:
+    from app.date_initiale import incarca_date_initiale
+
+    with _sesiune() as sesiune:
+        cont = gaseste_cont(sesiune, argumente.email)
+        if cont is None or not cont.activ:
+            raise ContNecunoscut(f"nu există un cont activ pentru {argumente.email}")
+        rezumat = incarca_date_initiale(
+            sesiune,
+            Path(argumente.date),
+            actor=cont,
+            director_documente=setari().director_documente,
+            director_publicare=setari().director_publicare,
+        )
+    for r in rezumat:
+        stare = r.stare.value if r.stare else "—"
+        print(f"{r.sesiune}  {r.fisier:40}  {stare:10}  {r.randuri:4} rânduri  {r.automate:4} automat  {r.nedecise:4} de revizuit  {r.mesaj}")
+
+
 def construieste_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="app.cli", description="Conturi eGov4Schools")
     subcomenzi = parser.add_subparsers(dest="comanda", required=True)
@@ -92,6 +117,13 @@ def construieste_parser() -> argparse.ArgumentParser:
     parola.add_argument("--email", required=True)
     parola.set_defaults(functie=comanda_schimba_parola)
 
+    initiale = subcomenzi.add_parser(
+        "date-initiale", help="încarcă rapoartele ANCE din data/ (prima sesiune întemeiază registrul)"
+    )
+    initiale.add_argument("--email", required=True, help="contul de administrator în numele căruia se încarcă")
+    initiale.add_argument("--date", default=str(_DATE_IMPLICIT), help="folderul cu surse.json și raw/")
+    initiale.set_defaults(functie=comanda_date_initiale)
+
     return parser
 
 
@@ -99,7 +131,7 @@ def main(argumente: list[str] | None = None) -> int:
     parsate = construieste_parser().parse_args(argumente)
     try:
         parsate.functie(parsate)
-    except (ContExistent, ContNecunoscut, ParolaSlaba) as eroare:
+    except (ContExistent, ContNecunoscut, ParolaSlaba, PermissionError) as eroare:
         print(f"Eroare: {eroare}", file=sys.stderr)
         return 1
     return 0

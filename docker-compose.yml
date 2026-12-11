@@ -19,5 +19,38 @@ services:
       timeout: 3s
       retries: 12
 
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-egov4schools}
+      POSTGRES_USER: ${POSTGRES_USER:-egov}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?setează POSTGRES_PASSWORD în .env (vezi .env.example)}
+      # The address people open the site at; requests that change something must come from it.
+      ORIGINE_PERMISA: ${ORIGINE_WEB:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - documente:/srv/documente
+      - publicat:/srv/publicat
+      # The ANCE reports and their list, for `python -m app.cli date-initiale`.
+      - ./data:/srv/date:ro
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    volumes:
+      - publicat:/srv/publicat:ro
+
 volumes:
   db-date:
+  documente:
+  publicat:
