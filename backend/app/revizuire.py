@@ -9,14 +9,27 @@ import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
 from app.importuri import StareNepotrivita, _blocheaza
-from app.models import Alias, DecizieRand, Import, Institutie, RandImport, StareImport, Utilizator
+from app.models import (
+    CAMPURI_NUMERICE,
+    Alias,
+    Corectie,
+    DecizieRand,
+    Import,
+    Institutie,
+    RandImport,
+    StareImport,
+    Utilizator,
+)
+from app.pipeline.extract import RandExtras
 from app.pipeline.normalize import fara_diacritice, normalizeaza, normalizeaza_localitate
+from app.validare import valideaza_rand
 
 ENTITATE_RAND = "rand_import"
 ENTITATE_INSTITUTIE = "institutie"
@@ -32,8 +45,17 @@ _PREFIXE = {
 }
 
 
+# What NUMERIC(10, 2) can hold.
+_VALOARE_MAXIMA = Decimal(10) ** 8
+_DOUA_ZECIMALE = Decimal("0.01")
+
+
 class DecizieInvalida(ValueError):
     """The decision cannot be recorded; the message tells the operator why."""
+
+
+class CorectieInvalida(ValueError):
+    """The correction cannot be recorded; the message tells the operator why."""
 
 
 @dataclass(frozen=True)
@@ -191,6 +213,76 @@ def decide_rand(
             "institutie_id": institutie_id,
             "motiv": motiv,
             "anterior": anterior,
+        },
+        actor=actor,
+    )
+    return rand
+
+
+def valori_efective(sesiune: Session, rand: RandImport) -> dict[str, Decimal | None]:
+    """The row's numbers as extracted, with the latest correction of each field applied."""
+    valori = {camp: getattr(rand, camp) for camp in CAMPURI_NUMERICE}
+    for camp, valoare in sesiune.execute(
+        select(Corectie.camp, Corectie.valoare_noua).where(Corectie.rand_id == rand.id).order_by(Corectie.id)
+    ):
+        valori[camp] = valoare
+    return valori
+
+
+def _revalideaza(sesiune: Session, rand: RandImport) -> None:
+    valori = valori_efective(sesiune, rand)
+    extras = RandExtras(
+        pagina=rand.pagina,
+        raion=rand.raion,
+        localitate=rand.localitate,
+        denumire=rand.denumire_bruta,
+        **{camp: None if v is None else float(v) for camp, v in valori.items()},
+    )
+    rand.probleme = [p.ca_json() for p in valideaza_rand(extras)]
+
+
+def corecteaza_rand(
+    sesiune: Session,
+    id_import: uuid.UUID,
+    id_rand: int,
+    *,
+    camp: str,
+    valoare: Decimal,
+    motiv: str,
+    actor: Utilizator,
+) -> RandImport:
+    """Correct a misread number. The extracted value stays on the row; the caller commits."""
+    id_actor = actor.id
+    if camp not in CAMPURI_NUMERICE:
+        raise CorectieInvalida(f"câmpul „{camp}” nu se poate corecta; doar valorile numerice")
+    motiv = motiv.strip()
+    if not motiv:
+        raise CorectieInvalida("corecția cere un motiv")
+    if not valoare.is_finite() or abs(valoare) >= _VALOARE_MAXIMA:
+        raise CorectieInvalida("valoarea nu este un număr plauzibil")
+    if valoare != valoare.quantize(_DOUA_ZECIMALE):
+        raise CorectieInvalida("valoarea are cel mult două zecimale, ca în raport")
+
+    importul = _import_in_revizuire(sesiune, id_import)
+    rand = _rand_din(sesiune, importul, id_rand)
+    original = getattr(rand, camp)
+    sesiune.add(
+        Corectie(rand_id=rand.id, camp=camp, valoare_originala=original, valoare_noua=valoare, motiv=motiv, autor=id_actor)
+    )
+    sesiune.flush()
+    _revalideaza(sesiune, rand)
+    sesiune.flush()
+    scrie_audit(
+        sesiune,
+        "rand_corectat",
+        ENTITATE_RAND,
+        str(rand.id),
+        {
+            "import_id": str(importul.id),
+            "camp": camp,
+            "original": None if original is None else str(original),
+            "nou": str(valoare),
+            "motiv": motiv,
         },
         actor=actor,
     )
