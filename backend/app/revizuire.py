@@ -1,0 +1,197 @@
+"""Review: an operator decides what each extracted row is and corrects what was misread.
+
+Every change happens only while the import is in `revizuire`, holds the import's row lock
+(so it cannot race the step to `pregatit`) and writes its audit entry in the same transaction.
+"""
+from __future__ import annotations
+
+import re
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from sqlalchemy import exists, select
+from sqlalchemy.orm import Session
+
+from app.audit import scrie_audit
+from app.importuri import StareNepotrivita, _blocheaza
+from app.models import Alias, DecizieRand, Import, Institutie, RandImport, StareImport, Utilizator
+from app.pipeline.normalize import fara_diacritice, normalizeaza, normalizeaza_localitate
+
+ENTITATE_RAND = "rand_import"
+ENTITATE_INSTITUTIE = "institutie"
+
+# Short, readable prefixes for the institution types normalize.py recognises.
+_PREFIXE = {
+    "liceu_teoretic_republican": "ltr",
+    "liceu_creativitate": "lci",
+    "liceu_teoretic": "lt",
+    "gimnaziu_liceu": "gl",
+    "colegiu": "col",
+    "liceu": "l",
+}
+
+
+class DecizieInvalida(ValueError):
+    """The decision cannot be recorded; the message tells the operator why."""
+
+
+@dataclass(frozen=True)
+class InstitutieNoua:
+    """What the operator says about a new institution; anything left out comes from the row."""
+
+    denumire: str | None = None
+    raion: str | None = None
+    localitate: str | None = None
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", fara_diacritice(text).lower()).strip("-")
+
+
+def id_institutie(tip: str | None, localitate: str, nume_propriu: str) -> str:
+    """A stable, readable id: type, locality and proper name, e.g. `lt-chisinau-spiru-haret`."""
+    return "-".join(p for p in (_PREFIXE.get(tip or "", "inst"), _slug(localitate), _slug(nume_propriu)) if p)
+
+
+def _id_liber(sesiune: Session, baza: str) -> str:
+    id_, n = baza, 1
+    while sesiune.get(Institutie, id_) is not None:
+        n += 1
+        id_ = f"{baza}-{n}"
+    return id_
+
+
+def _import_in_revizuire(sesiune: Session, id_import: uuid.UUID) -> Import:
+    importul = _blocheaza(sesiune, id_import)
+    if importul.stare is not StareImport.REVIZUIRE:
+        raise StareNepotrivita(importul.stare)
+    return importul
+
+
+def _rand_din(sesiune: Session, importul: Import, id_rand: int) -> RandImport:
+    rand = sesiune.scalar(
+        select(RandImport)
+        .where(RandImport.id == id_rand, RandImport.import_id == importul.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if rand is None:
+        raise LookupError(f"rândul {id_rand} nu există în importul {importul.id}")
+    return rand
+
+
+def _sterge_daca_orfana(sesiune: Session, id_institutie_: str, actor: Utilizator) -> None:
+    """An institution created by a `noua` decision goes away once no row or alias points to it."""
+    folosita = sesiune.scalar(
+        select(
+            exists().where(RandImport.institutie_id == id_institutie_)
+            | exists().where(Alias.institutie_id == id_institutie_)
+        )
+    )
+    if folosita:
+        return
+    inst = sesiune.get(Institutie, id_institutie_)
+    if inst is None:
+        return
+    sesiune.delete(inst)
+    sesiune.flush()
+    scrie_audit(sesiune, "institutie_stearsa", ENTITATE_INSTITUTIE, id_institutie_, {"motiv": "creată pentru un rând redecis"}, actor=actor)
+
+
+def _creeaza_institutie(sesiune: Session, rand: RandImport, noua: InstitutieNoua, actor: Utilizator) -> Institutie:
+    localitate = noua.localitate or rand.localitate
+    d = normalizeaza(rand.denumire_bruta, rand.localitate)
+    if not d.cheie:
+        raise DecizieInvalida(
+            "denumirea nu are nume propriu, deci nu poate întemeia o instituție; "
+            "alege una existentă sau exclude rândul"
+        )
+    localitate_cheie = normalizeaza_localitate(localitate)
+    dublura = sesiune.scalar(
+        select(Institutie.id).where(Institutie.localitate_cheie == localitate_cheie, Institutie.cheie == d.cheie)
+    )
+    if dublura is not None:
+        raise DecizieInvalida(f"în localitate există deja instituția {dublura} cu același nume; alege-o ca existentă")
+
+    inst = Institutie(
+        id=_id_liber(sesiune, id_institutie(d.tip, localitate, d.nume_propriu)),
+        cheie=d.cheie,
+        denumire=noua.denumire or rand.denumire_bruta,
+        raion=noua.raion or rand.raion,
+        localitate=localitate,
+        localitate_cheie=localitate_cheie,
+        tip=d.tip,
+    )
+    sesiune.add(inst)
+    sesiune.flush()
+    scrie_audit(
+        sesiune,
+        "institutie_creata",
+        ENTITATE_INSTITUTIE,
+        inst.id,
+        {"denumire": inst.denumire, "localitate": inst.localitate, "rand_id": rand.id},
+        actor=actor,
+    )
+    return inst
+
+
+def decide_rand(
+    sesiune: Session,
+    id_import: uuid.UUID,
+    id_rand: int,
+    *,
+    decizie: DecizieRand,
+    actor: Utilizator,
+    institutie_id: str | None = None,
+    motiv: str | None = None,
+    noua: InstitutieNoua | None = None,
+) -> RandImport:
+    """Record the operator's decision for one row, replacing any earlier one. The caller commits."""
+    id_actor = actor.id  # read before any half-made change: a refresh would autoflush it
+    importul = _import_in_revizuire(sesiune, id_import)
+    rand = _rand_din(sesiune, importul, id_rand)
+    motiv = (motiv or "").strip() or None
+    anterior = {"decizie": rand.decizie and str(rand.decizie), "institutie_id": rand.institutie_id}
+
+    if decizie is DecizieRand.EXISTENTA and (
+        institutie_id is None or sesiune.get(Institutie, institutie_id) is None
+    ):
+        raise DecizieInvalida(f"instituția {institutie_id} nu există în registru")
+    if decizie is DecizieRand.EXCLUS and motiv is None:
+        raise DecizieInvalida("excluderea unui rând cere un motiv")
+
+    # Undecided first: a valid state from which the old institution can be released.
+    with sesiune.no_autoflush:
+        rand.decizie = rand.institutie_id = rand.decis_la = rand.decis_de = None
+    sesiune.flush()
+    if anterior["decizie"] == DecizieRand.NOUA and anterior["institutie_id"]:
+        _sterge_daca_orfana(sesiune, anterior["institutie_id"], actor)
+
+    if decizie is DecizieRand.NOUA:
+        institutie_id = _creeaza_institutie(sesiune, rand, noua or InstitutieNoua(), actor).id
+    elif decizie is DecizieRand.EXCLUS:
+        institutie_id = None
+
+    with sesiune.no_autoflush:
+        rand.decizie = decizie
+        rand.institutie_id = institutie_id
+        rand.motiv_decizie = motiv
+        rand.decis_de = id_actor
+        rand.decis_la = datetime.now(UTC)
+    sesiune.flush()
+    scrie_audit(
+        sesiune,
+        "rand_decis",
+        ENTITATE_RAND,
+        str(rand.id),
+        {
+            "import_id": str(importul.id),
+            "decizie": str(decizie),
+            "institutie_id": institutie_id,
+            "motiv": motiv,
+            "anterior": anterior,
+        },
+        actor=actor,
+    )
+    return rand
