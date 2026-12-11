@@ -18,10 +18,12 @@ from app.api.erori import Problema
 from app.config import Setari
 from app.importuri import (
     DocumentExistent,
+    ImportNepregatit,
     StareNepotrivita,
     SumarRanduri,
     creeaza_import,
     extrage_import,
+    marcheaza_pregatit,
     reia_extragerea,
     sumar_randuri,
 )
@@ -139,6 +141,23 @@ def reia(
         _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari.director_documente
     )
     return raspuns
+
+
+@ruter.post("/{id_import}/pregatit")
+def pregateste(
+    id_import: uuid.UUID,
+    cont: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
+    sesiune: Session = Depends(sesiune_db),
+) -> ImportRaspuns:
+    """revizuire → pregatit, once no row blocks and every row is decided."""
+    if sesiune.get(Import, id_import) is None:
+        raise Problema(404, "importul nu există")
+    try:
+        importul = marcheaza_pregatit(sesiune, id_import, actor=cont)
+    except ImportNepregatit as eroare:
+        raise Problema(409, str(eroare)) from eroare
+    sesiune.commit()
+    return _raspuns(sesiune, importul)
 
 
 @ruter.post("", status_code=201)

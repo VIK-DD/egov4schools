@@ -216,6 +216,13 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/importuri` | importurile, cele mai noi întâi (`limita` ≤ 200, implicit 50; `deplasare`) |
 | `GET /api/importuri/{id}` | starea, numărul de rânduri și de probleme |
 | `POST /api/importuri/{id}/reluare` | reia extragerea unui import rămas în `incarcat`, în `eroare` sau blocat în `extragere` de peste 10 minute |
+| `GET /api/importuri/{id}/randuri` | coada de revizuire: `filtru` = `toate` / `nedecise` / `probleme`; `limita` ≤ 500, `deplasare` |
+| `POST /api/importuri/{id}/randuri/{rand}/decizie` | `existenta` (+ `institutie_id`), `noua` (opțional `institutie_noua`), `exclus` (+ `motiv`) |
+| `POST /api/importuri/{id}/randuri/{rand}/corectii` | corectează o valoare citită greșit: `camp`, `valoare`, `motiv` |
+| `POST /api/importuri/{id}/pregatit` | `revizuire → pregatit`; 409 cu ce lipsește |
+| `GET /api/institutii` | registrul: `localitate` (orice grafie), `cautare` (denumire sau cheie) |
+| `GET /api/institutii/{id}` | instituția, cu aliasurile ei |
+| `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip`, `profiluri`, `limbi`; identitatea nu se editează |
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
 `url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
@@ -237,7 +244,16 @@ procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
 - avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
   tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
 
-Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis.
+**Potrivirea** rulează la extragere, doar în aceeași localitate normalizată. Un nume identic
+(fără avertismente de normalizare) sau un alias confirmat acolo e decis de mașină — rândul apare
+cu `decis_automat: true` și poate fi schimbat. Restul așteaptă un om, cu cel mult 3 sugestii.
+
+**Revizuirea**, cât importul e în `revizuire`: fiecare rând primește o instituție existentă, una
+nouă (id stabil, de forma `lt-chisinau-spiru-haret`) sau e exclus cu motiv. Corecțiile păstrează
+valoarea din raport, cer motiv și recalculează problemele rândului. Totul intră în jurnal.
+
+Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis. Atunci numele
+decise devin aliasuri, ca următorul raport care le scrie la fel să se potrivească singur.
 
 Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
 ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
@@ -251,7 +267,7 @@ Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
 ## Ce urmează
 
 - [ ] `extract_ance.py` testat pe rapoartele reale, toate sesiunile
-- [ ] Registru de instituții cu identificatori stabili + tabel de alias-uri
+- [x] Registru de instituții cu identificatori stabili + tabel de alias-uri
 - [ ] Ecran de comparație (până la 3 instituții)
 - [ ] Fișa instituției, cu evoluția pe sesiuni
 - [ ] Situația națională

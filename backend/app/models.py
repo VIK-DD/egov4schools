@@ -222,6 +222,7 @@ class Import(Base):
 
 class Alias(Base):
     __tablename__ = "aliasuri"
+    __table_args__ = (UniqueConstraint("institutie_id", "text_brut"),)
 
     id: Mapped[int] = _id_serial()
     institutie_id: Mapped[str] = mapped_column(ForeignKey("institutii.id"))

@@ -184,7 +184,7 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
 3. **Autentificare și roluri** *(gata)* — conturi, sesiuni, CLI, blocare, audit. Cookie-urile
    și verificarea `Origin` rămân pentru etapa 4, odată cu API-ul.
 4. **Import** *(gata)* — încărcare, deduplicare, extragere în fundal, validare.
-5. **Potrivire și revizuire** — decizii, corecții, instituții noi, registru.
+5. **Potrivire și revizuire** *(gata)* — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** — calcule, snapshot versionat, retragere, date deschise.
 7. **Panoul admin** — după Figma, MUD, ambele teme.
 8. **Compose complet** — nginx, date inițiale, scenariul de prezentare.
@@ -212,6 +212,23 @@ Rafinări la etapa 4:
   în etapa 5.
 - Rămâne pentru etapa 8: extragerea într-un proces separat, cu limite de memorie și timp,
   și `client_max_body_size` în nginx.
+
+Rafinări la etapa 5:
+
+- Potrivirea rulează la extragere, pe registrul din DB. Un alias confirmat (text brut identic,
+  aceeași localitate, o singură instituție) e potrivire sigură.
+- `auto` e deja o decizie: `decizie = existenta`, `decis_la` setat, `decis_de` gol (mașina).
+- `noua` creează instituția la decizie (constrângerea `decizie_cu_institutie` o cere), cu id
+  `{tip}-{localitate}-{nume}` și sufix la coliziune; refuzată dacă cheia există deja în
+  localitate sau denumirea n-are nume propriu. Redecizia șterge instituția rămasă fără rânduri.
+- Aliasurile se scriu la `pregatit`, când deciziile sunt finale; unic `(institutie_id, text_brut)`
+  vine în migrația `0006`.
+- Corecțiile nu ating coloana extrasă; ultima corecție pe câmp dă valoarea efectivă, iar
+  problemele rândului se recalculează pe valorile efective.
+- Deciziile și corecțiile țin lacătul importului, deci nu se pot intercala cu trecerea în
+  `pregatit`; după `pregatit` rândurile nu se mai schimbă (409).
+- Registrul: se editează doar câmpurile descriptive (`denumire`, `raion`, `tip`, `profiluri`,
+  `limbi`); id-ul, cheia și localitatea rămân identitatea.
 
 Rafinare la etapa 7: ecranele panoului admin sunt deja construite, pe un strat de date
 demonstrative (`src/lib/admin/demo.ts`). Etapa înlocuiește stratul cu apeluri reale;

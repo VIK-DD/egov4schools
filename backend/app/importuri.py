@@ -9,14 +9,15 @@ from pathlib import Path
 from typing import NamedTuple
 
 from sqlalchemy import and_, delete, func, not_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
-from app.models import CAMPURI_NUMERICE, Document, Import, RandImport, StareImport, Utilizator
+from app.models import CAMPURI_NUMERICE, Alias, DecizieRand, Document, Import, RandImport, StareImport, Utilizator
 from app.pipeline.extract import RandExtras, RaportPreaLung, extrage
-from app.pipeline.match import Decizie as Propunere
 from app.pipeline.normalize import normalizeaza
+from app.potrivire import RegistruDb
 from app.stocare import DocumentStocat
 from app.validare import valideaza_rand
 
@@ -100,8 +101,34 @@ def marcheaza_pregatit(sesiune: Session, id_import: uuid.UUID, *, actor: Utiliza
 
     importul.stare = StareImport.PREGATIT
     sesiune.flush()
-    scrie_audit(sesiune, "import_pregatit", ENTITATE, str(importul.id), actor=actor)
+    aliasuri_noi = _invata_aliasurile(sesiune, importul)
+    scrie_audit(
+        sesiune, "import_pregatit", ENTITATE, str(importul.id), {"aliasuri_noi": aliasuri_noi}, actor=actor
+    )
     return importul
+
+
+def _invata_aliasurile(sesiune: Session, importul: Import) -> int:
+    """Each decided raw name becomes an alias, so the next report spelling it the same matches alone.
+
+    Written only now, when decisions are final, so a changed mind leaves no wrong alias behind.
+    """
+    perechi = sesiune.execute(
+        select(RandImport.institutie_id, RandImport.denumire_bruta)
+        .where(
+            RandImport.import_id == importul.id,
+            RandImport.decizie.in_([DecizieRand.EXISTENTA, DecizieRand.NOUA]),
+        )
+        .distinct()
+    ).all()
+    if not perechi:
+        return 0
+    rezultat = sesiune.execute(
+        insert(Alias)
+        .values([{"institutie_id": i, "text_brut": t, "import_id": importul.id} for i, t in perechi])
+        .on_conflict_do_nothing(index_elements=["institutie_id", "text_brut"])
+    )
+    return rezultat.rowcount
 
 
 class DocumentExistent(Exception):
@@ -235,7 +262,10 @@ def _valoare(numar: float | None) -> Decimal | None:
     return None if numar is None else Decimal(str(numar))
 
 
-def _rand(importul: Import, pozitie: int, extras: RandExtras) -> RandImport:
+def _rand(importul: Import, pozitie: int, extras: RandExtras, registru: RegistruDb) -> RandImport:
+    p = registru.propune(extras.denumire, extras.localitate)
+    # A sure match is decided by the machine: decis_de stays empty, the operator can still change it.
+    decis = p.institutie_id is not None
     return RandImport(
         import_id=importul.id,
         pagina=extras.pagina,
@@ -244,8 +274,13 @@ def _rand(importul: Import, pozitie: int, extras: RandExtras) -> RandImport:
         localitate=extras.localitate,
         denumire_bruta=extras.denumire,
         cheie=normalizeaza(extras.denumire, extras.localitate).cheie,
-        # Matching against the registry is stage 5; until it runs, nothing is assumed to exist.
-        propunere=Propunere.NOUA,
+        propunere=p.propunere,
+        scor=p.scor,
+        motiv_potrivire=p.motiv,
+        sugestii=p.sugestii,
+        decizie=DecizieRand.EXISTENTA if decis else None,
+        institutie_id=p.institutie_id,
+        decis_la=datetime.now(UTC) if decis else None,
         probleme=[p.ca_json() for p in valideaza_rand(extras)],
         **{camp: _valoare(getattr(extras, camp)) for camp in CAMPURI_NUMERICE},
     )
@@ -300,7 +335,10 @@ def _proceseaza(sesiune: Session, id_import: uuid.UUID, director: Path) -> Impor
 def _scrie_randuri(sesiune: Session, importul: Import, extrase: list[RandExtras]) -> None:
     try:
         with sesiune.begin_nested():
-            sesiune.add_all(_rand(importul, pozitie, extras) for pozitie, extras in enumerate(extrase, start=1))
+            registru = RegistruDb.incarca(sesiune)
+            sesiune.add_all(
+                _rand(importul, pozitie, extras, registru) for pozitie, extras in enumerate(extrase, start=1)
+            )
     except DBAPIError as eroare:
         # The savepoint is gone and the rows with it; the import is still ours to mark.
         _esueaza(
