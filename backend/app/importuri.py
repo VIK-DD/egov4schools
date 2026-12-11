@@ -9,11 +9,12 @@ from pathlib import Path
 from typing import NamedTuple
 
 from sqlalchemy import and_, delete, func, not_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
-from app.models import CAMPURI_NUMERICE, DecizieRand, Document, Import, RandImport, StareImport, Utilizator
+from app.models import CAMPURI_NUMERICE, Alias, DecizieRand, Document, Import, RandImport, StareImport, Utilizator
 from app.pipeline.extract import RandExtras, RaportPreaLung, extrage
 from app.pipeline.normalize import normalizeaza
 from app.potrivire import RegistruDb
@@ -100,8 +101,34 @@ def marcheaza_pregatit(sesiune: Session, id_import: uuid.UUID, *, actor: Utiliza
 
     importul.stare = StareImport.PREGATIT
     sesiune.flush()
-    scrie_audit(sesiune, "import_pregatit", ENTITATE, str(importul.id), actor=actor)
+    aliasuri_noi = _invata_aliasurile(sesiune, importul)
+    scrie_audit(
+        sesiune, "import_pregatit", ENTITATE, str(importul.id), {"aliasuri_noi": aliasuri_noi}, actor=actor
+    )
     return importul
+
+
+def _invata_aliasurile(sesiune: Session, importul: Import) -> int:
+    """Each decided raw name becomes an alias, so the next report spelling it the same matches alone.
+
+    Written only now, when decisions are final, so a changed mind leaves no wrong alias behind.
+    """
+    perechi = sesiune.execute(
+        select(RandImport.institutie_id, RandImport.denumire_bruta)
+        .where(
+            RandImport.import_id == importul.id,
+            RandImport.decizie.in_([DecizieRand.EXISTENTA, DecizieRand.NOUA]),
+        )
+        .distinct()
+    ).all()
+    if not perechi:
+        return 0
+    rezultat = sesiune.execute(
+        insert(Alias)
+        .values([{"institutie_id": i, "text_brut": t, "import_id": importul.id} for i, t in perechi])
+        .on_conflict_do_nothing(index_elements=["institutie_id", "text_brut"])
+    )
+    return rezultat.rowcount
 
 
 class DocumentExistent(Exception):

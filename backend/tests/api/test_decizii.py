@@ -151,3 +151,35 @@ def test_a_row_is_looked_up_within_its_import(sesiune, cont, rand):
 )
 def test_institution_ids_are_slugs_of_type_locality_and_name(tip, localitate, nume, asteptat):
     assert id_institutie(tip, localitate, nume) == asteptat
+
+
+# --- what a ready import teaches the registry --------------------------------
+
+
+def test_a_ready_import_records_its_decided_names_as_aliases(operator_autentificat, sesiune, cont):
+    from app.importuri import marcheaza_pregatit
+    from app.models import Alias, DecizieRand as D
+
+    incarca(operator_autentificat, pdf_cu_tabel([rand_raport(1, "LT ALFA"), rand_raport(2, "TOTAL")]))
+    alfa, total = sesiune.scalars(select(RandImport).order_by(RandImport.pozitie)).all()
+    decide(sesiune, alfa, cont, D.NOUA)
+    decide(sesiune, total, cont, D.EXCLUS, motiv="rând de total")
+
+    marcheaza_pregatit(sesiune, alfa.import_id, actor=cont)
+
+    aliasuri = sesiune.execute(select(Alias.institutie_id, Alias.text_brut, Alias.import_id)).all()
+    assert aliasuri == [(alfa.institutie_id, "LT ALFA", alfa.import_id)]
+
+
+def test_the_next_report_with_the_same_name_matches_by_itself(operator_autentificat, sesiune, cont):
+    from app.importuri import marcheaza_pregatit
+
+    incarca(operator_autentificat, pdf_cu_tabel([rand_raport(1, "LT ALFA")]))
+    primul = sesiune.scalars(select(RandImport)).one()
+    decide(sesiune, primul, cont, DecizieRand.NOUA)
+    marcheaza_pregatit(sesiune, primul.import_id, actor=cont)
+
+    incarca(operator_autentificat, pdf_cu_tabel([rand_raport(1, "LT ALFA", candidati=60)]))
+    al_doilea = sesiune.scalars(select(RandImport).where(RandImport.import_id != primul.import_id)).one()
+
+    assert (al_doilea.decizie, al_doilea.institutie_id) == (DecizieRand.EXISTENTA, primul.institutie_id)
