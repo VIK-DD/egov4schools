@@ -11,11 +11,13 @@ import type { Tema } from '../../lib/useTema'
 
 const TOATE = 'toate'
 
-function gazda(url: string): string {
+/** Only http(s) becomes a link; the API already refuses anything else, this is the second lock. */
+function sigur(url: string): URL | null {
   try {
-    return new URL(url).host
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null
   } catch {
-    return url
+    return null
   }
 }
 
@@ -111,9 +113,7 @@ function Lista({ importuri }: { importuri: ImportApi[] }) {
                   </td>
                   <td className="tabel-admin__slab">{new Date(i.document.descarcat_la).toLocaleDateString('ro-MD')}</td>
                   <td>
-                    <a className="legatura" href={i.document.url_sursa} target="_blank" rel="noopener noreferrer">
-                      {gazda(i.document.url_sursa)} ↗<span className="sr-only"> (se deschide într-o filă nouă)</span>
-                    </a>
+                    <Sursa url={i.document.url_sursa} />
                   </td>
                 </tr>
               ))}
@@ -133,6 +133,16 @@ function Lista({ importuri }: { importuri: ImportApi[] }) {
         <span>{acord(gasite.length, 'rezultat', 'rezultate')}</span>
       </p>
     </>
+  )
+}
+
+function Sursa({ url }: { url: string }) {
+  const u = sigur(url)
+  if (!u) return <span className="tabel-admin__slab">{url}</span>
+  return (
+    <a className="legatura" href={u.href} target="_blank" rel="noopener noreferrer">
+      {u.host} ↗<span className="sr-only"> (se deschide într-o filă nouă)</span>
+    </a>
   )
 }
 
