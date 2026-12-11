@@ -186,7 +186,7 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
 4. **Import** *(gata)* — încărcare, deduplicare, extragere în fundal, validare.
 5. **Potrivire și revizuire** *(gata)* — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** *(gata)* — calcule, snapshot versionat, retragere, date deschise.
-7. **Panoul admin** — după Figma, MUD, ambele teme.
+7. **Panoul admin** *(gata)* — după Figma, MUD, ambele teme.
 8. **Compose complet** — nginx, date inițiale, scenariul de prezentare.
 9. **Ecranele publice rămase** *(gata, înaintea rândului)* — comparație, fișă, situație
    națională, metodologie.
@@ -249,6 +249,18 @@ Rafinări la etapa 6:
 Rafinare la etapa 7: ecranele panoului admin sunt deja construite, pe un strat de date
 demonstrative (`src/lib/admin/demo.ts`). Etapa înlocuiește stratul cu apeluri reale;
 machetele nu se redesenează.
+
+Rafinări la etapa 7 (făcute):
+
+- `demo.ts` a dispărut; ecranele citesc doar din API, prin `src/lib/admin/api.ts`.
+- Conectarea e o poartă în fața panoului, nu o rută: 401 arată formularul.
+- Rute noi pentru panou: `GET /api/panou`, `GET /api/jurnal`; importurile raportează și rândurile
+  decise automat, nedecise și excluse.
+- Revizuirea: „Amână” rămâne în interfață; anularea a dispărut (API-ul nu readuce un rând la
+  nedecis); excluderea cere motiv; rândurile blocante au formular de corecție.
+- „Documente” listează rapoartele ANCE încărcate; ordinele MEC nu au model și rămân în afara
+  scopului.
+- Rămân „în curând”: ecranele Instituții (API-ul există), Jurnal complet, Publicări, Conturi.
 
 ## În afara scopului
 
