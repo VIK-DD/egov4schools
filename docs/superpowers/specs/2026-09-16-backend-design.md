@@ -187,7 +187,7 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
 5. **Potrivire și revizuire** *(gata)* — decizii, corecții, instituții noi, registru.
 6. **Statistici și publicare** *(gata)* — calcule, snapshot versionat, retragere, date deschise.
 7. **Panoul admin** *(gata)* — după Figma, MUD, ambele teme.
-8. **Compose complet** — nginx, date inițiale, scenariul de prezentare.
+8. **Compose complet** *(gata)* — nginx, date inițiale, scenariul de prezentare.
 9. **Ecranele publice rămase** *(gata, înaintea rândului)* — comparație, fișă, situație
    națională, metodologie.
 
@@ -261,6 +261,16 @@ Rafinări la etapa 7 (făcute):
 - „Documente” listează rapoartele ANCE încărcate; ordinele MEC nu au model și rămân în afara
   scopului.
 - Rămân „în curând”: ecranele Instituții (API-ul există), Jurnal complet, Publicări, Conturi.
+
+Rafinări la etapa 8 (făcute):
+
+- Extragerea rulează în `python -m app.extragere`, cu `RLIMIT_AS` și timeout (setări
+  `EXTRAGERE_*`); un copil oprit lasă importul în `eroare`, nu în `extragere`.
+- nginx: `client_max_body_size 22m`; `/data/` din `curent`, cu datele demo ale build-ului ca
+  rezervă cât timp nu s-a publicat nimic.
+- `date-initiale`: doar licee, populația `absolventi`; prima sesiune întemeiază registrul și se
+  publică, celelalte rămân în revizuire.
+- Raionul instituțiilor întemeiate vine din raport, cu majuscule; se corectează din registru.
 
 ## În afara scopului
 

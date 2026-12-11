@@ -275,6 +275,12 @@ excluderi, corecții, „pregătit”, publicare pentru administrator) și lista
 În dezvoltare pornește API-ul pe portul 8000 și `npm run dev`; Vite trimite `/api` mai departe,
 deci cookie-ul de sesiune și verificarea `Origin` funcționează ca în producție.
 
+**Sistemul complet în Compose:** `docker compose up -d --build` pornește `db`, `api` (migrațiile
+rulează la pornire; fiecare raport se citește într-un proces separat, cu limite de memorie și
+timp) și `web` (nginx pe <http://localhost:8080>: site-ul, `/admin`, `/data/` din volumul de
+publicare, proxy `/api`). Datele inițiale: `docker compose exec api python -m app.cli
+date-initiale --email <administrator>`. Scenariul de prezentare: [`docs/prezentare.md`](docs/prezentare.md).
+
 Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
 ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
 înainte de a fi citit, chiar și fără autentificare.
