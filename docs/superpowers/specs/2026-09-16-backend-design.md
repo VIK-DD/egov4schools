@@ -185,7 +185,7 @@ Fiecare etapă: plan → teste întâi → implementare → verificare → revie
    și verificarea `Origin` rămân pentru etapa 4, odată cu API-ul.
 4. **Import** *(gata)* — încărcare, deduplicare, extragere în fundal, validare.
 5. **Potrivire și revizuire** *(gata)* — decizii, corecții, instituții noi, registru.
-6. **Statistici și publicare** — calcule, snapshot versionat, retragere, date deschise.
+6. **Statistici și publicare** *(gata)* — calcule, snapshot versionat, retragere, date deschise.
 7. **Panoul admin** — după Figma, MUD, ambele teme.
 8. **Compose complet** — nginx, date inițiale, scenariul de prezentare.
 9. **Ecranele publice rămase** *(gata, înaintea rândului)* — comparație, fișă, situație
@@ -229,6 +229,22 @@ Rafinări la etapa 5:
   `pregatit`; după `pregatit` rândurile nu se mai schimbă (409).
 - Registrul: se editează doar câmpurile descriptive (`denumire`, `raion`, `tip`, `profiluri`,
   `limbi`); id-ul, cheia și localitatea rămân identitatea.
+
+Rafinări la etapa 6:
+
+- Migrația `0007` leagă fiecare publicare de importul publicat și de cel înlocuit, ca retragerea
+  să-i poată restaura. Se retrage doar ultima versiune activă.
+- `curent` e un symlink spre `versiuni/v{N}`, înlocuit cu `os.replace` după commit și calculat
+  din DB (ultima versiune neretrasă); versiunea se scrie sub nume temporar și se redenumește.
+- Publicările și retragerile se serializează cu un advisory lock în Postgres.
+- `diferenta` din `licee.json` = media examen − media liceu, cu semn, din valorile efective.
+- Două rânduri decise spre aceeași instituție în aceeași sesiune se combină (sume, medii
+  ponderate cu candidații).
+- `Sesiune.mediaExamen` e obligatoriu în frontend: sesiunile fără medie la examen stau în afara
+  lui `licee.json` și sunt listate în `statistici.json` → `fara_medie_examen`, până le tratează
+  interfața.
+- Poziția față de diferența națională: `mai_indulgent` / `apropiat` / `mai_sever`, toleranță
+  0,10 puncte.
 
 Rafinare la etapa 7: ecranele panoului admin sunt deja construite, pe un strat de date
 demonstrative (`src/lib/admin/demo.ts`). Etapa înlocuiește stratul cu apeluri reale;

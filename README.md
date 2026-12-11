@@ -223,6 +223,10 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/institutii` | registrul: `localitate` (orice grafie), `cautare` (denumire sau cheie) |
 | `GET /api/institutii/{id}` | instituția, cu aliasurile ei |
 | `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip`, `profiluri`, `limbi`; identitatea nu se editează |
+| `GET /api/importuri/{id}/statistici` | previzualizarea statisticilor sesiunii, din rândurile decise ale importului |
+| `POST /api/importuri/{id}/publicare` | *administrator*: `pregatit → publicat`, scrie o versiune nouă și o pune live |
+| `GET /api/publicari` | versiunile publicate, cele mai noi întâi |
+| `POST /api/publicari/retragere` | *administrator*: retrage ultima versiune activă (`motiv` obligatoriu); cea anterioară revine live |
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
 `url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
@@ -254,6 +258,14 @@ valoarea din raport, cer motiv și recalculează problemele rândului. Totul int
 
 Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis. Atunci numele
 decise devin aliasuri, ca următorul raport care le scrie la fel să se potrivească singur.
+
+**Publicarea** scrie doar din baza de date, în `DIRECTOR_PUBLICARE` (implicit `var/publicat/`):
+`versiuni/v{N}/` cu `licee.json` (schema `Dataset` a site-ului, `provenienta: "ance"`, `versiune`),
+`statistici.json`, `aliasuri.json` și `corectii.json` — date deschise, cu fiecare corecție
+dezvăluită. `curent` e un link către versiunea live, schimbat atomic; serverul web îl servește
+la `/data/`. Un import publicat din nou pentru aceeași sesiune îl înlocuiește pe cel vechi.
+Sesiunile fără medie la examen (nu a promovat nimeni) nu intră în `licee.json`, dar intră în
+statistici și sunt listate în `statistici.json` → `fara_medie_examen`.
 
 Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
 ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
