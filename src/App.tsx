@@ -20,6 +20,7 @@ const Documente = lazy(() => import('./pages/admin/Documente'))
 const Import = lazy(() => import('./pages/admin/Import'))
 const Panou = lazy(() => import('./pages/admin/Panou'))
 const Revizuire = lazy(() => import('./pages/admin/Revizuire'))
+const Poarta = lazy(() => import('./components/admin/Poarta'))
 
 export default function App() {
   const { tema, setTema } = useTema()
@@ -41,7 +42,9 @@ function Aplicatie({ tema, setTema }: { tema: Tema; setTema: (t: Tema) => void }
     return (
       <LimitaEroare cheie={versiune}>
         <Suspense fallback={null}>
-          <PaginaAdmin tema={tema} onTema={setTema} />
+          <Poarta>
+            <PaginaAdmin tema={tema} onTema={setTema} />
+          </Poarta>
         </Suspense>
       </LimitaEroare>
     )
