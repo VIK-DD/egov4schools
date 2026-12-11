@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 
-from app.api import autentificare, importuri, institutii, revizuire
+from app.api import autentificare, importuri, institutii, publicari, revizuire
 from app.api.dependinte import verifica_origine
 from app.api.erori import Problema, raspuns_problema
 from app.api.limite import LimitaCorp
@@ -62,4 +62,5 @@ def creeaza_aplicatie(setari: Setari | None = None) -> FastAPI:
     app.include_router(importuri.ruter)
     app.include_router(revizuire.ruter)
     app.include_router(institutii.ruter)
+    app.include_router(publicari.ruter)
     return app

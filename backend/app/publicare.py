@@ -90,7 +90,7 @@ def _combina(rezultate: list[Rezultat]) -> Rezultat:
     )
 
 
-def _rezultate(sesiune: Session, id_importuri: list[uuid.UUID]) -> tuple[list[Rezultat], list[dict[str, Any]]]:
+def rezultate(sesiune: Session, id_importuri: list[uuid.UUID]) -> tuple[list[Rezultat], list[dict[str, Any]]]:
     randuri = sesiune.execute(
         select(RandImport, Import.sesiune_an)
         .join(Import, RandImport.import_id == Import.id)
@@ -136,10 +136,10 @@ def _rezultate(sesiune: Session, id_importuri: list[uuid.UUID]) -> tuple[list[Re
 def construieste_snapshot(
     sesiune: Session, *, versiune: int, generat_la: datetime, id_importuri: list[uuid.UUID]
 ) -> dict[str, bytes]:
-    rezultate, corectii = _rezultate(sesiune, id_importuri)
+    rezultate_, corectii = rezultate(sesiune, id_importuri)
     pe_an: dict[int, list[Rezultat]] = defaultdict(list)
     pe_institutie: dict[str, list[Rezultat]] = defaultdict(list)
-    for r in rezultate:
+    for r in rezultate_:
         pe_an[r.an].append(r)
         pe_institutie[r.institutie_id].append(r)
 
