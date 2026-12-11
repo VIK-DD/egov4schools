@@ -1,78 +1,132 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Cadru from '../../components/admin/Cadru'
 import { useTitlu } from '../../components/Pagina'
-import { COLOANE, ETAPE_PROCESARE, FISIER, PANOU } from '../../lib/admin/demo'
+import { EroareApi, cere, marime, type ImportApi } from '../../lib/admin/api'
 import { numar, procent } from '../../lib/format'
 import { Legatura, href, useRuta } from '../../lib/router'
 import { acord } from '../../lib/statistici'
 import type { Tema } from '../../lib/useTema'
 
-const PASI = ['Încarcă fișierul', 'Verifică coloanele', 'Confirmă importul']
-const DURATA_ETAPA = 1400
+const PASI = ['Încarcă fișierul', 'Extragere și potrivire', 'Revizuire']
+const INTERVAL_URMARIRE = 1500
+const IN_LUCRU = new Set(['incarcat', 'extragere'])
+
+/** What the extractor reads, by header; the mapping is fixed in backend/app/pipeline/extract.py. */
+const COLOANE = [
+  { dinFisier: 'Raion/ Municipiu', camp: 'raion', exemplu: 'BĂLȚI' },
+  { dinFisier: 'Localitate', camp: 'localitate', exemplu: 'BĂLȚI' },
+  { dinFisier: 'Instituția de învățământ', camp: 'denumire_bruta', exemplu: 'IP LT "M.EMINESCU"' },
+  { dinFisier: 'Total candidați', camp: 'candidati', exemplu: '94' },
+  { dinFisier: 'Candidați promovați', camp: 'promovati', exemplu: '94' },
+  { dinFisier: 'Candidați respinși', camp: 'respinsi', exemplu: '0' },
+  { dinFisier: 'Rata de promovare (%)', camp: 'rata_promovare', exemplu: '100,00' },
+  { dinFisier: 'Media pe examen', camp: 'media_examen', exemplu: '8,46' },
+  { dinFisier: 'Media pe anii de liceu', camp: 'media_liceu', exemplu: '8,57 (din 2022)' },
+  { dinFisier: 'Diferența dintre medii', camp: 'diferenta', exemplu: '0,11 (din 2022)' },
+  { dinFisier: 'Nr. d/o', camp: null, exemplu: '1' },
+]
 
 export default function Import({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
   useTitlu('Import date · Administrare')
-  const [procesare, setProcesare] = useState(false)
+  const [importul, setImportul] = useState<ImportApi | null>(null)
 
   return (
     <Cadru titlu="Import date" tema={tema} onTema={onTema}>
-      {procesare ? <Procesare /> : <Mapare onProceseaza={() => setProcesare(true)} />}
+      {importul ? <Procesare initial={importul} /> : <Incarcare onIncarcat={setImportul} />}
     </Cadru>
   )
 }
 
-function Mapare({ onProceseaza }: { onProceseaza: () => void }) {
-  const mapate = COLOANE.filter((c) => c.camp).length
-  const ignorate = COLOANE.length - mapate
+function Pasi({ curent }: { curent: number }) {
+  return (
+    <ol className="pasi-flux">
+      {PASI.map((p, i) => (
+        <li key={p} className="pasi-flux__pas" data-stare={i < curent ? 'gata' : i === curent ? 'curent' : 'urmeaza'}>
+          <span className="pasi-flux__numar" aria-hidden="true">
+            {i < curent ? '✓' : i + 1}
+          </span>
+          {p}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Incarcare({ onIncarcat }: { onIncarcat: (i: ImportApi) => void }) {
+  const [eroare, setEroare] = useState<string | null>(null)
+  const [trimite, setTrimite] = useState(false)
+  const azi = new Date().toISOString().slice(0, 10)
+
+  async function laTrimitere(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setTrimite(true)
+    setEroare(null)
+    try {
+      onIncarcat(await cere<ImportApi>('/api/importuri', { metoda: 'POST', formular: new FormData(e.currentTarget) }))
+    } catch (err) {
+      setEroare(err instanceof EroareApi ? err.message : 'Serverul nu răspunde. Verifică dacă API-ul rulează.')
+      setTrimite(false)
+    }
+  }
 
   return (
     <>
-      <ol className="pasi-flux">
-        {PASI.map((p, i) => (
-          <li key={p} className="pasi-flux__pas" data-stare={i === 0 ? 'gata' : i === 1 ? 'curent' : 'urmeaza'}>
-            <span className="pasi-flux__numar" aria-hidden="true">
-              {i === 0 ? '✓' : i + 1}
-            </span>
-            {p}
-          </li>
-        ))}
-      </ol>
+      <Pasi curent={0} />
 
-      <section className="panou panou--mic" aria-label="Fișierul încărcat">
-        <div className="fisier">
-          <span className="fisier__tip" aria-hidden="true">
-            PDF
-          </span>
-          <span className="fisier__text">
-            <span className="fisier__nume">{FISIER.nume}</span>
-            <span className="admin__meta">
-              {FISIER.marime} · {acord(FISIER.randuri, 'rând detectat', 'rânduri detectate')} · sursă: {FISIER.sursa}
-            </span>
-          </span>
-          <button type="button" className="buton buton--secundar buton--mic">
-            Înlocuiește
+      <form className="panou panou--mic formular" aria-labelledby="titlu-incarcare" onSubmit={laTrimitere}>
+        <h2 id="titlu-incarcare" className="panou__subtitlu">
+          Raportul ANCE
+        </h2>
+        <label className="formular__camp">
+          <span className="formular__eticheta">Fișier PDF, cel mult 20 MB</span>
+          <input className="camp" name="fisier" type="file" accept="application/pdf,.pdf" required />
+        </label>
+        <div className="grila grila--2">
+          <label className="formular__camp">
+            <span className="formular__eticheta">Sesiunea</span>
+            <input className="camp" name="sesiune_an" type="number" min={2000} max={2100} defaultValue={new Date().getFullYear()} required />
+          </label>
+          <label className="formular__camp">
+            <span className="formular__eticheta">Data descărcării</span>
+            <input className="camp" name="descarcat_la" type="date" max={azi} defaultValue={azi} required />
+          </label>
+        </div>
+        <label className="formular__camp">
+          <span className="formular__eticheta">Adresa de unde a fost descărcat</span>
+          <input className="camp" name="url_sursa" type="url" placeholder="https://ance.gov.md/…" pattern="https?://.+" required />
+        </label>
+        {eroare && (
+          <p className="steag-atentie" role="alert">
+            {eroare}
+          </p>
+        )}
+        <div className="admin__actiuni">
+          <p className="admin__meta admin__actiuni-nota">
+            Importul nu suprascrie date existente: creează o coadă de revizuire pentru ce nu se potrivește sigur.
+          </p>
+          <Legatura className="buton buton--secundar" la="/admin">
+            Anulează
+          </Legatura>
+          <button type="submit" className="buton buton--primar" disabled={trimite}>
+            Încarcă și procesează
           </button>
         </div>
-      </section>
+      </form>
 
       <section className="panou panou--mic" aria-labelledby="titlu-coloane">
         <div className="admin__cap">
           <h2 id="titlu-coloane" className="panou__subtitlu">
-            Coloane detectate în fișier
+            Ce citește extractorul
           </h2>
-          <span className="admin__meta">
-            {acord(mapate, 'coloană mapată', 'coloane mapate')} · {acord(ignorate, 'ignorată', 'ignorate')}
-          </span>
+          <span className="admin__meta">coloanele se recunosc după antet, nu după poziție</span>
         </div>
-
         <div className="admin__derulare">
           <table className="tabel-admin">
             <thead>
               <tr>
-                <th scope="col">Coloană din fișier</th>
+                <th scope="col">Coloană din raport</th>
                 <th scope="col">Câmp în registru</th>
-                <th scope="col">Exemplu</th>
-                <th scope="col">Stare</th>
+                <th scope="col">Exemplu de format</th>
               </tr>
             </thead>
             <tbody>
@@ -81,105 +135,112 @@ function Mapare({ onProceseaza }: { onProceseaza: () => void }) {
                   <td>{c.dinFisier}</td>
                   <td className={c.camp ? 'tabel-admin__camp' : 'tabel-admin__slab'}>{c.camp ?? '— ignorat —'}</td>
                   <td className="tabel-admin__slab">{c.exemplu}</td>
-                  <td>
-                    <span className={`insigna insigna--${c.camp ? 'pozitiv' : 'neutru'}`}>
-                      {c.camp ? 'mapat' : 'ignorat'}
-                    </span>
-                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
-
-      <div className="admin__actiuni">
-        <p className="admin__meta admin__actiuni-nota">
-          Importul nu suprascrie date existente — creează sesiunea {PANOU.sesiune} și o coadă de revizuire pentru ce nu
-          se potrivește.
-        </p>
-        <Legatura className="buton buton--secundar" la="/admin">
-          Anulează
-        </Legatura>
-        <button type="button" className="buton buton--primar" onClick={onProceseaza}>
-          Procesează {acord(FISIER.randuri, 'rând', 'rânduri')}
-        </button>
-      </div>
     </>
   )
 }
 
-function Procesare() {
+function Procesare({ initial }: { initial: ImportApi }) {
   const { navigheaza } = useRuta()
-  const [etapa, setEtapa] = useState(0)
+  const [imp, setImp] = useState(initial)
+  const [eroareRetea, setEroareRetea] = useState<string | null>(null)
 
   useEffect(() => {
-    if (etapa >= ETAPE_PROCESARE.length - 1) return
-    const t = setTimeout(() => setEtapa((e) => e + 1), DURATA_ETAPA)
+    if (!IN_LUCRU.has(imp.stare)) return
+    const t = setTimeout(() => {
+      cere<ImportApi>(`/api/importuri/${imp.id}`)
+        .then((i) => {
+          setImp(i)
+          setEroareRetea(null)
+        })
+        .catch(() => setEroareRetea('Legătura cu serverul s-a întrerupt; reîncerc.'))
+    }, INTERVAL_URMARIRE)
     return () => clearTimeout(t)
-  }, [etapa])
+  }, [imp])
 
-  const gata = etapa >= ETAPE_PROCESARE.length - 1
-  const facute = gata ? ETAPE_PROCESARE.length : etapa
-  const progres = (facute / ETAPE_PROCESARE.length) * 100
-  const curenta = ETAPE_PROCESARE[Math.min(etapa, ETAPE_PROCESARE.length - 1)]
+  async function reia() {
+    setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
+  }
+
+  const extras = !IN_LUCRU.has(imp.stare) && imp.stare !== 'eroare'
+  const etape = [
+    { nume: 'Fișier încărcat', detaliu: `${marime(imp.document.dimensiune)} · sesiunea ${imp.sesiune_an}`, stare: 'gata' },
+    {
+      nume: 'Extragere tabel',
+      detaliu: extras ? acord(imp.randuri, 'rând citit', 'rânduri citite') : imp.stare === 'eroare' ? 'eșuată' : 'în lucru',
+      stare: extras ? 'gata' : imp.stare === 'eroare' ? 'asteapta' : 'in-lucru',
+    },
+    {
+      nume: 'Potrivire instituții',
+      detaliu: extras ? `${numar(imp.automate)} potrivite automat · ${numar(imp.nedecise)} la revizuire` : 'după extragere',
+      stare: extras ? 'gata' : 'asteapta',
+    },
+    { nume: 'Publicare sesiune', detaliu: 'după revizuire', stare: 'asteapta' },
+  ]
+  const facute = etape.filter((e) => e.stare === 'gata').length
+  const progres = (facute / etape.length) * 100
 
   return (
-    <div className="procesare">
-      <section className="panou procesare__card" aria-live="polite">
-        <div>
-          <h2 className="procesare__titlu">{gata ? 'Raport procesat' : 'Se procesează raportul'}</h2>
-          <p className="admin__meta">
-            {FISIER.nume} · {acord(FISIER.randuri, 'rând', 'rânduri')}
+    <>
+      <Pasi curent={extras ? 2 : 1} />
+      <div className="procesare">
+        <section className="panou procesare__card" aria-live="polite">
+          <div>
+            <h2 className="procesare__titlu">
+              {imp.stare === 'eroare' ? 'Raportul nu a putut fi procesat' : extras ? 'Raport procesat' : 'Se procesează raportul'}
+            </h2>
+            <p className="admin__meta">{imp.document.nume_fisier}</p>
+          </div>
+
+          <div className="progres" role="progressbar" aria-valuenow={Math.round(progres)} aria-valuemin={0} aria-valuemax={100}>
+            <span className="progres__umplere" style={{ width: `${progres}%` }} />
+          </div>
+          <p className="procesare__stare">
+            <span>{etape.find((e) => e.stare !== 'gata')?.nume ?? 'Toate etapele au trecut'}</span>
+            <span className="procesare__procent">{procent(progres, 0)}</span>
           </p>
-        </div>
 
-        <div
-          className="progres"
-          role="progressbar"
-          aria-valuenow={Math.round(progres)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <span className="progres__umplere" style={{ width: `${progres}%` }} />
-        </div>
-
-        <p className="procesare__stare">
-          <span>{gata ? 'Toate etapele au trecut' : curenta.nume}</span>
-          <span className="procesare__procent">{procent(progres, 0)}</span>
-        </p>
-
-        <ol className="etape">
-          {ETAPE_PROCESARE.map((e, i) => {
-            const stare = gata || i < etapa ? 'gata' : i === etapa ? 'in-lucru' : 'asteapta'
-            return (
-              <li key={e.nume} className="etape__rand" data-stare={stare}>
+          <ol className="etape">
+            {etape.map((e) => (
+              <li key={e.nume} className="etape__rand" data-stare={e.stare}>
                 <span className="etape__semn" aria-hidden="true">
-                  {stare === 'gata' ? '✓' : stare === 'in-lucru' ? '◐' : '○'}
+                  {e.stare === 'gata' ? '✓' : e.stare === 'in-lucru' ? '◐' : '○'}
                 </span>
                 <span className="etape__text">
                   <span className="etape__nume">{e.nume}</span>
                   <span className="admin__meta">{e.detaliu}</span>
                 </span>
               </li>
-            )
-          })}
-        </ol>
+            ))}
+          </ol>
 
-        {gata ? (
-          <button
-            type="button"
-            className="buton buton--primar buton--lat"
-            onClick={() => navigheaza(href('/admin/revizuire'))}
-          >
-            Deschide coada de revizuire ({numar(PANOU.revizuire)})
-          </button>
-        ) : (
-          <p className="procesare__nota">
-            Procesarea continuă și dacă închizi fereastra. Găsești rezultatul în coada de revizuire.
-          </p>
-        )}
-      </section>
-    </div>
+          {imp.mesaj_eroare && <p className="steag-atentie">{imp.mesaj_eroare}</p>}
+          {eroareRetea && <p className="admin__meta">{eroareRetea}</p>}
+
+          {imp.stare === 'eroare' ? (
+            <button type="button" className="buton buton--secundar buton--lat" onClick={() => void reia()}>
+              Reia extragerea
+            </button>
+          ) : extras ? (
+            <button
+              type="button"
+              className="buton buton--primar buton--lat"
+              onClick={() => navigheaza(`${href('/admin/revizuire')}?import=${imp.id}`)}
+            >
+              Deschide coada de revizuire ({numar(imp.nedecise)})
+            </button>
+          ) : (
+            <p className="procesare__nota">
+              Procesarea continuă și dacă închizi fereastra. Găsești rezultatul în coada de revizuire.
+            </p>
+          )}
+        </section>
+      </div>
+    </>
   )
 }
