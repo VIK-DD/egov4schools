@@ -35,3 +35,12 @@ def test_same_key_is_allowed_in_another_locality(sesiune):
 def test_profiles_and_languages_come_from_a_known_list(sesiune, camp, valoare, constrangere):
     with incalca(sesiune, constrangere):
         adauga(sesiune, institutie(**{camp: valoare}))
+
+
+def test_one_alias_per_institution_and_raw_text(sesiune):
+    from app.models import Alias
+
+    inst = adauga(sesiune, institutie())
+    adauga(sesiune, Alias(institutie_id=inst.id, text_brut='LICEUL TEORETIC "SPIRU HARET"'))
+    with incalca(sesiune, "uq_aliasuri_institutie_id_text_brut"):
+        adauga(sesiune, Alias(institutie_id=inst.id, text_brut='LICEUL TEORETIC "SPIRU HARET"'))
