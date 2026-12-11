@@ -1,41 +1,62 @@
 import { useMemo, useState } from 'react'
 import Cadru from '../../components/admin/Cadru'
+import { Eroare, Incarcare } from '../../components/admin/Poarta'
 import { useTitlu } from '../../components/Pagina'
-import { DOCUMENTE, PANOU } from '../../lib/admin/demo'
-import { cheieCautare, numar } from '../../lib/format'
+import { marime, useCerere, type ImportApi } from '../../lib/admin/api'
+import { STARI_IMPORT } from '../../lib/admin/text'
+import { cheieCautare } from '../../lib/format'
+import { Legatura } from '../../lib/router'
 import { acord } from '../../lib/statistici'
 import type { Tema } from '../../lib/useTema'
 
 const TOATE = 'toate'
 
+/** Only http(s) becomes a link; the API already refuses anything else, this is the second lock. */
+function sigur(url: string): URL | null {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null
+  } catch {
+    return null
+  }
+}
+
 export default function Documente({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
   useTitlu('Documente · Administrare')
-
-  const [cautare, setCautare] = useState('')
-  const [categorie, setCategorie] = useState(TOATE)
-  const [an, setAn] = useState(TOATE)
-  const [aplicabil, setAplicabil] = useState(TOATE)
-
-  const categorii = [...new Set(DOCUMENTE.map((d) => d.categorie))].sort((a, b) => a.localeCompare(b, 'ro'))
-  const ani = [...new Set(DOCUMENTE.flatMap((d) => (d.publicat ? [d.publicat.slice(-4)] : [])))].sort().reverse()
-  const aplicabilitati = [...new Set(DOCUMENTE.map((d) => d.aplicabil))].sort((a, b) => a.localeCompare(b, 'ro'))
-
-  const gasite = useMemo(() => {
-    const q = cheieCautare(cautare)
-    return DOCUMENTE.filter((d) => {
-      if (categorie !== TOATE && d.categorie !== categorie) return false
-      if (an !== TOATE && d.publicat?.slice(-4) !== an) return false
-      if (aplicabil !== TOATE && d.aplicabil !== aplicabil) return false
-      if (q && !cheieCautare(`${d.titlu} ${d.categorie} ${d.aplicabil}`).includes(q)) return false
-      return true
-    })
-  }, [cautare, categorie, an, aplicabil])
+  const { stare, reincarca } = useCerere<ImportApi[]>('/api/importuri?limita=200')
 
   return (
     <Cadru titlu="Documente" tema={tema} onTema={onTema}>
+      {stare.faza === 'incarcare' && <Incarcare />}
+      {stare.faza === 'eroare' && <Eroare mesaj={stare.mesaj} onReincearca={reincarca} />}
+      {stare.faza === 'gata' && <Lista importuri={stare.date} />}
+    </Cadru>
+  )
+}
+
+function Lista({ importuri }: { importuri: ImportApi[] }) {
+  const [cautare, setCautare] = useState('')
+  const [sesiune, setSesiune] = useState(TOATE)
+  const [stare, setStare] = useState(TOATE)
+
+  const sesiuni = [...new Set(importuri.map((i) => String(i.sesiune_an)))].sort().reverse()
+  const stari = [...new Set(importuri.map((i) => STARI_IMPORT[i.stare].eticheta))].sort((a, b) => a.localeCompare(b, 'ro'))
+
+  const gasite = useMemo(() => {
+    const q = cheieCautare(cautare)
+    return importuri.filter((i) => {
+      if (sesiune !== TOATE && String(i.sesiune_an) !== sesiune) return false
+      if (stare !== TOATE && STARI_IMPORT[i.stare].eticheta !== stare) return false
+      if (q && !cheieCautare(`${i.document.nume_fisier} ${i.document.url_sursa}`).includes(q)) return false
+      return true
+    })
+  }, [importuri, cautare, sesiune, stare])
+
+  return (
+    <>
       <div className="bara-unelte">
         <label className="bara-unelte__cautare">
-          <span className="sr-only">Caută documente</span>
+          <span className="sr-only">Caută rapoarte</span>
           <span className="bara-unelte__semn" aria-hidden="true">
             ⌕
           </span>
@@ -43,60 +64,56 @@ export default function Documente({ tema, onTema }: { tema: Tema; onTema: (t: Te
             className="camp"
             type="search"
             value={cautare}
-            placeholder="Caută după titlu, număr de ordin sau instituție…"
+            placeholder="Caută după numele fișierului sau sursă…"
             onChange={(e) => setCautare(e.target.value)}
           />
         </label>
 
-        <Filtru eticheta="Categorie" valoare={categorie} optiuni={categorii} onSchimba={setCategorie} />
-        <Filtru eticheta="An" valoare={an} optiuni={ani} onSchimba={setAn} />
-        <Filtru eticheta="Aplicabil" valoare={aplicabil} optiuni={aplicabilitati} onSchimba={setAplicabil} />
+        <Filtru eticheta="Sesiune" valoare={sesiune} optiuni={sesiuni} onSchimba={setSesiune} />
+        <Filtru eticheta="Stare" valoare={stare} optiuni={stari} onSchimba={setStare} />
 
-        <button type="button" className="buton buton--primar">
-          <span aria-hidden="true">＋</span> Încarcă document
-        </button>
+        <Legatura className="buton buton--primar" la="/admin/import">
+          <span aria-hidden="true">＋</span> Încarcă raport
+        </Legatura>
       </div>
 
-      <section className="panou panou--tabel admin__tabel" aria-label="Documente MEC și ANCE">
+      <section className="panou panou--tabel admin__tabel" aria-label="Rapoarte ANCE încărcate">
         <div className="admin__derulare">
           <table className="tabel-admin tabel-admin--documente">
             <thead>
               <tr>
                 <th scope="col">Document</th>
-                <th scope="col">Categorie</th>
-                <th scope="col">Aplicabil</th>
-                <th scope="col">Publicat</th>
+                <th scope="col">Sesiune</th>
+                <th scope="col">Stare</th>
+                <th scope="col">Descărcat</th>
                 <th scope="col">Sursă oficială</th>
               </tr>
             </thead>
             <tbody>
-              {gasite.map((d) => (
-                <tr key={d.id}>
+              {gasite.map((i) => (
+                <tr key={i.id}>
                   <th scope="row">
                     <span className="doc">
-                      <span className={`doc__tip${d.ciorna ? ' doc__tip--ciorna' : ''}`} aria-hidden="true">
+                      <span className="doc__tip" aria-hidden="true">
                         PDF
                       </span>
                       <span className="doc__text">
-                        <span className="doc__titlu">{d.titlu}</span>
+                        <span className="doc__titlu">{i.document.nume_fisier}</span>
                         <span className="doc__sub">
-                          <span className="admin__meta">{d.marime}</span>
-                          {d.ciorna && <span className="insigna insigna--atentie">ciornă — nepublicat</span>}
+                          <span className="admin__meta">
+                            {marime(i.document.dimensiune)} · {acord(i.randuri, 'rând', 'rânduri')}
+                          </span>
                         </span>
                       </span>
                     </span>
                   </th>
-                  <td>{d.categorie}</td>
-                  <td className={d.aplicabil === 'Informativ' ? 'tabel-admin__slab' : undefined}>{d.aplicabil}</td>
-                  <td className="tabel-admin__slab">{d.publicat ?? '—'}</td>
+                  <td>{i.sesiune_an}</td>
                   <td>
-                    {d.sursa ? (
-                      <a className="legatura" href={`https://${d.sursa}`} target="_blank" rel="noopener noreferrer">
-                        {d.sursa} ↗<span className="sr-only"> (se deschide într-o filă nouă)</span>
-                      </a>
-                    ) : (
-                      <span className="tabel-admin__slab">—</span>
-                    )}
+                    <span className={`insigna insigna--${STARI_IMPORT[i.stare].ton}`}>{STARI_IMPORT[i.stare].eticheta}</span>
+                  </td>
+                  <td className="tabel-admin__slab">{new Date(i.document.descarcat_la).toLocaleDateString('ro-MD')}</td>
+                  <td>
+                    <Sursa url={i.document.url_sursa} />
                   </td>
                 </tr>
               ))}
@@ -104,21 +121,28 @@ export default function Documente({ tema, onTema }: { tema: Tema; onTema: (t: Te
           </table>
         </div>
 
-        {gasite.length === 0 && <p className="gol">Niciun document nu corespunde filtrelor.</p>}
+        {gasite.length === 0 && (
+          <p className="gol">{importuri.length ? 'Niciun raport nu corespunde filtrelor.' : 'Niciun raport încărcat încă.'}</p>
+        )}
       </section>
 
       <p className="admin__subsol">
         <span>
-          {acord(PANOU.documente.total, 'document', 'documente')} · fiecare păstrează link către sursa oficială și data
-          descărcării
+          {acord(importuri.length, 'raport', 'rapoarte')} · fiecare păstrează link către sursa oficială și data descărcării
         </span>
-        <span>
-          {gasite.length === DOCUMENTE.length
-            ? `1–${numar(gasite.length)} din ${numar(PANOU.documente.total)}`
-            : acord(gasite.length, 'rezultat', 'rezultate')}
-        </span>
+        <span>{acord(gasite.length, 'rezultat', 'rezultate')}</span>
       </p>
-    </Cadru>
+    </>
+  )
+}
+
+function Sursa({ url }: { url: string }) {
+  const u = sigur(url)
+  if (!u) return <span className="tabel-admin__slab">{url}</span>
+  return (
+    <a className="legatura" href={u.href} target="_blank" rel="noopener noreferrer">
+      {u.host} ↗<span className="sr-only"> (se deschide într-o filă nouă)</span>
+    </a>
   )
 }
 

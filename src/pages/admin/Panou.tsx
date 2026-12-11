@@ -1,49 +1,57 @@
 import Cadru from '../../components/admin/Cadru'
+import { Eroare, Incarcare } from '../../components/admin/Poarta'
 import { useTitlu } from '../../components/Pagina'
-import { JURNAL, PANOU, ULTIMUL_IMPORT, type StareImport } from '../../lib/admin/demo'
+import { dataOra, useCerere, type IntrareJurnal, type PanouApi } from '../../lib/admin/api'
+import { STARI_IMPORT, descrie, ora } from '../../lib/admin/text'
 import { numar } from '../../lib/format'
 import { Legatura } from '../../lib/router'
 import { acord } from '../../lib/statistici'
 import type { Tema } from '../../lib/useTema'
 
-const STARI: Record<StareImport, { eticheta: string; ton: string }> = {
-  finalizat: { eticheta: 'finalizat', ton: 'pozitiv' },
-  procesare: { eticheta: 'în procesare', ton: 'atentie' },
-  revizuire: { eticheta: 'așteaptă revizuire', ton: 'atentie' },
-  eroare: { eticheta: 'eroare', ton: 'negativ' },
-}
-
 export default function Panou({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
   useTitlu('Panou · Administrare')
-
-  const r = ULTIMUL_IMPORT.randuri
-  const total = r.automate + r.revizuire + r.respinse
-  const stare = STARI[ULTIMUL_IMPORT.stare]
+  const { stare, reincarca } = useCerere<PanouApi>('/api/panou')
+  const { stare: jurnal } = useCerere<IntrareJurnal[]>('/api/jurnal?limita=8')
 
   return (
     <Cadru titlu="Panou" tema={tema} onTema={onTema}>
+      {stare.faza === 'incarcare' && <Incarcare />}
+      {stare.faza === 'eroare' && <Eroare mesaj={stare.mesaj} onReincearca={reincarca} />}
+      {stare.faza === 'gata' && <Continut panou={stare.date} jurnal={jurnal.faza === 'gata' ? jurnal.date : []} />}
+    </Cadru>
+  )
+}
+
+function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: IntrareJurnal[] }) {
+  const sesiuni = panou.sesiuni_publicate
+  const imp = panou.ultimul_import
+
+  return (
+    <>
       <div className="grila grila--kpi">
         <Stat
-          valoare={numar(PANOU.institutii.total)}
+          valoare={numar(panou.institutii)}
           eticheta="instituții în registru"
-          nota={`↑ +${PANOU.institutii.noi} în sesiunea ${PANOU.sesiune}`}
-        />
-        <Stat
-          valoare={numar(PANOU.sesiuniImportate.total)}
-          eticheta="sesiuni importate"
-          nota={`${PANOU.sesiuniImportate.de} – ${PANOU.sesiuniImportate.pana}`}
+          nota={panou.versiune_live ? `date publice: versiunea v${panou.versiune_live}` : 'nimic publicat încă'}
           slab
         />
         <Stat
-          valoare={numar(PANOU.revizuire)}
-          eticheta="în coada de revizuire"
-          nota="necesită decizie umană"
-          ton="atentie"
+          valoare={numar(sesiuni.length)}
+          eticheta="sesiuni publicate"
+          nota={sesiuni.length ? `${sesiuni[0]} – ${sesiuni[sesiuni.length - 1]}` : 'niciuna încă'}
+          slab
         />
         <Stat
-          valoare={numar(PANOU.documente.total)}
-          eticheta="documente MEC"
-          nota={`ultimul: ${PANOU.documente.ultimul}`}
+          valoare={numar(panou.randuri_nedecise)}
+          eticheta="în coada de revizuire"
+          nota="necesită decizie umană"
+          ton={panou.randuri_nedecise ? 'atentie' : undefined}
+          slab={!panou.randuri_nedecise}
+        />
+        <Stat
+          valoare={numar(panou.importuri_in_revizuire)}
+          eticheta="importuri în revizuire"
+          nota="până la marcarea ca pregătite"
           slab
         />
       </div>
@@ -54,32 +62,13 @@ export default function Panou({ tema, onTema }: { tema: Tema; onTema: (t: Tema) 
             <h2 id="titlu-ultimul-import" className="panou__subtitlu">
               Ultimul import
             </h2>
-            <span className={`insigna insigna--${stare.ton}`}>{stare.eticheta}</span>
+            {imp && (
+              <span className={`insigna insigna--${STARI_IMPORT[imp.stare].ton}`}>{STARI_IMPORT[imp.stare].eticheta}</span>
+            )}
           </div>
-
-          <p className="admin__fisier">{ULTIMUL_IMPORT.fisier}</p>
-          <p className="admin__meta">
-            Încărcat de {ULTIMUL_IMPORT.incarcatDe} · {ULTIMUL_IMPORT.incarcatLa}
-          </p>
-
-          <div
-            className="bara-stivuita"
-            role="img"
-            aria-label={`Din ${acord(total, 'rând', 'rânduri')}: ${r.automate} potrivite automat, ${r.revizuire} la revizuire, ${r.respinse} respinse`}
-          >
-            <span className="bara-stivuita__seg bara-stivuita__seg--pozitiv" style={{ flexGrow: r.automate }} />
-            <span className="bara-stivuita__seg bara-stivuita__seg--atentie" style={{ flexGrow: r.revizuire }} />
-            <span className="bara-stivuita__seg bara-stivuita__seg--negativ" style={{ flexGrow: r.respinse }} />
-          </div>
-
-          <ul className="legenda">
-            <RandLegenda ton="pozitiv" eticheta="Potrivite automat" valoare={r.automate} />
-            <RandLegenda ton="atentie" eticheta="Trimise la revizuire" valoare={r.revizuire} />
-            <RandLegenda ton="negativ" eticheta="Respinse (rânduri invalide)" valoare={r.respinse} />
-          </ul>
-
-          <Legatura className="buton buton--primar buton--lat" la="/admin/revizuire">
-            Deschide coada de revizuire ({PANOU.revizuire})
+          {imp ? <UltimulImport imp={imp} /> : <p className="admin__meta">Niciun raport încărcat încă.</p>}
+          <Legatura className="buton buton--primar buton--lat" la={imp ? '/admin/revizuire' : '/admin/import'}>
+            {imp ? `Deschide coada de revizuire (${numar(panou.randuri_nedecise)})` : 'Încarcă primul raport'}
           </Legatura>
         </section>
 
@@ -88,19 +77,50 @@ export default function Panou({ tema, onTema }: { tema: Tema; onTema: (t: Tema) 
             Jurnal de activitate
           </h2>
           <ol className="jurnal">
-            {JURNAL.map((j) => (
+            {jurnal.map((j) => (
               <li key={j.id} className="jurnal__intrare">
-                <span className="jurnal__ora">{j.ora}</span>
+                <span className="jurnal__ora">{ora(j.creat_la)}</span>
                 <span className="jurnal__text">
                   <span className="jurnal__autor">{j.autor}</span>
-                  <span className="jurnal__actiune">{j.actiune}</span>
+                  <span className="jurnal__actiune">{descrie(j)}</span>
                 </span>
               </li>
             ))}
           </ol>
         </section>
       </div>
-    </Cadru>
+    </>
+  )
+}
+
+function UltimulImport({ imp }: { imp: NonNullable<PanouApi['ultimul_import']> }) {
+  const decise = imp.randuri - imp.nedecise - imp.excluse
+  return (
+    <>
+      <p className="admin__fisier">{imp.document.nume_fisier}</p>
+      <p className="admin__meta">
+        Sesiunea {imp.sesiune_an} · încărcat {dataOra(imp.creat_la)}
+      </p>
+      {imp.mesaj_eroare && <p className="steag-atentie">{imp.mesaj_eroare}</p>}
+      {imp.randuri > 0 && (
+        <>
+          <div
+            className="bara-stivuita"
+            role="img"
+            aria-label={`Din ${acord(imp.randuri, 'rând', 'rânduri')}: ${decise} decise, ${imp.nedecise} așteaptă decizie, ${imp.excluse} excluse`}
+          >
+            <span className="bara-stivuita__seg bara-stivuita__seg--pozitiv" style={{ flexGrow: decise }} />
+            <span className="bara-stivuita__seg bara-stivuita__seg--atentie" style={{ flexGrow: imp.nedecise }} />
+            <span className="bara-stivuita__seg bara-stivuita__seg--negativ" style={{ flexGrow: imp.excluse }} />
+          </div>
+          <ul className="legenda">
+            <RandLegenda ton="pozitiv" eticheta={`Decise (${numar(imp.automate)} automat)`} valoare={decise} />
+            <RandLegenda ton="atentie" eticheta="Așteaptă decizie" valoare={imp.nedecise} />
+            <RandLegenda ton="negativ" eticheta="Excluse" valoare={imp.excluse} />
+          </ul>
+        </>
+      )}
+    </>
   )
 }
 

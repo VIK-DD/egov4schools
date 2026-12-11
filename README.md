@@ -226,6 +226,8 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/importuri/{id}/statistici` | previzualizarea statisticilor sesiunii, din rândurile decise ale importului |
 | `POST /api/importuri/{id}/publicare` | *administrator*: `pregatit → publicat`, scrie o versiune nouă și o pune live |
 | `GET /api/publicari` | versiunile publicate, cele mai noi întâi |
+| `GET /api/panou` | sumarul de pe prima pagină a panoului: registru, sesiuni publicate, coada de revizuire, ultimul import |
+| `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100) |
 | `POST /api/publicari/retragere` | *administrator*: retrage ultima versiune activă (`motiv` obligatoriu); cea anterioară revine live |
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
@@ -267,6 +269,12 @@ la `/data/`. Un import publicat din nou pentru aceeași sesiune îl înlocuieșt
 Sesiunile fără medie la examen (nu a promovat nimeni) nu intră în `licee.json`, dar intră în
 statistici și sunt listate în `statistici.json` → `fara_medie_examen`.
 
+**Panoul admin** (`/admin`, în dezvoltare sau într-un build cu `VITE_ADMIN=1`) lucrează doar cu
+API-ul: conectare, panou, încărcare cu urmărirea extragerii, coada de revizuire (decizii,
+excluderi, corecții, „pregătit”, publicare pentru administrator) și lista rapoartelor încărcate.
+În dezvoltare pornește API-ul pe portul 8000 și `npm run dev`; Vite trimite `/api` mai departe,
+deci cookie-ul de sesiune și verificarea `Origin` funcționează ca în producție.
+
 Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
 ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
 înainte de a fi citit, chiar și fără autentificare.
@@ -284,7 +292,7 @@ Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
 - [ ] Fișa instituției, cu evoluția pe sesiuni
 - [ ] Situația națională
 - [ ] Pagina de date și metodologie, cu limitările declarate
-- [ ] Panou de administrare — întâi coada de revizuire, abia apoi încărcarea documentelor
+- [x] Panou de administrare — întâi coada de revizuire, abia apoi încărcarea documentelor
 
 Machetele tuturor acestor ecrane există în Figma, în fișierul „eGov4Schools — MUD",
 în temă deschisă și închisă.

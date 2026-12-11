@@ -53,6 +53,9 @@ class ImportRaspuns(BaseModel):
     # Rows, not problems: a row with a blocking problem counts once, under probleme_blocante.
     probleme_blocante: int
     avertismente: int
+    automate: int
+    nedecise: int
+    excluse: int
     document: DocumentRaspuns
 
 
@@ -65,6 +68,9 @@ def _construieste(importul: Import, document: Document, sumar: SumarRanduri) -> 
     return ImportRaspuns(
         probleme_blocante=sumar.blocante,
         avertismente=sumar.avertismente,
+        automate=sumar.automate,
+        nedecise=sumar.nedecise,
+        excluse=sumar.excluse,
         id=importul.id,
         sesiune_an=importul.sesiune_an,
         stare=importul.stare,

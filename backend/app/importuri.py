@@ -54,6 +54,10 @@ class SumarRanduri(NamedTuple):
     # Rows, not problems: a row with a blocking problem counts once, under blocante.
     blocante: int = 0
     avertismente: int = 0
+    # Decided by the matcher, still waiting for a person, and left out of the results.
+    automate: int = 0
+    nedecise: int = 0
+    excluse: int = 0
 
 
 def sumar_randuri(sesiune: Session, id_importuri: list[uuid.UUID]) -> dict[uuid.UUID, SumarRanduri]:
@@ -68,11 +72,14 @@ def sumar_randuri(sesiune: Session, id_importuri: list[uuid.UUID]) -> dict[uuid.
             func.count(),
             func.count().filter(blocant),
             func.count().filter(and_(cu_probleme, not_(blocant))),
+            func.count().filter(and_(RandImport.decis_la.isnot(None), RandImport.decis_de.is_(None))),
+            func.count().filter(RandImport.decizie.is_(None)),
+            func.count().filter(RandImport.decizie == DecizieRand.EXCLUS),
         )
         .where(RandImport.import_id.in_(id_importuri))
         .group_by(RandImport.import_id)
     )
-    return {id_import: SumarRanduri(total, b, a) for id_import, total, b, a in randuri}
+    return {id_import: SumarRanduri(*valori) for id_import, *valori in randuri}
 
 
 def numara_probleme(sesiune: Session, id_import: uuid.UUID) -> tuple[int, int]:

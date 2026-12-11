@@ -1,7 +1,8 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
-import { OPERATOR, PANOU } from '../../lib/admin/demo'
+import { useCerere, type PanouApi } from '../../lib/admin/api'
 import { Legatura, cuTranzitie, useRuta, type Ruta } from '../../lib/router'
 import type { Tema } from '../../lib/useTema'
+import { useCont } from './Poarta'
 
 interface Intrare {
   la?: string
@@ -11,7 +12,9 @@ interface Intrare {
   insigna?: number
 }
 
-const NAV: Intrare[] = [
+const ROLURI = { operator: 'Operator', administrator: 'Administrator' } as const
+
+const nav = (deRevizuit?: number): Intrare[] => [
   { la: '/admin', semn: '◧', eticheta: 'Panou', activ: (r) => r.nume === 'admin' },
   { la: '/admin/import', semn: '↧', eticheta: 'Import date', activ: (r) => r.nume === 'admin-import' },
   {
@@ -19,7 +22,7 @@ const NAV: Intrare[] = [
     semn: '⇄',
     eticheta: 'Coadă de revizuire',
     activ: (r) => r.nume === 'admin-revizuire',
-    insigna: PANOU.revizuire,
+    insigna: deRevizuit || undefined,
   },
   { semn: '▤', eticheta: 'Instituții' },
   { la: '/admin/documente', semn: '🗎', eticheta: 'Documente', activ: (r) => r.nume === 'admin-documente' },
@@ -36,6 +39,10 @@ interface Props {
 
 export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props) {
   const { ruta } = useRuta()
+  const { cont, iesire } = useCont()
+  const { stare: panou } = useCerere<PanouApi>('/api/panou')
+  const sumar = panou.faza === 'gata' ? panou.date : null
+  const sesiune = sumar?.ultimul_import?.sesiune_an
   const [meniu, setMeniu] = useState(false)
 
   useEffect(() => setMeniu(false), [ruta])
@@ -55,7 +62,7 @@ export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props)
         </Legatura>
 
         <nav className="admin__nav" aria-label="Secțiuni de administrare">
-          {NAV.map((n) =>
+          {nav(sumar?.randuri_nedecise).map((n) =>
             n.la ? (
               <Legatura
                 key={n.eticheta}
@@ -84,9 +91,12 @@ export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props)
         <div className="admin__utilizator">
           <span className="admin__avatar" aria-hidden="true" />
           <span className="admin__utilizator-text">
-            <span className="admin__utilizator-nume">{OPERATOR.nume}</span>
-            <span className="admin__utilizator-rol">{OPERATOR.directie}</span>
+            <span className="admin__utilizator-nume">{cont.nume}</span>
+            <span className="admin__utilizator-rol">{ROLURI[cont.rol]}</span>
           </span>
+          <button type="button" className="buton buton--fantoma buton--mic" onClick={() => void iesire()}>
+            Ieși
+          </button>
         </div>
       </aside>
 
@@ -128,7 +138,7 @@ export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props)
             </button>
           </div>
 
-          <span className="admin__sesiune">sesiunea {PANOU.sesiune}</span>
+          {sesiune !== undefined && <span className="admin__sesiune">sesiunea {sesiune}</span>}
         </header>
 
         <main className="admin__principal">{children}</main>

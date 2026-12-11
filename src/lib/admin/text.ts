@@ -1,0 +1,45 @@
+/** Romanian labels for what the API returns as codes. */
+import type { IntrareJurnal, StareImport } from './api'
+
+export const STARI_IMPORT: Record<StareImport, { eticheta: string; ton: 'pozitiv' | 'atentie' | 'negativ' | 'neutru' }> = {
+  incarcat: { eticheta: 'încărcat', ton: 'neutru' },
+  extragere: { eticheta: 'în procesare', ton: 'atentie' },
+  eroare: { eticheta: 'eroare', ton: 'negativ' },
+  revizuire: { eticheta: 'așteaptă revizuire', ton: 'atentie' },
+  pregatit: { eticheta: 'pregătit de publicare', ton: 'pozitiv' },
+  publicat: { eticheta: 'publicat', ton: 'pozitiv' },
+  inlocuit: { eticheta: 'înlocuit', ton: 'neutru' },
+  retras: { eticheta: 'retras', ton: 'neutru' },
+  anulat: { eticheta: 'anulat', ton: 'neutru' },
+}
+
+const ACTIUNI: Record<string, (d: Record<string, unknown>, id: string | null) => string> = {
+  import_creat: (d) => `a încărcat ${String(d.nume_fisier ?? 'un raport')}`,
+  extragere_pornita: () => 'a pornit extragerea unui raport',
+  extragere_incheiata: (d) => `a extras ${String(d.randuri ?? '')} rânduri dintr-un raport`,
+  extragere_esuata: (d) => `extragerea a eșuat: ${String(d.mesaj ?? '')}`,
+  extragere_reluata: () => 'a reluat extragerea unui raport',
+  rand_decis: (d) =>
+    d.decizie === 'exclus' ? 'a exclus un rând' : d.decizie === 'noua' ? 'a decis: instituție nouă' : `a confirmat: ${String(d.institutie_id)}`,
+  rand_corectat: (d) => `a corectat ${String(d.camp)}: ${String(d.original)} → ${String(d.nou)}`,
+  institutie_creata: (d) => `a creat instituția „${String(d.denumire)}”`,
+  institutie_stearsa: (_, id) => `a șters instituția ${id ?? ''}, rămasă fără rânduri`,
+  institutie_editata: (_, id) => `a editat instituția ${id ?? ''}`,
+  import_pregatit: () => 'a marcat un import pregătit de publicare',
+  publicare: (_, id) => `a publicat versiunea v${id ?? ''}`,
+  publicare_retrasa: (d, id) => `a retras versiunea v${id ?? ''}: ${String(d.motiv ?? '')}`,
+  autentificare: () => 'a intrat în cont',
+  autentificare_esuata: () => 'încercare de autentificare eșuată',
+}
+
+export function descrie(i: IntrareJurnal): string {
+  return ACTIUNI[i.actiune]?.(i.detalii, i.entitate_id) ?? i.actiune.replaceAll('_', ' ')
+}
+
+export function ora(iso: string): string {
+  const d = new Date(iso)
+  const azi = new Date().toDateString() === d.toDateString()
+  return azi
+    ? d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString('ro-MD', { day: 'numeric', month: 'short' })
+}
