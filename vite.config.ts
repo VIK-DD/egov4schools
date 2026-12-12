@@ -1,7 +1,8 @@
 import { defineConfig, type ProxyOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const API = 'http://localhost:8000'
+// API_DEV points a second dev server at a second API, e.g. to try a branch beside the main one.
+const API = process.env.API_DEV ?? 'http://localhost:8000'
 
 // With the API stopped, Vite's proxy answers a bare 500 and the panel can only say "HTTP 500".
 // Answer like the API does instead (problem+json, in Romanian), saying what to start.

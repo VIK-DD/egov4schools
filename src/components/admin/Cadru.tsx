@@ -24,7 +24,7 @@ const nav = (deRevizuit?: number): Intrare[] => [
     activ: (r) => r.nume === 'admin-revizuire',
     insigna: deRevizuit || undefined,
   },
-  { semn: '▤', eticheta: 'Instituții' },
+  { la: '/admin/institutii', semn: '▤', eticheta: 'Instituții', activ: (r) => r.nume === 'admin-institutii' },
   { la: '/admin/documente', semn: '🗎', eticheta: 'Documente', activ: (r) => r.nume === 'admin-documente' },
   { semn: '◷', eticheta: 'Jurnal activitate' },
 ]
