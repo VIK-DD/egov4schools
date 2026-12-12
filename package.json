@@ -17,7 +17,8 @@
     "data:normalize": "python3 scripts/normalize.py",
     "db:up": "docker compose up -d db",
     "db:migrate": "uv run --directory backend alembic upgrade head",
-    "backend:test": "uv run --directory backend pytest"
+    "backend:test": "uv run --directory backend pytest",
+    "api:dev": "uv run --directory backend uvicorn app.api:creeaza_aplicatie --factory --port 8000 --reload"
   },
   "dependencies": {
     "@egov-moldova/mud": "^1.2.5",

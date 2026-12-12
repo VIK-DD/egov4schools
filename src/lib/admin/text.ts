@@ -43,3 +43,13 @@ export function ora(iso: string): string {
     ? d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
     : d.toLocaleDateString('ro-MD', { day: 'numeric', month: 'short' })
 }
+
+/** The institution types normalize.py recognises; `null` means it could not tell. */
+export const TIPURI_INSTITUTIE: Record<string, string> = {
+  liceu_teoretic: 'Liceu teoretic',
+  liceu_teoretic_republican: 'Liceu teoretic republican',
+  liceu_creativitate: 'Liceu de creativitate și inventică',
+  gimnaziu_liceu: 'Gimnaziu-liceu',
+  colegiu: 'Colegiu',
+  liceu: 'Liceu',
+}

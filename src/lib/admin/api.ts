@@ -71,6 +71,20 @@ export interface PanouApi {
   ultimul_import: ImportApi | null
 }
 
+export interface InstitutieApi {
+  id: string
+  denumire: string
+  raion: string
+  localitate: string
+  tip: string | null
+  profiluri: string[]
+  limbi: string[]
+}
+
+export interface InstitutieDetaliuApi extends InstitutieApi {
+  aliasuri: { text_brut: string; import_id: string | null; creat_la: string }[]
+}
+
 export interface IntrareJurnal {
   id: number
   creat_la: string

@@ -271,8 +271,9 @@ statistici și sunt listate în `statistici.json` → `fara_medie_examen`.
 
 **Panoul admin** (`/admin`, în dezvoltare sau într-un build cu `VITE_ADMIN=1`) lucrează doar cu
 API-ul: conectare, panou, încărcare cu urmărirea extragerii, coada de revizuire (decizii,
-excluderi, corecții, „pregătit”, publicare pentru administrator) și lista rapoartelor încărcate.
-În dezvoltare pornește API-ul pe portul 8000 și `npm run dev`; Vite trimite `/api` mai departe,
+excluderi, corecții, „pregătit”, publicare pentru administrator), registrul de instituții
+(profiluri, limbi, denumirea publică) și lista rapoartelor încărcate.
+În dezvoltare pornește API-ul cu `npm run api:dev` (portul 8000) și site-ul cu `npm run dev`; Vite trimite `/api` mai departe,
 deci cookie-ul de sesiune și verificarea `Origin` funcționează ca în producție.
 
 **Sistemul complet în Compose:** `docker compose up -d --build` pornește `db`, `api` (migrațiile
