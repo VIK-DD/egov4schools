@@ -148,10 +148,9 @@ def construieste_snapshot(
     for id_, ale_ei in sorted(pe_institutie.items()):
         sesiuni = []
         for r in sorted(ale_ei, key=lambda r: r.an):
-            # The public schema needs an exam average; ANCE leaves it empty when nobody passed.
+            # ANCE leaves the exam average empty when nobody passed: published as null, never invented.
             if r.media_examen is None:
                 fara_medie.append({"institutie_id": id_, "an": r.an})
-                continue
             sesiuni.append({
                 "an": r.an,
                 "candidati": int(r.candidati),

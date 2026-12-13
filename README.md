@@ -267,8 +267,9 @@ decise devin aliasuri, ca următorul raport care le scrie la fel să se potrivea
 `statistici.json`, `aliasuri.json` și `corectii.json` — date deschise, cu fiecare corecție
 dezvăluită. `curent` e un link către versiunea live, schimbat atomic; serverul web îl servește
 la `/data/`. Un import publicat din nou pentru aceeași sesiune îl înlocuiește pe cel vechi.
-Sesiunile fără medie la examen (nu a promovat nimeni) nu intră în `licee.json`, dar intră în
-statistici și sunt listate în `statistici.json` → `fara_medie_examen`.
+Sesiunile fără medie la examen (nu a promovat nimeni) intră în `licee.json` cu `mediaExamen: null`
+și sunt listate și în `statistici.json` → `fara_medie_examen`; site-ul le arată cu „—” și explicația,
+fără să le pună în clasamentul după medie.
 
 **Panoul admin** (`/admin`, în dezvoltare sau într-un build cu `VITE_ADMIN=1`) lucrează doar cu
 API-ul: conectare, panou, încărcare cu urmărirea extragerii, coada de revizuire (decizii,

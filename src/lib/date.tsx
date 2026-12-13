@@ -13,7 +13,10 @@ const esteNumar = (x: unknown): x is number => typeof x === 'number' && Number.i
 function esteSesiune(x: unknown): boolean {
   if (typeof x !== 'object' || x === null) return false
   const s = x as Record<string, unknown>
-  return [s.an, s.candidati, s.promovati, s.rataPromovare, s.mediaExamen].every(esteNumar)
+  return (
+    [s.an, s.candidati, s.promovati, s.rataPromovare].every(esteNumar) &&
+    (s.mediaExamen === null || esteNumar(s.mediaExamen))
+  )
 }
 
 function esteLiceu(x: unknown): boolean {

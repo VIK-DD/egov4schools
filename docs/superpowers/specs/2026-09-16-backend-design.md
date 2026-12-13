@@ -240,9 +240,9 @@ Rafinări la etapa 6:
 - `diferenta` din `licee.json` = media examen − media liceu, cu semn, din valorile efective.
 - Două rânduri decise spre aceeași instituție în aceeași sesiune se combină (sume, medii
   ponderate cu candidații).
-- `Sesiune.mediaExamen` e obligatoriu în frontend: sesiunile fără medie la examen stau în afara
-  lui `licee.json` și sunt listate în `statistici.json` → `fara_medie_examen`, până le tratează
-  interfața.
+- Sesiunile fără medie la examen intră în `licee.json` cu `mediaExamen: null` (`Sesiune.mediaExamen`
+  e `number | null` în frontend) și sunt listate și în `statistici.json` → `fara_medie_examen`. Ele
+  nu intră în media națională și nici în clasamentul după medie.
 - Poziția față de diferența națională: `mai_indulgent` / `apropiat` / `mai_sever`, toleranță
   0,10 puncte.
 

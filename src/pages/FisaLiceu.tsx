@@ -57,7 +57,13 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
               <Kpi
                 valoare={medie(curenta.mediaExamen)}
                 eticheta={`Media BAC ${an}`}
-                nota={anterioara && <Delta d={curenta.mediaExamen - anterioara.mediaExamen} fata={anterioara.an} />}
+                nota={
+                  curenta.mediaExamen === null
+                    ? 'niciun candidat n-a promovat; ANCE nu publică o medie'
+                    : anterioara?.mediaExamen != null && (
+                        <Delta d={curenta.mediaExamen - anterioara.mediaExamen} fata={anterioara.an} />
+                      )
+                }
               />
               <Kpi
                 valoare={procent(curenta.rataPromovare, 0)}
@@ -171,7 +177,9 @@ function Camp({ eticheta, valoare }: { eticheta: string; valoare: string }) {
   )
 }
 
-function Evolutie({ sesiuni, an }: { sesiuni: Sesiune[]; an: number }) {
+function Evolutie({ sesiuni: toate, an }: { sesiuni: Sesiune[]; an: number }) {
+  // Sessions where nobody passed have no exam average to draw.
+  const sesiuni = toate.filter((s): s is Sesiune & { mediaExamen: number } => s.mediaExamen !== null)
   if (sesiuni.length < 2) return null
   const valori = sesiuni.map((s) => s.mediaExamen)
   const min = Math.min(...valori)
