@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import exists, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
@@ -56,6 +56,14 @@ class DecizieInvalida(ValueError):
 
 class CorectieInvalida(ValueError):
     """The correction cannot be recorded; the message tells the operator why."""
+
+
+class AnulareInvalida(ValueError):
+    """The import cannot be cancelled as asked; the message tells the operator why."""
+
+
+# Anything not yet live can be cancelled; extraction in progress finishes or fails first.
+_ANULABILE = (StareImport.INCARCAT, StareImport.EROARE, StareImport.REVIZUIRE, StareImport.PREGATIT)
 
 
 @dataclass(frozen=True)
@@ -287,3 +295,56 @@ def corecteaza_rand(
         actor=actor,
     )
     return rand
+
+
+def anuleaza_import(sesiune: Session, id_import: uuid.UUID, *, actor: Utilizator, motiv: str) -> Import:
+    """Take an unpublished import out of the flow, for good. The caller commits.
+
+    Its rows stay, for the record. What only it put in the registry goes: the aliases it taught
+    at `pregatit` and the institutions its `noua` decisions created that nothing else uses.
+    """
+    motiv = motiv.strip()
+    if not motiv:
+        raise AnulareInvalida("anularea cere un motiv")
+    importul = _blocheaza(sesiune, id_import)
+    if importul.stare not in _ANULABILE:
+        raise StareNepotrivita(importul.stare)
+
+    sesiune.execute(delete(Alias).where(Alias.import_id == importul.id))
+    create_aici = sesiune.scalars(
+        select(RandImport.institutie_id)
+        .where(RandImport.import_id == importul.id, RandImport.decizie == DecizieRand.NOUA)
+        .distinct()
+    ).all()
+    sterse = []
+    for id_inst in create_aici:
+        folosita_altundeva = sesiune.scalar(
+            select(
+                exists().where(RandImport.institutie_id == id_inst, RandImport.import_id != importul.id)
+                | exists().where(Alias.institutie_id == id_inst)
+            )
+        )
+        if folosita_altundeva:
+            continue
+        randuri = sesiune.scalars(
+            select(RandImport).where(RandImport.import_id == importul.id, RandImport.institutie_id == id_inst)
+        ).all()
+        with sesiune.no_autoflush:
+            for rand in randuri:
+                rand.decizie = rand.institutie_id = rand.decis_la = rand.decis_de = rand.motiv_decizie = None
+        sesiune.flush()
+        _sterge_daca_orfana(sesiune, id_inst, actor)
+        sterse.append(id_inst)
+
+    anterioara = importul.stare
+    importul.stare = StareImport.ANULAT
+    sesiune.flush()
+    scrie_audit(
+        sesiune,
+        "import_anulat",
+        "import",
+        str(importul.id),
+        {"motiv": motiv, "din_starea": str(anterioara), "institutii_sterse": sterse},
+        actor=actor,
+    )
+    return importul

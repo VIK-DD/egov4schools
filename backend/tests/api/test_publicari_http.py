@@ -62,3 +62,15 @@ def test_statistics_can_be_previewed_before_publishing(admin, gata):
 
     assert raspuns.status_code == 200, raspuns.text
     assert (raspuns.json()["candidati"], raspuns.json()["diferenta"]) == (50, -0.5)
+
+
+def test_the_list_says_which_session_file_and_version_is_live(admin, gata):
+    v = admin.post(f"/api/importuri/{gata.id}/publicare", json={}).json()["versiune"]
+
+    [publicare] = admin.get("/api/publicari").json()
+    assert (publicare["versiune"], publicare["sesiune_an"], publicare["nume_fisier"], publicare["live"]) == (
+        v, 2025, "raport.pdf", True
+    )
+
+    admin.post("/api/publicari/retragere", json={"motiv": "test"})
+    assert admin.get("/api/publicari").json()[0]["live"] is False

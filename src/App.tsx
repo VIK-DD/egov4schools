@@ -19,6 +19,7 @@ import Situatia from './pages/Situatia'
 const Documente = lazy(() => import('./pages/admin/Documente'))
 const Import = lazy(() => import('./pages/admin/Import'))
 const Institutii = lazy(() => import('./pages/admin/Institutii'))
+const Publicari = lazy(() => import('./pages/admin/Publicari'))
 const Panou = lazy(() => import('./pages/admin/Panou'))
 const Revizuire = lazy(() => import('./pages/admin/Revizuire'))
 const Poarta = lazy(() => import('./components/admin/Poarta'))
@@ -99,6 +100,8 @@ function PaginaAdmin({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }
       return <Import key={versiune} tema={tema} onTema={onTema} />
     case 'admin-revizuire':
       return <Revizuire tema={tema} onTema={onTema} />
+    case 'admin-publicari':
+      return <Publicari tema={tema} onTema={onTema} />
     case 'admin-institutii':
       return <Institutii tema={tema} onTema={onTema} />
     case 'admin-documente':

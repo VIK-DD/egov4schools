@@ -14,7 +14,7 @@ from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
 from app.importuri import StareNepotrivita
-from app.models import Import, Publicare, Rol, Utilizator
+from app.models import Document, Import, Publicare, Rol, Utilizator
 from app.publicare import (
     NimicDeRetras,
     PublicareInvalida,
@@ -32,6 +32,10 @@ ruter = APIRouter()
 class PublicareRaspuns(BaseModel):
     versiune: int
     import_id: uuid.UUID
+    sesiune_an: int
+    nume_fisier: str
+    # The version /data/ serves now: the latest one not retracted.
+    live: bool
     import_inlocuit_id: uuid.UUID | None
     creat_la: datetime
     sha256: str
@@ -47,10 +51,27 @@ class RetragereCerere(BaseModel):
     motiv: str
 
 
-def _raspuns(p: Publicare) -> PublicareRaspuns:
+def _raspunsuri(sesiune: Session, publicari: list[Publicare]) -> list[PublicareRaspuns]:
+    """Two queries whatever the page holds: the imports' session and file, and the live version."""
+    detalii = {
+        id_: (an, fisier)
+        for id_, an, fisier in sesiune.execute(
+            select(Import.id, Import.sesiune_an, Document.nume_fisier)
+            .join(Document, Import.document_id == Document.id)
+            .where(Import.id.in_({p.import_id for p in publicari}))
+        )
+    }
+    live = ultima_versiune_activa(sesiune)
+    return [_raspuns(p, *detalii[p.import_id], live=p.versiune == live) for p in publicari]
+
+
+def _raspuns(p: Publicare, sesiune_an: int, nume_fisier: str, *, live: bool) -> PublicareRaspuns:
     return PublicareRaspuns(
         versiune=p.versiune,
         import_id=p.import_id,
+        sesiune_an=sesiune_an,
+        nume_fisier=nume_fisier,
+        live=live,
         import_inlocuit_id=p.import_inlocuit_id,
         creat_la=p.creat_la,
         sha256=p.sha256_snapshot.hex(),
@@ -80,7 +101,7 @@ def publica_import(
         raise Problema(409, f"{eroare}; se publică doar un import pregătit") from eroare
     sesiune.commit()
     _pune_live(sesiune, setari)
-    return _raspuns(pub)
+    return _raspunsuri(sesiune, [pub])[0]
 
 
 @ruter.get("/api/publicari")
@@ -89,7 +110,7 @@ def listeaza(
     _: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
     sesiune: Session = Depends(sesiune_db),
 ) -> list[PublicareRaspuns]:
-    return [_raspuns(p) for p in sesiune.scalars(select(Publicare).order_by(Publicare.versiune.desc()).limit(limita))]
+    return _raspunsuri(sesiune, list(sesiune.scalars(select(Publicare).order_by(Publicare.versiune.desc()).limit(limita))))
 
 
 @ruter.post("/api/publicari/retragere")
@@ -108,7 +129,7 @@ def retrage_ultima(
         raise Problema(409, "nu există nicio publicare activă de retras") from eroare
     sesiune.commit()
     _pune_live(sesiune, setari)
-    return _raspuns(pub)
+    return _raspunsuri(sesiune, [pub])[0]
 
 
 @ruter.get("/api/importuri/{id_import}/statistici")

@@ -219,13 +219,14 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/importuri/{id}/randuri` | coada de revizuire: `filtru` = `toate` / `nedecise` / `probleme`; `limita` ≤ 500, `deplasare` |
 | `POST /api/importuri/{id}/randuri/{rand}/decizie` | `existenta` (+ `institutie_id`), `noua` (opțional `institutie_noua`), `exclus` (+ `motiv`) |
 | `POST /api/importuri/{id}/randuri/{rand}/corectii` | corectează o valoare citită greșit: `camp`, `valoare`, `motiv` |
+| `POST /api/importuri/{id}/anulare` | anulează un import nepublicat (`motiv`); instituțiile create doar de el și aliasurile învățate din el se șterg |
 | `POST /api/importuri/{id}/pregatit` | `revizuire → pregatit`; 409 cu ce lipsește |
 | `GET /api/institutii` | registrul: `localitate` (orice grafie), `cautare` (denumire sau cheie) |
 | `GET /api/institutii/{id}` | instituția, cu aliasurile ei |
 | `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip`, `profiluri`, `limbi`; identitatea nu se editează |
 | `GET /api/importuri/{id}/statistici` | previzualizarea statisticilor sesiunii, din rândurile decise ale importului |
 | `POST /api/importuri/{id}/publicare` | *administrator*: `pregatit → publicat`, scrie o versiune nouă și o pune live |
-| `GET /api/publicari` | versiunile publicate, cele mai noi întâi |
+| `GET /api/publicari` | versiunile publicate, cele mai noi întâi, cu sesiunea, raportul și care e live |
 | `GET /api/panou` | sumarul de pe prima pagină a panoului: registru, sesiuni publicate, coada de revizuire, ultimul import |
 | `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100) |
 | `POST /api/publicari/retragere` | *administrator*: retrage ultima versiune activă (`motiv` obligatoriu); cea anterioară revine live |
@@ -272,7 +273,8 @@ statistici și sunt listate în `statistici.json` → `fara_medie_examen`.
 **Panoul admin** (`/admin`, în dezvoltare sau într-un build cu `VITE_ADMIN=1`) lucrează doar cu
 API-ul: conectare, panou, încărcare cu urmărirea extragerii, coada de revizuire (decizii,
 excluderi, corecții, „pregătit”, publicare pentru administrator), registrul de instituții
-(profiluri, limbi, denumirea publică) și lista rapoartelor încărcate.
+(profiluri, limbi, denumirea publică), publicările (cu retragerea versiunii live) și lista
+rapoartelor încărcate; un import nepublicat se poate anula din coadă.
 În dezvoltare pornește API-ul cu `npm run api:dev` (portul 8000) și site-ul cu `npm run dev`; Vite trimite `/api` mai departe,
 deci cookie-ul de sesiune și verificarea `Origin` funcționează ca în producție.
 
