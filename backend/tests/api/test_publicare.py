@@ -110,14 +110,18 @@ def test_corrected_values_are_published_and_the_correction_is_disclosed(operator
     )
 
 
-def test_a_session_without_an_exam_average_is_listed_not_invented(operator_autentificat, sesiune, cont, director):
+def test_a_session_without_an_exam_average_is_published_with_none_not_invented(operator_autentificat, sesiune, cont, director):
     nimeni = rand_raport(1, 'Liceul Teoretic "Alfa"', promovati=0)
     nimeni[8] = nimeni[10] = ""
     importul = pregatit(operator_autentificat, sesiune, cont, [nimeni, rand_raport(2, 'Liceul "Beta"')])
 
     publica_si_activeaza(sesiune, importul, cont, director)
 
-    assert [l["id"] for l in curent(director)["licee"]] == ["l-chisinau-beta"]
+    alfa = next(l for l in curent(director)["licee"] if l["id"] == "lt-chisinau-alfa")
+    assert alfa["sesiuni"][0] | {"rataPromovare": None} == {
+        "an": 2025, "candidati": 50, "promovati": 0, "respinsi": 50, "rataPromovare": None,
+        "mediaExamen": None, "mediaLiceu": 8.0, "diferenta": None,
+    }
     assert curent(director, "statistici.json")["fara_medie_examen"] == [{"institutie_id": "lt-chisinau-alfa", "an": 2025}]
     assert curent(director, "statistici.json")["sesiuni"]["2025"]["candidati"] == 100
 

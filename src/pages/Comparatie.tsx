@@ -93,7 +93,7 @@ function Continut({ date }: { date: Dataset }) {
               <tbody>
                 <Rand
                   eticheta={`Media BAC ${an}`}
-                  valori={curente.map((s) => s?.mediaExamen)}
+                  valori={curente.map((s) => s?.mediaExamen ?? undefined)}
                   format={medie}
                   evidentiaza
                   mare
@@ -231,7 +231,7 @@ function RandText({ eticheta, valori, libere }: { eticheta: string; valori: stri
 }
 
 function Evolutie({ de, la }: { de?: Sesiune; la?: Sesiune }) {
-  if (!de || !la) return <span className="comparatie__cifra">—</span>
+  if (de?.mediaExamen == null || la?.mediaExamen == null) return <span className="comparatie__cifra">—</span>
   const d = Math.round((la.mediaExamen - de.mediaExamen) * 100) / 100
   const ton = d > 0 ? 'pozitiv' : d < 0 ? 'negativ' : 'neutru'
   return (

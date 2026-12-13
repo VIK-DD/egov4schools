@@ -19,13 +19,18 @@ export function agregaSesiuni(sesiuni: Sesiune[], an: number): Agregat {
   let candidati = 0
   let promovati = 0
   let sumaMedii = 0
+  // Only sessions with an exam average weigh in it; a school where nobody passed has none.
+  let candidatiMedie = 0
   let sumaDif = 0
   let candidatiDif = 0
 
   for (const s of sesiuni) {
     candidati += s.candidati
     promovati += s.promovati
-    sumaMedii += s.mediaExamen * s.candidati
+    if (s.mediaExamen !== null) {
+      sumaMedii += s.mediaExamen * s.candidati
+      candidatiMedie += s.candidati
+    }
     if (s.diferenta !== null) {
       sumaDif += s.diferenta * s.candidati
       candidatiDif += s.candidati
@@ -38,7 +43,7 @@ export function agregaSesiuni(sesiuni: Sesiune[], an: number): Agregat {
     candidati,
     promovati,
     rataPromovare: candidati ? (promovati / candidati) * 100 : 0,
-    mediaExamen: candidati ? sumaMedii / candidati : 0,
+    mediaExamen: candidatiMedie ? sumaMedii / candidatiMedie : 0,
     diferenta: candidatiDif ? sumaDif / candidatiDif : null,
   }
 }
@@ -100,8 +105,9 @@ export function mediiPeDiscipline(date: Dataset, an: number): Map<string, number
 export function locInClasament(date: Dataset, id: string, an: number): { loc: number; din: number } | null {
   const medii = date.licee.flatMap((l) => {
     const s = l.sesiuni.find((x) => x.an === an)
-    return s ? [{ id: l.id, medie: s.mediaExamen }] : []
+    return s && s.mediaExamen !== null ? [{ id: l.id, medie: s.mediaExamen }] : []
   })
+  // Without an exam average a school has no place in a ranking by it.
   const proprie = medii.find((m) => m.id === id)
   if (!proprie) return null
   return { loc: medii.filter((m) => m.medie > proprie.medie).length + 1, din: medii.length }

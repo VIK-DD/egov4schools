@@ -31,7 +31,9 @@ function Continut({ date }: { date: Dataset }) {
   const discipline = useMemo(() => [...mediiPeDiscipline(date, an)].sort((a, b) => b[1] - a[1]), [date, an])
 
   const distributie = useMemo(() => {
-    const medii = date.licee.flatMap((l) => l.sesiuni.filter((s) => s.an === an).map((s) => s.mediaExamen))
+    const medii = date.licee.flatMap((l) =>
+      l.sesiuni.flatMap((s) => (s.an === an && s.mediaExamen !== null ? [s.mediaExamen] : [])),
+    )
     return INTERVALE.map((de) => ({
       de,
       numar: medii.filter((m) => m >= de && (de === 9 ? m <= 10 : m < de + 1)).length,

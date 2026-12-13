@@ -22,12 +22,15 @@ const SORTARI = {
 
 type Sortare = keyof typeof SORTARI
 
-function numeric(valoare: (s: Sesiune) => number) {
+function numeric(valoare: (s: Sesiune) => number | null) {
   return (a: Liceu, b: Liceu) => {
-    const va = ultimaSesiune(a)
-    const vb = ultimaSesiune(b)
-    if (!va || !vb) return Number(Boolean(vb)) - Number(Boolean(va))
-    return valoare(vb) - valoare(va)
+    const sa = ultimaSesiune(a)
+    const sb = ultimaSesiune(b)
+    const va = sa ? valoare(sa) : null
+    const vb = sb ? valoare(sb) : null
+    // Missing values sort last, whichever way the rest goes.
+    if (va === null || vb === null) return Number(vb !== null) - Number(va !== null)
+    return vb - va
   }
 }
 

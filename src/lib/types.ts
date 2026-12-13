@@ -9,7 +9,8 @@ export interface Sesiune {
   respinsi: number
   /** Procent, 0–100. */
   rataPromovare: number
-  mediaExamen: number
+  /** null când n-a promovat nimeni: ANCE lasă celula goală, iar noi nu inventăm o valoare. */
+  mediaExamen: number | null
   /** Media pe anii de liceu, dacă raportul o conține. */
   mediaLiceu: number | null
   /** mediaExamen − mediaLiceu. Indicator de inflație a notelor. */
