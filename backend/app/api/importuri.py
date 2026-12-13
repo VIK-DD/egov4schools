@@ -28,6 +28,7 @@ from app.importuri import (
     sumar_randuri,
 )
 from app.models import Document, Import, Rol, StareImport, Utilizator
+from app.revizuire import AnulareInvalida, anuleaza_import
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 ruter = APIRouter(prefix="/api/importuri")
@@ -157,6 +158,30 @@ def reia(
         _extrage_in_fundal, request.app.state.deschide_sesiune, importul.id, setari
     )
     return raspuns
+
+
+class AnulareCerere(BaseModel):
+    motiv: str
+
+
+@ruter.post("/{id_import}/anulare")
+def anuleaza(
+    id_import: uuid.UUID,
+    cerere: AnulareCerere,
+    cont: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
+    sesiune: Session = Depends(sesiune_db),
+) -> ImportRaspuns:
+    """Take an unpublished import out of the flow; a published one is retracted instead."""
+    if sesiune.get(Import, id_import) is None:
+        raise Problema(404, "importul nu există")
+    try:
+        importul = anuleaza_import(sesiune, id_import, actor=cont, motiv=cerere.motiv)
+    except AnulareInvalida as eroare:
+        raise Problema(422, str(eroare)) from eroare
+    except StareNepotrivita as eroare:
+        raise Problema(409, f"{eroare}; se anulează doar un import nepublicat") from eroare
+    sesiune.commit()
+    return _raspuns(sesiune, importul)
 
 
 @ruter.post("/{id_import}/pregatit")
