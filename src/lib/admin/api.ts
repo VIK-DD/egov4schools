@@ -85,6 +85,19 @@ export interface InstitutieDetaliuApi extends InstitutieApi {
   aliasuri: { text_brut: string; import_id: string | null; creat_la: string }[]
 }
 
+export interface PublicareApi {
+  versiune: number
+  import_id: string
+  sesiune_an: number
+  nume_fisier: string
+  live: boolean
+  import_inlocuit_id: string | null
+  creat_la: string
+  sha256: string
+  nota: string | null
+  retrasa: boolean
+}
+
 export interface IntrareJurnal {
   id: number
   creat_la: string
