@@ -64,7 +64,16 @@ function Coada({ id }: { id: string }) {
   const amana = (r: RandApi) => setCoada((c) => (c ? [...c.filter((x) => x.id !== r.id), r] : c))
 
   if (coada.length === 0 || imp.date.stare !== 'revizuire') return <Final imp={imp.date} onSchimbat={reincarcaImport} />
-  return <Lucru imp={imp.date} coada={coada} onDecis={scoate} onAmanat={amana} onCorectat={(r) => setCoada((c) => c?.map((x) => (x.id === r.id ? r : x)) ?? null)} />
+  return (
+    <Lucru
+      imp={imp.date}
+      coada={coada}
+      onDecis={scoate}
+      onAmanat={amana}
+      onCorectat={(r) => setCoada((c) => c?.map((x) => (x.id === r.id ? r : x)) ?? null)}
+      onAnulat={reincarcaImport}
+    />
+  )
 }
 
 function Lucru({
@@ -73,12 +82,14 @@ function Lucru({
   onDecis,
   onAmanat,
   onCorectat,
+  onAnulat,
 }: {
   imp: ImportApi
   coada: RandApi[]
   onDecis: (r: RandApi) => void
   onAmanat: (r: RandApi) => void
   onCorectat: (r: RandApi) => void
+  onAnulat: () => void
 }) {
   const [activ, setActiv] = useState(0)
   const [ales, setAles] = useState<string | null>(null)
@@ -154,6 +165,7 @@ function Lucru({
           așteaptă decizie. {numar(imp.automate)} au fost potrivite automat.
         </span>
       </p>
+      <AnuleazaImport imp={imp} onAnulat={onAnulat} />
 
       <div className="revizuire">
         <ul className="coada" aria-label="Rânduri de revizuit">
@@ -374,7 +386,10 @@ function Final({ imp, onSchimbat }: { imp: ImportApi; onSchimbat: () => void }) 
   return (
     <div className="gol">
       <p>
-        Toate rândurile din raportul BAC {imp.sesiune_an} au o decizie. Starea importului:{' '}
+        {imp.stare === 'anulat'
+          ? `Importul raportului BAC ${imp.sesiune_an} a fost anulat.`
+          : `Toate rândurile din raportul BAC ${imp.sesiune_an} au o decizie.`}{' '}
+        Starea importului:{' '}
         <span className={`insigna insigna--${stare.ton}`}>{stare.eticheta}</span>
       </p>
       {imp.probleme_blocante > 0 && <p>{acord(imp.probleme_blocante, 'rând blochează', 'rânduri blochează')} publicarea.</p>}
@@ -383,6 +398,7 @@ function Final({ imp, onSchimbat }: { imp: ImportApi; onSchimbat: () => void }) 
           {eroare}
         </p>
       )}
+      {(imp.stare === 'revizuire' || imp.stare === 'pregatit') && <AnuleazaImport imp={imp} onAnulat={onSchimbat} />}
       {imp.stare === 'revizuire' && (
         <button type="button" className="buton buton--primar" disabled={ocupat} onClick={() => void actiune(`/api/importuri/${imp.id}/pregatit`)}>
           Marchează pregătit de publicare
@@ -397,6 +413,54 @@ function Final({ imp, onSchimbat }: { imp: ImportApi; onSchimbat: () => void }) 
           <p className="admin__meta">Publicarea o face un administrator.</p>
         ))}
     </div>
+  )
+}
+
+/** Takes an unpublished import out of the flow; what only it added to the registry goes too. */
+function AnuleazaImport({ imp, onAnulat }: { imp: ImportApi; onAnulat: () => void }) {
+  const [deschis, setDeschis] = useState(false)
+  const [eroare, setEroare] = useState<string | null>(null)
+
+  async function laTrimitere(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    try {
+      await cere(`/api/importuri/${imp.id}/anulare`, {
+        metoda: 'POST',
+        corp: { motiv: new FormData(e.currentTarget).get('motiv') },
+      })
+      onAnulat()
+    } catch (err) {
+      setEroare(mesaj(err))
+    }
+  }
+
+  if (!deschis) {
+    return (
+      <div className="admin__actiuni">
+        <button type="button" className="buton buton--fantoma buton--mic" onClick={() => setDeschis(true)}>
+          Anulează importul
+        </button>
+      </div>
+    )
+  }
+  return (
+    <form className="admin__actiuni" onSubmit={laTrimitere} aria-label="Anulează importul">
+      <p className="admin__meta admin__actiuni-nota">
+        Importul iese din coadă definitiv. Instituțiile create doar de el și aliasurile învățate din el se șterg; rândurile
+        rămân în jurnal.
+      </p>
+      <label className="formular__camp">
+        <span className="sr-only">Motivul anulării</span>
+        <input className="camp" name="motiv" placeholder="Motivul anulării (ex. raport de test)" required autoFocus />
+      </label>
+      <button type="submit" className="buton buton--secundar buton--mic">
+        Anulează definitiv
+      </button>
+      <button type="button" className="buton buton--fantoma buton--mic" onClick={() => setDeschis(false)}>
+        Renunță
+      </button>
+      {eroare && <p className="steag-atentie">{eroare}</p>}
+    </form>
   )
 }
 
