@@ -24,6 +24,7 @@ export type Ruta =
   | { nume: 'admin-documente' }
   | { nume: 'admin-institutii' }
   | { nume: 'admin-publicari' }
+  | { nume: 'admin-jurnal' }
   | { nume: 'negasit' }
 
 /** The admin panel is a separate shell: no public header, footer or compare tray. */
@@ -54,6 +55,7 @@ function potriveste(cale: string): Ruta {
   if (p === '/admin/documente') return { nume: 'admin-documente' }
   if (p === '/admin/institutii') return { nume: 'admin-institutii' }
   if (p === '/admin/publicari') return { nume: 'admin-publicari' }
+  if (p === '/admin/jurnal') return { nume: 'admin-jurnal' }
   const m = /^\/liceu\/([^/]+)$/.exec(p)
   if (m) {
     // A malformed escape (/liceu/%E0) throws URIError; treat it as an unknown address.
