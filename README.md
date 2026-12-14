@@ -324,6 +324,18 @@ Se afișează și în interfață, pe pagina de metodologie:
 
 ---
 
+## Echipa
+
+| Rol | Cine | Ce face |
+|---|---|---|
+| Coordonare, back-end, front-end | inițiatorul proiectului | arhitectura, codul, datele, relația cu MEC |
+| QA — testare | voluntari | testează site-ul și panoul după scenarii și raportează problemele |
+
+**Vrei să testezi?** Testerii voluntari semnează un acord de colaborare neremunerată (cu
+clauză de confidențialitate), primesc un cont pe mediul de test și lucrează după
+[ghidul testerului](docs/qa/ghid-tester.md). Problemele se raportează ca issue, cu formularul
+„Problemă găsită la testare”. Testerii care vor apar aici, cu numele.
+
 ## Licențe
 
 - Codul acestui proiect: MIT.

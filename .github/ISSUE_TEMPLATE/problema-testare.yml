@@ -1,0 +1,64 @@
+name: Problemă găsită la testare
+description: Ceva care nu merge, arată greșit sau e greu de înțeles.
+labels: ["testare"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mulțumim! O problemă pe issue. O problemă de **securitate** nu o raporta aici: spune-o direct organizatorului.
+        Nu pune în capturi date nepublicate din panoul de administrare.
+  - type: dropdown
+    id: unde
+    attributes:
+      label: Unde
+      options:
+        - Site-ul public
+        - Panoul de administrare
+    validations:
+      required: true
+  - type: input
+    id: scenariu
+    attributes:
+      label: Scenariul din ghid (dacă e cazul)
+      placeholder: ex. S4 sau A3
+  - type: textarea
+    id: pasi
+    attributes:
+      label: Ce făceai
+      description: Pașii, pe scurt, ca altcineva să poată repeta.
+      placeholder: |
+        1. Am deschis pagina…
+        2. Am apăsat pe…
+    validations:
+      required: true
+  - type: textarea
+    id: asteptat
+    attributes:
+      label: Ce te așteptai să se întâmple
+    validations:
+      required: true
+  - type: textarea
+    id: real
+    attributes:
+      label: Ce s-a întâmplat de fapt
+      description: Poți lipi aici și capturi de ecran.
+    validations:
+      required: true
+  - type: dropdown
+    id: gravitate
+    attributes:
+      label: Cât de grav ți se pare
+      options:
+        - Date greșite sau înșelătoare
+        - Nu merge deloc
+        - Greu de înțeles sau de citit
+        - Detaliu vizual
+    validations:
+      required: true
+  - type: input
+    id: dispozitiv
+    attributes:
+      label: Browser și dispozitiv
+      placeholder: ex. Chrome pe Android, Safari pe iPhone 13, Firefox pe Windows
+    validations:
+      required: true
