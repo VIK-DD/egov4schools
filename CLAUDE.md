@@ -46,19 +46,19 @@ Verifică orice combinație nouă în ambele teme înainte de commit.
 
 ---
 
-## Bug cunoscut: `@egov-moldova/mud@1.1.9`
+## Bug cunoscut (rezolvat în 1.2.5): `@egov-moldova/mud@1.1.9`
 
-Pachetul declară în `exports` patru intrări care **lipsesc din arhiva publicată pe npm**:
+Versiunea 1.1.9 declara în `exports` patru intrări care **lipseau din arhiva publicată pe npm**:
 
 - `dist/index.js` (intrarea principală)
 - `dist/index.cjs.js`
 - `dist/esm/loader.js` — ținta lui `@egov-moldova/mud/loader`
 - `dist/components/index.js`
 
-Doar `dist/mud/**` e livrat efectiv.
+Doar `dist/mud/**` era livrat efectiv.
 
-Concret: `import { defineCustomElements } from '@egov-moldova/mud/loader'` nu se rezolvă
-și build-ul eșuează cu `UNRESOLVED_IMPORT`.
+Concret: `import { defineCustomElements } from '@egov-moldova/mud/loader'` nu se rezolva
+și build-ul eșua cu `UNRESOLVED_IMPORT`.
 
 **Ocolirea, deja implementată:** `scripts/sync-mud.mjs` copiază `dist/mud/` în `public/mud/`
 la fiecare `install`, `dev` și `build`; `index.html` îl încarcă în trei linii, exact cum
@@ -67,7 +67,10 @@ documentează `INTEGRATION.md` din repo-ul MUD.
 Folderul se copiază **întreg** — încărcătorul Stencil își găsește chunk-urile și SVG-urile
 prin `import.meta.url`, relativ la `mud.esm.js`.
 
-Nu încerca să revii la importul din pachet până nu verifici că fișierele există.
+**Stare la 2026-12-15:** cu `@egov-moldova/mud@1.2.5` (instalat acum) toate cele patru
+intrări există, iar `@egov-moldova/mud/loader` se rezolvă. Ocolirea rămâne în loc: merge, iar
+trecerea la importul din pachet e o decizie separată, nu o curățenie. Dacă o faci, verifică
+build-ul și ambele teme, și nu cobori sub 1.2.5.
 
 ---
 
