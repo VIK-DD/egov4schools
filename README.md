@@ -78,10 +78,10 @@ npm run data:normalize
 
 ## MUD: o notă importantă
 
-Pachetul `@egov-moldova/mud@1.1.9` **declară în `exports` patru intrări care lipsesc din
+Pachetul `@egov-moldova/mud@1.1.9` **declara în `exports` patru intrări care lipseau din
 arhiva publicată pe npm**:
 
-| Declarat | Există |
+| Declarat | Există în 1.1.9 |
 |---|---|
 | `dist/index.js` (intrarea principală) | nu |
 | `dist/index.cjs.js` | nu |
@@ -90,7 +90,7 @@ arhiva publicată pe npm**:
 | `dist/mud/**` | **da** |
 
 Concret: `import { defineCustomElements } from '@egov-moldova/mud/loader'` — varianta din
-README-ul pachetului — nu se poate rezolva, iar build-ul eșuează.
+README-ul pachetului — nu se putea rezolva, iar build-ul eșua.
 
 Ce livrează pachetul este exact ce documentează `INTEGRATION.md`: folderul `dist/mud/`,
 încărcat din `<head>` ca fișiere statice. Așa îl folosim și noi.
@@ -101,7 +101,10 @@ Folderul se copiază **întreg**: încărcătorul Stencil își găsește chunk-
 prin `import.meta.url`, relativ la `mud.esm.js`. Mutarea fișierelor individuale strică
 rezolvarea la runtime.
 
-Merită semnalat Agenției — este un bug de împachetare, nu de utilizare.
+Era un bug de împachetare, nu de utilizare. **Din versiunea 1.2.5** (cea instalată acum),
+toate cele patru intrări există în arhivă și `@egov-moldova/mud/loader` se rezolvă.
+Încărcarea statică de mai sus rămâne, pentru că funcționează; trecerea la importul din
+pachet ar fi o schimbare separată.
 
 ### Tema închisă
 
