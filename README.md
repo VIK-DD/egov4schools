@@ -118,22 +118,35 @@ de întreținut. Preferința se salvează în `localStorage`, cu revenire la set
 
 ```
 src/
-  components/   Antet, Subsol
-  lib/          tipuri, formatare românească, hook-ul de temă
-  pages/        LiceeList — listare, filtrare, sortare, paginare
-  styles/       app.css — doar tokens MUD, nicio valoare scrisă de mână
+  pages/            ecranele publice: Acasa, LiceeList (listare, filtre, sortare),
+                    Comparatie, FisaLiceu, Situatia (națională), Metodologie, Negasit
+  pages/admin/      panoul: Panou, Import, Revizuire, Institutii, Documente,
+                    Publicari, Jurnal
+  components/       Antet, Subsol, BandaDemo, Grafice, TavaComparatie, ButonCompara, …
+  components/admin/ Cadru (meniul lateral) și Poarta (conectarea)
+  lib/              tipuri, încărcarea datelor, router, statistici, formatare
+                    românească, hook-ul de temă
+  lib/admin/        clientul API-ului și etichetele românești pentru coduri
+  styles/           app.css — doar tokens MUD, nicio valoare scrisă de mână
 backend/
-  app/pipeline/     normalizare, potrivire, extragere PDF — bibliotecă testată
-  tests/            pytest
+  app/pipeline/     normalizare, potrivire, extragere PDF — bibliotecă pură, testată
+  app/api/          rutele FastAPI: autentificare, importuri, revizuire, instituții,
+                    publicări, panou
+  app/              logica fiecărei etape: conturi, importuri, validare, potrivire,
+                    revizuire, publicare, statistici, audit
+  migrations/       migrațiile Alembic
+  tests/            pytest: pipeline, bază de date, autentificare, API
 scripts/
   normalize.py      exemple de normalizare (peste backend/app/pipeline)
   match.py          potrivirea cu registrul (peste backend/app/pipeline)
   extract_ance.py   PDF ANCE → rânduri (peste backend/app/pipeline)
   build_dataset.py  construiește public/data/licee.json
   sync-mud.mjs      copiază MUD în public/
-docs/superpowers/ design și planuri de implementare
-data/raw/       aici pui rapoartele ANCE (ignorat de git)
-public/data/    setul generat, servit de aplicație
+deploy/nginx.conf   site-ul static, /admin, /data/ și proxy spre /api
+docs/superpowers/   design și planuri de implementare, pe etape
+docs/qa/            ghidul testerului și rapoartele de test
+data/raw/           aici pui rapoartele ANCE (ignorat de git)
+public/data/        setul generat, servit de aplicație
 ```
 
 ## Backend
