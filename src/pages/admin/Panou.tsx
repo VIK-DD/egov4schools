@@ -87,6 +87,9 @@ function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: IntrareJurnal[] 
               </li>
             ))}
           </ol>
+          <Legatura className="buton buton--fantoma buton--mic" la="/admin/jurnal">
+            Tot jurnalul
+          </Legatura>
         </section>
       </div>
     </>
