@@ -991,9 +991,6 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   background: var(--color-background-brand-secondary);
   color: var(--color-text-brand-on-secondary);
 }
-.admin__link--inactiv { color: var(--color-text-base-tertiary); cursor: default; }
-.admin__link--inactiv:hover { background: transparent; color: var(--color-text-base-tertiary); }
-
 .admin__semn { color: var(--color-text-base-tertiary); font-weight: var(--font-weight-regular); }
 .admin__link[aria-current='page'] .admin__semn { color: inherit; }
 
@@ -1008,14 +1005,6 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   font-weight: var(--font-weight-regular);
   font-variant-numeric: tabular-nums;
 }
-.admin__curand {
-  margin-inline-start: auto;
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-16);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-base-tertiary);
-}
-
 .admin__utilizator {
   display: flex;
   align-items: center;
