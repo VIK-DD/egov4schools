@@ -5,10 +5,10 @@ import type { Tema } from '../../lib/useTema'
 import { useCont } from './Poarta'
 
 interface Intrare {
-  la?: string
+  la: string
   semn: string
   eticheta: string
-  activ?: (r: Ruta) => boolean
+  activ: (r: Ruta) => boolean
   insigna?: number
 }
 
@@ -63,30 +63,20 @@ export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props)
         </Legatura>
 
         <nav className="admin__nav" aria-label="Secțiuni de administrare">
-          {nav(sumar?.randuri_nedecise).map((n) =>
-            n.la ? (
-              <Legatura
-                key={n.eticheta}
-                className="admin__link"
-                la={n.la}
-                aria-current={n.activ?.(ruta) ? 'page' : undefined}
-              >
-                <span className="admin__semn" aria-hidden="true">
-                  {n.semn}
-                </span>
-                {n.eticheta}
-                {n.insigna !== undefined && <span className="admin__insigna">{n.insigna}</span>}
-              </Legatura>
-            ) : (
-              <span key={n.eticheta} className="admin__link admin__link--inactiv" aria-disabled="true">
-                <span className="admin__semn" aria-hidden="true">
-                  {n.semn}
-                </span>
-                {n.eticheta}
-                <span className="admin__curand">în curând</span>
+          {nav(sumar?.randuri_nedecise).map((n) => (
+            <Legatura
+              key={n.eticheta}
+              className="admin__link"
+              la={n.la}
+              aria-current={n.activ(ruta) ? 'page' : undefined}
+            >
+              <span className="admin__semn" aria-hidden="true">
+                {n.semn}
               </span>
-            ),
-          )}
+              {n.eticheta}
+              {n.insigna !== undefined && <span className="admin__insigna">{n.insigna}</span>}
+            </Legatura>
+          ))}
         </nav>
 
         <div className="admin__utilizator">
