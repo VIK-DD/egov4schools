@@ -4,7 +4,7 @@ import { diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura, href, useRuta } from '../lib/router'
 import { acord, agregatNational, clasament, raioane, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu } from '../lib/types'
-import { ultimaSesiune } from '../lib/types'
+import { ultimaSesiune, undeEste } from '../lib/types'
 
 const RAIOANE_PE_GRILA = 12
 const SCURTATURI = 5
@@ -197,7 +197,7 @@ function Erou({ raioane, scurtaturi }: { raioane: string[]; scurtaturi: string[]
 
 function CardLiceu({ liceu }: { liceu: Liceu }) {
   const s = ultimaSesiune(liceu)
-  const loc = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate} · ${liceu.raion}`
+  const loc = undeEste(liceu, ' · ')
 
   return (
     <Legatura className="card-liceu" la={`/liceu/${encodeURIComponent(liceu.id)}`}>

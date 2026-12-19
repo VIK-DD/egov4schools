@@ -54,6 +54,11 @@ export function ultimaSesiune(l: Liceu): Sesiune | undefined {
   )
 }
 
+/** "Ialoveni" for a municipality's own school, "Costești, Ialoveni" otherwise. */
+export function undeEste(l: Liceu, separator = ', '): string {
+  return l.localitate === l.raion ? l.raion : `${l.localitate}${separator}${l.raion}`
+}
+
 export const ETICHETE_PROFIL: Record<Profil, string> = {
   real: 'Real',
   umanist: 'Umanist',

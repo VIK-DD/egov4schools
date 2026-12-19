@@ -5,7 +5,7 @@ import { cheieCautare, medie, numar, procent } from '../lib/format'
 import { Legatura, scrieParametri, useRuta } from '../lib/router'
 import { acord, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu, Limba, Profil, Sesiune } from '../lib/types'
-import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune } from '../lib/types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune, undeEste } from '../lib/types'
 
 const PE_PAGINA = 10
 const PRAGURI = [0, 7, 8, 9]
@@ -306,7 +306,7 @@ function Lista({ date }: { date: Dataset }) {
 
 function Rand({ liceu, index }: { liceu: Liceu; index: number }) {
   const s = ultimaSesiune(liceu)
-  const loc = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate}, ${liceu.raion}`
+  const loc = undeEste(liceu)
   const profil = liceu.profiluri.map((p) => ETICHETE_PROFIL[p]).join(', ')
 
   return (
