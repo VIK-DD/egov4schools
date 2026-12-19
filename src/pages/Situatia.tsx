@@ -34,10 +34,14 @@ function Continut({ date }: { date: Dataset }) {
     const medii = date.licee.flatMap((l) =>
       l.sesiuni.flatMap((s) => (s.an === an && s.mediaExamen !== null ? [s.mediaExamen] : [])),
     )
-    return INTERVALE.map((de) => ({
-      de,
+    const intervale = INTERVALE.map((de) => ({
+      cheie: de,
+      eticheta: `${de}–${de + 1}`,
       numar: medii.filter((m) => m >= de && (de === 9 ? m <= 10 : m < de + 1)).length,
     }))
+    // The columns should add up to every school with an average, so one below 5 gets its own.
+    const sub = medii.filter((m) => m < INTERVALE[0]).length
+    return sub ? [{ cheie: 0, eticheta: `sub ${INTERVALE[0]}`, numar: sub }, ...intervale] : intervale
   }, [date, an])
 
   const peRaioane = useMemo(
@@ -133,8 +137,8 @@ function Continut({ date }: { date: Dataset }) {
             <GraficColoane
               eticheta="Numărul de licee pe intervale de medie"
               coloane={distributie.map((d) => ({
-                cheie: d.de,
-                eticheta: `${d.de}–${d.de + 1}`,
+                cheie: d.cheie,
+                eticheta: d.eticheta,
                 valoare: d.numar,
                 text: numar(d.numar),
               }))}
