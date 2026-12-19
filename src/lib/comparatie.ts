@@ -9,7 +9,7 @@ function citeste(): string[] {
   try {
     const brut: unknown = JSON.parse(localStorage.getItem(CHEIE) ?? '[]')
     return Array.isArray(brut)
-      ? brut.filter((x): x is string => typeof x === 'string').slice(0, MAX_COMPARATIE)
+      ? [...new Set(brut.filter((x): x is string => typeof x === 'string'))].slice(0, MAX_COMPARATIE)
       : []
   } catch {
     return []
@@ -59,7 +59,8 @@ export function elimina(id: string) {
 }
 
 export function inlocuieste(ids: string[]) {
-  scrie(ids.slice(0, MAX_COMPARATIE))
+  // A hand-edited link can repeat an id; each school takes one slot.
+  scrie([...new Set(ids)].slice(0, MAX_COMPARATIE))
 }
 
 /** Drops ids the dataset no longer has, so they do not hold slots nobody can see or free. */
