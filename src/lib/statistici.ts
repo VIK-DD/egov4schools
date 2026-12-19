@@ -90,7 +90,8 @@ export function mediiPeDiscipline(date: Dataset, an: number): Map<string, number
   const sume = new Map<string, { suma: number; ponderi: number }>()
   for (const l of date.licee) {
     const s = l.sesiuni.find((x) => x.an === an)
-    if (!s?.discipline) continue
+    // A session with no candidates has no weight; letting it in would divide by zero.
+    if (!s?.discipline || s.candidati === 0) continue
     for (const d of s.discipline) {
       const acum = sume.get(d.disciplina) ?? { suma: 0, ponderi: 0 }
       acum.suma += d.medie * s.candidati
