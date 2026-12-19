@@ -54,7 +54,12 @@ export default function LiceeList() {
 function Lista({ date }: { date: Dataset }) {
   const { cautare: initial } = useRuta()
   const [cautare, setCautare] = useState(() => initial.get('q') ?? '')
-  const [raion, setRaion] = useState(() => initial.get('raion') ?? '')
+  // An unknown raion (an old link, a typo) would filter everything out while the select
+  // shows "Toate raioanele", so it is dropped.
+  const [raion, setRaion] = useState(() => {
+    const r = initial.get('raion') ?? ''
+    return date.licee.some((l) => l.raion === r) ? r : ''
+  })
   const [profiluri, setProfiluri] = useState(() => lista(initial.get('profil'), PROFILURI))
   const [limbi, setLimbi] = useState(() => lista(initial.get('limba'), LIMBI))
   const [prag, setPrag] = useState(() => {
