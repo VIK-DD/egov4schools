@@ -70,7 +70,7 @@ function Lista({ date }: { date: Dataset }) {
     const s = initial.get('sort')
     return esteSortare(s) ? s : 'medie'
   })
-  const [pagina, setPagina] = useState(() => Math.max(1, Number(initial.get('pagina')) || 1))
+  const [pagina, setPagina] = useState(() => Math.max(1, Math.floor(Number(initial.get('pagina'))) || 1))
   const rezultate = useRef<HTMLElement>(null)
 
   const raioane = useMemo(
