@@ -1,6 +1,5 @@
 import { numar } from './format'
 import type { Dataset, Liceu, Sesiune } from './types'
-import { ultimaSesiune } from './types'
 
 export interface Agregat {
   an: number
@@ -78,11 +77,18 @@ export function ultimulAn(date: Dataset): number {
   return Math.max(...date.sesiuni)
 }
 
-/** Institutions ranked by exam average in their latest session. */
-export function clasament(licee: Liceu[]): Liceu[] {
-  return [...licee].sort(
-    (a, b) => (ultimaSesiune(b)?.mediaExamen ?? 0) - (ultimaSesiune(a)?.mediaExamen ?? 0),
-  )
+/**
+ * Institutions ranked by exam average in one session. A school's latest session can be
+ * older than `an` (it closed, or missed a report), and one without an average has no place
+ * in a ranking by it, so both are left out.
+ */
+export function clasament(licee: Liceu[], an: number): { liceu: Liceu; sesiune: Sesiune }[] {
+  return licee
+    .flatMap((liceu) => {
+      const sesiune = liceu.sesiuni.find((s) => s.an === an)
+      return sesiune && sesiune.mediaExamen !== null ? [{ liceu, sesiune }] : []
+    })
+    .sort((a, b) => (b.sesiune.mediaExamen ?? 0) - (a.sesiune.mediaExamen ?? 0))
 }
 
 /** Candidate-weighted national average per subject for one session. */
@@ -90,7 +96,8 @@ export function mediiPeDiscipline(date: Dataset, an: number): Map<string, number
   const sume = new Map<string, { suma: number; ponderi: number }>()
   for (const l of date.licee) {
     const s = l.sesiuni.find((x) => x.an === an)
-    if (!s?.discipline) continue
+    // A session with no candidates has no weight; letting it in would divide by zero.
+    if (!s?.discipline || s.candidati === 0) continue
     for (const d of s.discipline) {
       const acum = sume.get(d.disciplina) ?? { suma: 0, ponderi: 0 }
       acum.suma += d.medie * s.candidati

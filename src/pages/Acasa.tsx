@@ -3,8 +3,8 @@ import { CuDate, useTitlu } from '../components/Pagina'
 import { diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura, href, useRuta } from '../lib/router'
 import { acord, agregatNational, clasament, raioane, ultimulAn } from '../lib/statistici'
-import type { Dataset, Liceu } from '../lib/types'
-import { ultimaSesiune } from '../lib/types'
+import type { Dataset, Liceu, Sesiune } from '../lib/types'
+import { undeEste } from '../lib/types'
 
 const RAIOANE_PE_GRILA = 12
 const SCURTATURI = 5
@@ -17,7 +17,7 @@ export default function Acasa() {
 function Continut({ date }: { date: Dataset }) {
   const an = ultimulAn(date)
   const grupe = useMemo(() => raioane(date), [date])
-  const top = useMemo(() => clasament(date.licee).slice(0, 3), [date])
+  const top = useMemo(() => clasament(date.licee, an).slice(0, 3), [date, an])
   const national = useMemo(() => agregatNational(date, an), [date, an])
   const primul = Math.min(...date.sesiuni)
 
@@ -64,9 +64,9 @@ function Continut({ date }: { date: Dataset }) {
           </Legatura>
         </div>
         <ol className="grila grila--3">
-          {top.map((l) => (
-            <li key={l.id}>
-              <CardLiceu liceu={l} />
+          {top.map(({ liceu, sesiune }) => (
+            <li key={liceu.id}>
+              <CardLiceu liceu={liceu} s={sesiune} />
             </li>
           ))}
         </ol>
@@ -195,24 +195,21 @@ function Erou({ raioane, scurtaturi }: { raioane: string[]; scurtaturi: string[]
   )
 }
 
-function CardLiceu({ liceu }: { liceu: Liceu }) {
-  const s = ultimaSesiune(liceu)
-  const loc = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate} · ${liceu.raion}`
+function CardLiceu({ liceu, s }: { liceu: Liceu; s: Sesiune }) {
+  const loc = undeEste(liceu, ' · ')
 
   return (
     <Legatura className="card-liceu" la={`/liceu/${encodeURIComponent(liceu.id)}`}>
       <span className="card-liceu__nume">{liceu.denumire}</span>
       <span className="card-liceu__loc">{loc}</span>
       <span className="card-liceu__medie">
-        <span className="card-liceu__valoare">{medie(s?.mediaExamen ?? null)}</span>
+        <span className="card-liceu__valoare">{medie(s.mediaExamen)}</span>
         <span className="card-liceu__unitate">media BAC</span>
       </span>
-      {s && (
-        <span className="card-liceu__etichete">
-          <span className="eticheta">Promovare {procent(s.rataPromovare, 0)}</span>
-          <span className="eticheta">{acord(s.candidati, 'absolvent', 'absolvenți')}</span>
-        </span>
-      )}
+      <span className="card-liceu__etichete">
+        <span className="eticheta">Promovare {procent(s.rataPromovare, 0)}</span>
+        <span className="eticheta">{acord(s.candidati, 'absolvent', 'absolvenți')}</span>
+      </span>
     </Legatura>
   )
 }

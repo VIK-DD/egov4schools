@@ -7,7 +7,7 @@ import { diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura } from '../lib/router'
 import { acord, locInClasament, mediiPeDiscipline, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu, Sesiune } from '../lib/types'
-import { ETICHETE_LIMBA, ETICHETE_PROFIL } from '../lib/types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL, undeEste } from '../lib/types'
 import Negasit from './Negasit'
 
 const SESIUNI_GRAFIC = 5
@@ -39,7 +39,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
 
   const profil = liceu.profiluri.map((p) => ETICHETE_PROFIL[p])
   const limba = liceu.limbi.map((x) => ETICHETE_LIMBA[x]).join(', ')
-  const unde = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate}, ${liceu.raion}`
+  const unde = undeEste(liceu)
   const scurt = liceu.denumire.replace(/^Liceul (Teoretic|Republican)\s*/i, '').replace(/[„”"]/g, '') || liceu.denumire
 
   return (
@@ -47,7 +47,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
       <TitluPagina
         fir={[{ eticheta: 'Licee', la: '/licee' }, { eticheta: scurt }]}
         titlu={liceu.denumire}
-        sub={`${unde} · profil ${enumerare(profil).toLowerCase()}`}
+        sub={profil.length ? `${unde} · profil ${enumerare(profil).toLowerCase()}` : unde}
       />
 
       <div className="continut fisa">
@@ -172,7 +172,7 @@ function Camp({ eticheta, valoare }: { eticheta: string; valoare: string }) {
   return (
     <div className="camp-info">
       <dt className="camp-info__eticheta">{eticheta}</dt>
-      <dd className="camp-info__valoare">{valoare}</dd>
+      <dd className="camp-info__valoare">{valoare || '—'}</dd>
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura, scrieParametri, useRuta } from '../lib/router'
 import { acord, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu, Sesiune } from '../lib/types'
-import { ETICHETE_LIMBA, ETICHETE_PROFIL } from '../lib/types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL, undeEste } from '../lib/types'
 
 const ANI_EVOLUTIE = 4
 
@@ -77,7 +77,7 @@ function Continut({ date }: { date: Dataset }) {
                           {l.denumire}
                         </Legatura>
                         <span className="comparatie__loc">
-                          {l.localitate === l.raion ? l.raion : `${l.localitate}, ${l.raion}`}
+                          {undeEste(l)}
                         </span>
                         <button type="button" className="comparatie__elimina" onClick={() => elimina(l.id)}>
                           Elimină<span className="sr-only"> {l.denumire}</span>

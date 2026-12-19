@@ -5,7 +5,7 @@ import { cheieCautare, medie, numar, procent } from '../lib/format'
 import { Legatura, scrieParametri, useRuta } from '../lib/router'
 import { acord, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu, Limba, Profil, Sesiune } from '../lib/types'
-import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune } from '../lib/types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL, ultimaSesiune, undeEste } from '../lib/types'
 
 const PE_PAGINA = 10
 const PRAGURI = [0, 7, 8, 9]
@@ -14,10 +14,7 @@ const SORTARI = {
   medie: { eticheta: 'Media BAC', compara: numeric((s) => s.mediaExamen) },
   promovare: { eticheta: 'Promovare', compara: numeric((s) => s.rataPromovare) },
   absolventi: { eticheta: 'Absolvenți', compara: numeric((s) => s.candidati) },
-  denumire: {
-    eticheta: 'Denumire',
-    compara: (a: Liceu, b: Liceu) => a.denumire.localeCompare(b.denumire, 'ro', { numeric: true }),
-  },
+  denumire: { eticheta: 'Denumire', compara: dupaNume },
 } as const
 
 type Sortare = keyof typeof SORTARI
@@ -29,9 +26,13 @@ function numeric(valoare: (s: Sesiune) => number | null) {
     const va = sa ? valoare(sa) : null
     const vb = sb ? valoare(sb) : null
     // Missing values sort last, whichever way the rest goes.
-    if (va === null || vb === null) return Number(vb !== null) - Number(va !== null)
-    return vb - va
+    if (va === null || vb === null) return Number(vb !== null) - Number(va !== null) || dupaNume(a, b)
+    return vb - va || dupaNume(a, b)
   }
+}
+
+function dupaNume(a: Liceu, b: Liceu): number {
+  return a.denumire.localeCompare(b.denumire, 'ro', { numeric: true })
 }
 
 function esteSortare(x: string | null): x is Sortare {
@@ -54,7 +55,12 @@ export default function LiceeList() {
 function Lista({ date }: { date: Dataset }) {
   const { cautare: initial } = useRuta()
   const [cautare, setCautare] = useState(() => initial.get('q') ?? '')
-  const [raion, setRaion] = useState(() => initial.get('raion') ?? '')
+  // An unknown raion (an old link, a typo) would filter everything out while the select
+  // shows "Toate raioanele", so it is dropped.
+  const [raion, setRaion] = useState(() => {
+    const r = initial.get('raion') ?? ''
+    return date.licee.some((l) => l.raion === r) ? r : ''
+  })
   const [profiluri, setProfiluri] = useState(() => lista(initial.get('profil'), PROFILURI))
   const [limbi, setLimbi] = useState(() => lista(initial.get('limba'), LIMBI))
   const [prag, setPrag] = useState(() => {
@@ -65,7 +71,7 @@ function Lista({ date }: { date: Dataset }) {
     const s = initial.get('sort')
     return esteSortare(s) ? s : 'medie'
   })
-  const [pagina, setPagina] = useState(() => Math.max(1, Number(initial.get('pagina')) || 1))
+  const [pagina, setPagina] = useState(() => Math.max(1, Math.floor(Number(initial.get('pagina'))) || 1))
   const rezultate = useRef<HTMLElement>(null)
 
   const raioane = useMemo(
@@ -301,7 +307,7 @@ function Lista({ date }: { date: Dataset }) {
 
 function Rand({ liceu, index }: { liceu: Liceu; index: number }) {
   const s = ultimaSesiune(liceu)
-  const loc = liceu.localitate === liceu.raion ? liceu.raion : `${liceu.localitate}, ${liceu.raion}`
+  const loc = undeEste(liceu)
   const profil = liceu.profiluri.map((p) => ETICHETE_PROFIL[p]).join(', ')
 
   return (
@@ -311,7 +317,7 @@ function Rand({ liceu, index }: { liceu: Liceu; index: number }) {
           {liceu.denumire}
         </Legatura>
         <span className="rand__meta">
-          {loc} · {profil}
+          {profil ? `${loc} · ${profil}` : loc}
         </span>
       </div>
       <span className="rand__col num">
