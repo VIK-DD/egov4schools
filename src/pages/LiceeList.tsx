@@ -14,10 +14,7 @@ const SORTARI = {
   medie: { eticheta: 'Media BAC', compara: numeric((s) => s.mediaExamen) },
   promovare: { eticheta: 'Promovare', compara: numeric((s) => s.rataPromovare) },
   absolventi: { eticheta: 'Absolvenți', compara: numeric((s) => s.candidati) },
-  denumire: {
-    eticheta: 'Denumire',
-    compara: (a: Liceu, b: Liceu) => a.denumire.localeCompare(b.denumire, 'ro', { numeric: true }),
-  },
+  denumire: { eticheta: 'Denumire', compara: dupaNume },
 } as const
 
 type Sortare = keyof typeof SORTARI
@@ -29,9 +26,13 @@ function numeric(valoare: (s: Sesiune) => number | null) {
     const va = sa ? valoare(sa) : null
     const vb = sb ? valoare(sb) : null
     // Missing values sort last, whichever way the rest goes.
-    if (va === null || vb === null) return Number(vb !== null) - Number(va !== null)
-    return vb - va
+    if (va === null || vb === null) return Number(vb !== null) - Number(va !== null) || dupaNume(a, b)
+    return vb - va || dupaNume(a, b)
   }
+}
+
+function dupaNume(a: Liceu, b: Liceu): number {
+  return a.denumire.localeCompare(b.denumire, 'ro', { numeric: true })
 }
 
 function esteSortare(x: string | null): x is Sortare {
