@@ -1122,22 +1122,6 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
 .pasi-flux__pas[data-stare='gata'] .pasi-flux__numar { background: var(--color-background-positive-default-active); color: var(--color-text-base-inverse-on-color); }
 .pasi-flux__pas[data-stare='curent'] .pasi-flux__numar { background: var(--color-background-brand-default); color: var(--color-text-base-inverse-on-color); }
 
-.fisier { display: flex; align-items: center; gap: var(--spacing-12); }
-.fisier__tip {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: var(--spacing-40);
-  height: var(--spacing-40);
-  border-radius: var(--border-radius-8);
-  background: var(--color-background-danger-secondary);
-  color: var(--color-text-danger-on-secondary);
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-16);
-}
-.fisier__text { display: flex; flex-direction: column; gap: var(--spacing-2); flex: 1 1 auto; min-width: 0; }
-.fisier__nume { font-size: var(--font-size-16); line-height: var(--line-height-24); font-weight: var(--font-weight-medium); overflow-wrap: anywhere; }
-
 .admin__derulare { overflow-x: auto; }
 .tabel-admin { width: 100%; border-collapse: collapse; font-size: var(--font-size-14); line-height: var(--line-height-20); }
 .tabel-admin :is(th, td) { padding: var(--spacing-8) var(--spacing-16); text-align: start; font-weight: var(--font-weight-regular); }
@@ -1398,18 +1382,6 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   color: var(--color-text-base-secondary);
   text-align: end;
 }
-.detaliu__anuleaza {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: var(--spacing-2);
-  cursor: pointer;
-}
-.detaliu__anuleaza:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
-
 .buton--fantoma { background: transparent; color: var(--color-text-base-secondary); }
 .buton--fantoma:hover { background: var(--color-background-base-secondary); }
 
@@ -1457,7 +1429,6 @@ fieldset.filtre__grup > legend { margin-bottom: var(--spacing-8); }
   font-size: var(--font-size-12);
   line-height: var(--line-height-16);
 }
-.doc__tip--ciorna { background: var(--color-background-base-secondary); color: var(--color-text-base-secondary); }
 .doc__text { display: flex; flex-direction: column; gap: var(--spacing-2); min-width: 0; }
 .doc__titlu { font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: var(--font-weight-medium); }
 .doc__sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-8); }
