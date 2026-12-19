@@ -66,3 +66,22 @@ def test_position_against_the_national_difference_is_descriptive(institutie, nat
 def test_evolution_lists_sessions_in_order():
     pe_sesiuni = {2025: statistici_sesiune(REZULTATE), 2024: statistici_sesiune([r("a", 10, 5, "7.00", an=2024)])}
     assert [(e["an"], e["candidati"]) for e in evolutie(pe_sesiuni)] == [(2024, 10), (2025, 160)]
+
+
+@pytest.mark.parametrize(("institutie", "asteptat"), [("-0.60", "apropiat"), ("-0.40", "apropiat"),
+                                                      ("-0.61", "mai_indulgent"), ("-0.39", "mai_sever")])
+def test_a_gap_exactly_one_tenth_from_the_national_one_still_counts_as_close(institutie, asteptat):
+    assert pozitie(D(institutie), D("-0.50")) == asteptat
+
+
+def test_an_empty_session_has_no_rates_or_averages_rather_than_zeros():
+    s = statistici_sesiune([])
+    assert (s["candidati"], s["institutii"], s["raioane"]) == (0, 0, {})
+    assert s["rata_promovare"] is None
+    assert s["media_examen"] is None
+    assert s["mediana_examen"] is None
+    assert s["diferenta"] is None
+
+
+def test_a_district_where_nobody_sat_the_exam_has_no_pass_rate():
+    assert statistici_sesiune([r("a", 0, 0, None, raion="Taraclia")])["raioane"]["Taraclia"]["rata_promovare"] is None
