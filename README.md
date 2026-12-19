@@ -245,6 +245,9 @@ Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
 | `GET /api/publicari` | versiunile publicate, cele mai noi întâi, cu sesiunea, raportul și care e live |
 | `GET /api/panou` | sumarul de pe prima pagină a panoului: registru, sesiuni publicate, coada de revizuire, ultimul import |
 | `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100) |
+| `GET /api/conturi` | *administrator*: conturile, cu rol, stare și blocare |
+| `POST /api/conturi/{email}/dezactivare` · `/activare` · `/deblocare` | *administrator*: oprește (închide și sesiunile), repornește, ridică blocarea după parole greșite |
+| `PATCH /api/conturi/{email}` | *administrator*: schimbă rolul (`operator` / `administrator`); nu pe propriul cont |
 | `POST /api/publicari/retragere` | *administrator*: retrage ultima versiune activă (`motiv` obligatoriu); cea anterioară revine live |
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
