@@ -1,0 +1,146 @@
+import { useState } from 'react'
+import Cadru from '../../components/admin/Cadru'
+import { Eroare, Incarcare, useCont } from '../../components/admin/Poarta'
+import { useTitlu } from '../../components/Pagina'
+import { EroareApi, cere, dataOra, useCerere, type ContApi, type Rol } from '../../lib/admin/api'
+import { acord } from '../../lib/statistici'
+import type { Tema } from '../../lib/useTema'
+
+const ROLURI: Record<Rol, string> = { operator: 'Operator', administrator: 'Administrator' }
+
+export default function Conturi({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
+  useTitlu('Conturi · Administrare')
+  const { stare, reincarca } = useCerere<ContApi[]>('/api/conturi')
+
+  return (
+    <Cadru titlu="Conturi" tema={tema} onTema={onTema}>
+      {stare.faza === 'incarcare' && <Incarcare />}
+      {stare.faza === 'eroare' && <Eroare mesaj={stare.mesaj} onReincearca={reincarca} />}
+      {stare.faza === 'gata' && <Lista conturi={stare.date} onSchimbat={reincarca} />}
+    </Cadru>
+  )
+}
+
+function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => void }) {
+  const { cont: eu } = useCont()
+  const [eroare, setEroare] = useState<string | null>(null)
+  const [ocupat, setOcupat] = useState<string | null>(null)
+
+  async function actiune(email: string, cale: string, corp?: unknown) {
+    setOcupat(email)
+    setEroare(null)
+    try {
+      await cere(`/api/conturi/${encodeURIComponent(email)}${cale}`, { metoda: corp ? 'PATCH' : 'POST', corp })
+      onSchimbat()
+    } catch (e) {
+      setEroare(e instanceof EroareApi ? e.message : 'Serverul nu răspunde. Verifică dacă API-ul rulează.')
+    } finally {
+      setOcupat(null)
+    }
+  }
+
+  const active = conturi.filter((c) => c.activ).length
+
+  return (
+    <>
+      <p className="admin__meta">
+        Un cont nou se creează din linia de comandă, ca parola s-o tasteze doar omul care o va folosi:{' '}
+        <code>python -m app.cli creeaza-utilizator --email … --nume … --rol operator</code>. Aici îl dezactivezi, îi schimbi
+        rolul sau îl deblochezi după prea multe parole greșite.
+      </p>
+      {eroare && (
+        <p className="steag-atentie" role="alert">
+          {eroare}
+        </p>
+      )}
+
+      <section className="panou panou--tabel admin__tabel" aria-label="Conturile panoului">
+        <div className="admin__derulare">
+          <table className="tabel-admin">
+            <thead>
+              <tr>
+                <th scope="col">Cont</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Stare</th>
+                <th scope="col">Creat</th>
+                <th scope="col">Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              {conturi.map((c) => {
+                const sine = c.email === eu.email
+                const blocat = ocupat === c.email
+                return (
+                  <tr key={c.email}>
+                    <th scope="row">
+                      {c.nume}
+                      {sine && <span className="admin__meta"> (tu)</span>}
+                      <div className="admin__meta">{c.email}</div>
+                    </th>
+                    <td>
+                      <label className="filtru-admin">
+                        <span className="sr-only">Rolul lui {c.nume}</span>
+                        <select
+                          className="camp camp--select"
+                          value={c.rol}
+                          disabled={sine || blocat}
+                          title={sine ? 'Rolul tău îl schimbă alt administrator' : undefined}
+                          onChange={(e) => void actiune(c.email, '', { rol: e.target.value })}
+                        >
+                          {Object.entries(ROLURI).map(([cod, eticheta]) => (
+                            <option key={cod} value={cod}>
+                              {eticheta}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </td>
+                    <td>
+                      {!c.activ ? (
+                        <span className="insigna insigna--neutru">dezactivat</span>
+                      ) : c.blocat ? (
+                        <span className="insigna insigna--atentie">
+                          blocat până la {new Date(c.blocat_pana_la ?? '').toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })}
+                        </span>
+                      ) : (
+                        <span className="insigna insigna--pozitiv">activ</span>
+                      )}
+                    </td>
+                    <td className="tabel-admin__slab">{dataOra(c.creat_la)}</td>
+                    <td>
+                      <div className="admin__actiuni">
+                        {c.blocat && c.activ && (
+                          <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/deblocare')}>
+                            Deblochează
+                          </button>
+                        )}
+                        {c.activ ? (
+                          !sine && (
+                            <button type="button" className="buton buton--fantoma buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/dezactivare')}>
+                              Dezactivează
+                            </button>
+                          )
+                        ) : (
+                          <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/activare')}>
+                            Reactivează
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p className="admin__subsol">
+        <span>
+          {acord(conturi.length, 'cont', 'conturi')} · {acord(active, 'activ', 'active')} · un cont dezactivat iese imediat din
+          toate sesiunile
+        </span>
+      </p>
+    </>
+  )
+}
