@@ -216,3 +216,22 @@ def test_concurrent_wrong_passwords_are_all_counted(motor_izolat, monkeypatch):
 
     with Session(motor) as s:
         assert gaseste_cont(s, email).esecuri_autentificare == incercari
+
+
+def test_reactivating_an_account_does_not_revive_its_old_sessions(sesiune, cont):
+    from app.conturi import reactiveaza_cont
+
+    token = creeaza_sesiune(sesiune, cont)
+    dezactiveaza_cont(sesiune, cont.email, actor=cont)
+    reactiveaza_cont(sesiune, cont.email, actor=cont)
+
+    assert sesiune_valida(sesiune, token) is None
+
+
+def test_a_new_password_closes_every_open_session(sesiune, cont):
+    from app.conturi import schimba_parola
+
+    token = creeaza_sesiune(sesiune, cont)
+    schimba_parola(sesiune, cont.email, "o parolă nouă și lungă")
+
+    assert sesiune_valida(sesiune, token) is None
