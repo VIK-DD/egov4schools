@@ -47,7 +47,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
       <TitluPagina
         fir={[{ eticheta: 'Licee', la: '/licee' }, { eticheta: scurt }]}
         titlu={liceu.denumire}
-        sub={`${unde} · profil ${enumerare(profil).toLowerCase()}`}
+        sub={profil.length ? `${unde} · profil ${enumerare(profil).toLowerCase()}` : unde}
       />
 
       <div className="continut fisa">
@@ -172,7 +172,7 @@ function Camp({ eticheta, valoare }: { eticheta: string; valoare: string }) {
   return (
     <div className="camp-info">
       <dt className="camp-info__eticheta">{eticheta}</dt>
-      <dd className="camp-info__valoare">{valoare}</dd>
+      <dd className="camp-info__valoare">{valoare || '—'}</dd>
     </div>
   )
 }

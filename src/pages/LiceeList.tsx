@@ -316,7 +316,7 @@ function Rand({ liceu, index }: { liceu: Liceu; index: number }) {
           {liceu.denumire}
         </Legatura>
         <span className="rand__meta">
-          {loc} · {profil}
+          {profil ? `${loc} · ${profil}` : loc}
         </span>
       </div>
       <span className="rand__col num">
