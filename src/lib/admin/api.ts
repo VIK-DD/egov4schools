@@ -71,6 +71,16 @@ export interface PanouApi {
   ultimul_import: ImportApi | null
 }
 
+export interface ContApi {
+  email: string
+  nume: string
+  rol: Rol
+  activ: boolean
+  blocat: boolean
+  blocat_pana_la: string | null
+  creat_la: string
+}
+
 export interface InstitutieApi {
   id: string
   denumire: string

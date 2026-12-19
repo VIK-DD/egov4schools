@@ -14,7 +14,7 @@ interface Intrare {
 
 const ROLURI = { operator: 'Operator', administrator: 'Administrator' } as const
 
-const nav = (deRevizuit?: number): Intrare[] => [
+const nav = (deRevizuit: number | undefined, administrator: boolean): Intrare[] => [
   { la: '/admin', semn: '◧', eticheta: 'Panou', activ: (r) => r.nume === 'admin' },
   { la: '/admin/import', semn: '↧', eticheta: 'Import date', activ: (r) => r.nume === 'admin-import' },
   {
@@ -28,6 +28,10 @@ const nav = (deRevizuit?: number): Intrare[] => [
   { la: '/admin/documente', semn: '🗎', eticheta: 'Documente', activ: (r) => r.nume === 'admin-documente' },
   { la: '/admin/publicari', semn: '⇪', eticheta: 'Publicări', activ: (r) => r.nume === 'admin-publicari' },
   { la: '/admin/jurnal', semn: '◷', eticheta: 'Jurnal activitate', activ: (r) => r.nume === 'admin-jurnal' },
+  // Only administrators manage accounts; an operator would get a 403 there anyway.
+  ...(administrator
+    ? [{ la: '/admin/conturi', semn: '◉', eticheta: 'Conturi', activ: (r: Ruta) => r.nume === 'admin-conturi' }]
+    : []),
 ]
 
 interface Props {
@@ -63,7 +67,7 @@ export default function Cadru({ titlu, tema, onTema, actiuni, children }: Props)
         </Legatura>
 
         <nav className="admin__nav" aria-label="Secțiuni de administrare">
-          {nav(sumar?.randuri_nedecise).map((n) => (
+          {nav(sumar?.randuri_nedecise, cont.rol === 'administrator').map((n) => (
             <Legatura
               key={n.eticheta}
               className="admin__link"
