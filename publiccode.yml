@@ -1,0 +1,80 @@
+# Descrierea standard a proiectului pentru cataloagele de software public
+# (https://github.com/publiccodeyml/publiccode.yml), folosită de Italia, Suedia, Olanda și alții.
+publiccodeYmlVersion: "0.4"
+
+name: eGov4Schools
+url: "https://github.com/VIK-DD/egov4schools"
+softwareVersion: "0.1.0"
+
+platforms:
+  - web
+
+categories:
+  - data-visualization
+  - data-analytics
+  - digital-citizenship
+
+developmentStatus: development
+softwareType: standalone/web
+
+intendedAudience:
+  countries:
+    - MD
+  scope:
+    - education
+
+description:
+  ro:
+    shortDescription: >-
+      Platformă publică prin care părinții compară liceele din Republica Moldova pe baza
+      rezultatelor oficiale la bacalaureat.
+    longDescription: >-
+      eGov4Schools citește rapoartele publice ANCE cu rezultatele la bacalaureat (2015–2026),
+      reconstruiește identitatea fiecărui liceu de la un an la altul, pentru că rapoartele nu au
+      cod de instituție, și trimite la un om potrivirile nesigure. După revizuire, un administrator
+      publică o versiune nouă de date, iar site-ul public, static și fără conturi, o arată.
+      Pe lângă medii și promovare, site-ul arată diferența dintre media pe anii de liceu și media
+      la examen, ca indicator descriptiv al felului în care notează școala. Interfața e construită
+      pe MUD, sistemul de design al statului. Proiect civic independent, neoficial.
+    features:
+      - Listă de licee cu căutare, filtre și sortare
+      - Comparație între până la trei licee
+      - Fișa liceului, cu evoluția pe sesiuni și pe discipline
+      - Situația națională
+      - Pagină de date și metodologie, cu limitările declarate
+      - Panou de administrare pentru import, revizuire și publicare
+      - Date deschise publicate cu fiecare versiune, inclusiv aliasurile și corecțiile
+  en:
+    shortDescription: >-
+      Public website for parents to compare high schools in the Republic of Moldova using official
+      baccalaureate results.
+    longDescription: >-
+      eGov4Schools reads the public ANCE reports with baccalaureate results (2015–2026), rebuilds each
+      school's identity across years, since the reports carry no institution code, and sends uncertain
+      matches to a human reviewer. After review, an administrator publishes a new data version, which
+      the static public site shows, with no user accounts. Besides averages and pass rates, the site
+      shows the gap between a school's own grades and the external exam grade, as a descriptive
+      indicator. Built on MUD, Moldova's government design system. Independent civic project.
+    features:
+      - School list with search, filters and sorting
+      - Side-by-side comparison of up to three schools
+      - School page with results over the years and by subject
+      - National overview
+      - Data and methodology page with stated limitations
+      - Admin panel for import, review and publishing
+      - Open data published with every version, including aliases and corrections
+
+legal:
+  license: MIT
+  mainCopyrightOwner: VIK-DD
+  repoOwner: VIK-DD
+
+maintenance:
+  type: community
+  contacts:
+    - name: VIK-DD
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - ro

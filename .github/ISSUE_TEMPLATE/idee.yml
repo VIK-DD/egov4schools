@@ -1,0 +1,32 @@
+name: Idee sau îmbunătățire
+description: Ceva ce ar face site-ul mai util pentru părinți sau panoul mai ușor de folosit.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Unele lucruri sunt decise deja și nu se redeschid: doar liceele (BAC există doar la clasele X–XII),
+        fără conturi pentru public și fără date personale.
+  - type: dropdown
+    id: unde
+    attributes:
+      label: Pentru cine
+      options:
+        - Părinți și elevi (site-ul public)
+        - Cei care încarcă datele (panoul de administrare)
+        - Dezvoltatori (cod, documentație)
+    validations:
+      required: true
+  - type: textarea
+    id: problema
+    attributes:
+      label: Ce problemă rezolvă
+      description: Ce încerci să faci acum și de ce e greu.
+    validations:
+      required: true
+  - type: textarea
+    id: propunere
+    attributes:
+      label: Ce propui
+    validations:
+      required: true

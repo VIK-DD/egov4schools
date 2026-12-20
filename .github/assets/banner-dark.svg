@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="eGov4Schools — compară liceele din Republica Moldova după rezultatele oficiale la bacalaureat">
+  <title>eGov4Schools — compară liceele din Republica Moldova după rezultatele oficiale la bacalaureat</title>
+  <rect width="1280" height="320" rx="24" fill="#161B22"/>
+  <rect x=".5" y=".5" width="1279" height="319" rx="23.5" fill="none" stroke="#30363D"/>
+  <rect x="72" y="70" width="10" height="34" rx="2" fill="#0046AE"/>
+  <rect x="86" y="70" width="10" height="34" rx="2" fill="#FFD200"/>
+  <rect x="100" y="70" width="10" height="34" rx="2" fill="#CC092F"/>
+  <text x="126" y="94" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="1.4" fill="#8B949E">PROIECT CIVIC INDEPENDENT · NEOFICIAL</text>
+  <text x="70" y="178" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="-1.5" fill="#F0F6FC">eGov<tspan fill="#0058D2">4</tspan>Schools</text>
+  <text x="72" y="226" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#C9D1D9">Compară liceele din Republica Moldova</text>
+  <text x="72" y="260" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#C9D1D9">după rezultatele oficiale la bacalaureat.</text>
+  <rect x="860" y="103.80000000000001" width="34" height="146.2" rx="8" fill="#30363D"/>
+  <rect x="868" y="131" width="18" height="118.99999999999999" rx="5" fill="#0058D2"/>
+  <rect x="934" y="114" width="34" height="136" rx="8" fill="#30363D"/>
+  <rect x="942" y="124.2" width="18" height="125.8" rx="5" fill="#0058D2"/>
+  <rect x="1008" y="93.6" width="34" height="156.4" rx="8" fill="#30363D"/>
+  <rect x="1016" y="144.6" width="18" height="105.4" rx="5" fill="#0058D2"/>
+  <rect x="1082" y="120.80000000000001" width="34" height="129.2" rx="8" fill="#30363D"/>
+  <rect x="1090" y="129.3" width="18" height="120.69999999999999" rx="5" fill="#0058D2"/>
+  <rect x="1156" y="100.4" width="34" height="149.6" rx="8" fill="#30363D"/>
+  <rect x="1164" y="114" width="18" height="136" rx="5" fill="#0058D2"/>
+  <line x1="840" y1="250" x2="1220" y2="250" stroke="#30363D" stroke-width="2"/>
+  <rect x="862" y="268" width="14" height="14" rx="3" fill="#30363D"/>
+  <text x="884" y="280" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8B949E">media pe anii de liceu</text>
+  <rect x="1050" y="268" width="14" height="14" rx="3" fill="#0058D2"/>
+  <text x="1072" y="280" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#8B949E">media la examen</text>
+</svg>

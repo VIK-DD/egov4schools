@@ -1,16 +1,107 @@
-# eGov4Schools
+<div align="center">
 
-Platformă publică prin care părinții pot compara liceele din Republica Moldova pe baza
-rezultatelor oficiale la bacalaureat.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <img src=".github/assets/banner-light.svg" width="100%" alt="eGov4Schools — compară liceele din Republica Moldova după rezultatele oficiale la bacalaureat">
+</picture>
 
-**Proiect civic independent. Nu reprezintă MEC, ANCE sau AGE.**
+<br><br>
 
-Interfața este construită pe [Modelul Unitar de Design](https://mud.egov.md) (MUD),
-sistemul de design al statului, publicat de Agenția de Guvernare Electronică.
+[![CI](https://github.com/VIK-DD/egov4schools/actions/workflows/ci.yml/badge.svg)](https://github.com/VIK-DD/egov4schools/actions/workflows/ci.yml)
+[![Licență MIT](https://img.shields.io/badge/licen%C8%9B%C4%83-MIT-3DA639?style=flat-square)](LICENSE)
+[![Ultimul commit](https://img.shields.io/github/last-commit/VIK-DD/egov4schools?style=flat-square&label=ultimul%20commit)](https://github.com/VIK-DD/egov4schools/commits/main)
+[![Date](https://img.shields.io/badge/date-ANCE%202015%E2%80%932026-0058D2?style=flat-square)](data/README.md)
+[![Fără conturi publice](https://img.shields.io/badge/date%20personale-niciuna-6E7781?style=flat-square)](#despre)
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](src/)
+[![React 19](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](src/)
+[![Vite](https://img.shields.io/badge/Vite-9135FF?style=for-the-badge&logo=vite&logoColor=white)](vite.config.ts)
+[![MUD](https://img.shields.io/badge/MUD-design%20system-0058D2?style=for-the-badge)](docs/mud.md)
+[![Python 3.13](https://img.shields.io/badge/Python%203.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](backend/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](docs/api.md)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL%2017-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](docs/backend.md#baza-de-date)
+[![Docker](https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
+
+<a href="https://discord.gg/CbDy3GyhWm"><img src=".github/assets/discord.svg" height="40" alt="Intră pe Discord"></a>
+
+**[Despre](#despre)** · **[Ce poți face](#ce-poți-face)** · **[Pornire rapidă](#pornire-rapidă)** · **[Structura](#structura-proiectului)** · **[Documentație](#documentație)** · **[Contribuie](#contribuie)**
+
+</div>
+
+> [!IMPORTANT]
+> **Proiect civic independent.** Nu reprezintă Ministerul Educației și Cercetării (MEC),
+> Agenția Națională pentru Curriculum și Evaluare (ANCE) sau Agenția de Guvernare Electronică (AGE).
+> Fără rapoarte oficiale încărcate, aplicația arată **date demonstrative** și o bandă galbenă care spune asta.
 
 ---
 
+## Despre
+
+Părinții aleg un liceu după vorbe și după clasamente care circulă pe rețele.
+**eGov4Schools** pune într-un singur loc rezultatele oficiale la bacalaureat, pe fiecare liceu
+și pe fiecare sesiune, ca să poată fi comparate liniștit.
+
+- **Doar date publice.** Rapoartele ANCE, 2015–2026, citite automat din PDF. Fiecare cifră păstrează
+  legătura cu documentul de la sursă.
+- **Un indicator pe care nu-l publică nimeni:** diferența dintre media pe anii de liceu și media
+  la examen. Răspunde la „pot avea încredere în notele pe care școala le dă copilului meu?”.
+  Se arată descriptiv („notează mai sever / mai indulgent decât media națională”), niciodată ca acuzație.
+- **Fără conturi, fără date personale.** Site-ul public e static și se regenerează la fiecare publicare.
+- **Construit pe [MUD](https://mud.egov.md)**, sistemul de design al statului, în temă deschisă și închisă.
+
+## Ce poți face
+
+### Pe site-ul public
+
+| Ecran | Adresă | Ce vezi |
+|---|---|---|
+| 🏠 **Acasă** | `/` | liceele cu cele mai bune rezultate în ultima sesiune, raioanele, cifrele naționale |
+| 🔎 **Licee** | `/licee` | toate liceele, cu căutare, filtre (raion, profil, limbă, prag) și sortare |
+| ⚖️ **Comparație** | `/comparatie` | până la 3 licee unul lângă altul |
+| 🏫 **Fișa liceului** | `/liceu/<id>` | evoluția pe sesiuni, disciplinele, diferența dintre note |
+| 🇲🇩 **Situația națională** | `/national` | promovarea și distribuția mediilor pe toată țara |
+| 📚 **Date și metodologie** | `/metodologie` | de unde vin datele, cum sunt prelucrate și ce nu pot spune |
+
+### În panoul de administrare
+
+Panoul (`/admin`) e pentru cei care încarcă datele, nu pentru public. Urmează drumul datelor:
+
+```mermaid
+flowchart LR
+    A["📄 PDF ANCE"] --> B["Import<br/>extragere automată"]
+    B --> C["Validare<br/>erori și avertismente"]
+    C --> D["Revizuire<br/>un om decide ce nu e sigur"]
+    D --> E["Publicare<br/>versiune nouă, datată"]
+    E --> F["🌐 Site public<br/>licee.json + date deschise"]
+```
+
+Ecrane: Panou · Import · Coadă de revizuire · Instituții · Documente · Publicări · Jurnal · Conturi.
+Două roluri (`operator`, `administrator`), audit pentru fiecare acțiune, nicio înregistrare publică.
+
+### Cum se potrivesc instituțiile
+
+Rapoartele ANCE nu au cod de instituție, iar același liceu e scris diferit de la an la an
+(`CHIŞINĂU` / `CHIȘINĂU`, `"M.EMINESCU"` / „Mihai Eminescu”). Identitatea se reconstruiește
+din denumire și localitate:
+
+| Scor | Ce se întâmplă |
+|---|---|
+| **≥ 0,95** | potrivire automată |
+| **≥ 0,80** | merge la un om, cu sugestie și motiv |
+| **< 0,80** | instituție nouă |
+
+Nu se ghicește niciodată o potrivire. Detaliile: [`docs/date.md`](docs/date.md).
+
+## Stack
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/stack-dark.svg">
+  <img src=".github/assets/stack-light.svg" width="100%" alt="Stack: React, TypeScript, Vite, MUD; Python, FastAPI, SQLAlchemy, pytest, uv; PostgreSQL, Docker, nginx, GitHub Actions">
+</picture>
+
 ## Pornire rapidă
+
+**Doar site-ul, cu date demonstrative** (Node 22):
 
 ```bash
 npm install          # instalează și copiază MUD în public/mud/
@@ -18,353 +109,141 @@ npm run data:build   # generează public/data/licee.json
 npm run dev          # http://localhost:5173
 ```
 
-Aplicația pornește cu **date demonstrative** și afișează o bandă galbenă care spune asta.
-Cifrele sunt generate determinist, denumirile sunt generice („Liceul Teoretic nr. 12").
-Nimic din ce se vede înainte de pasul următor nu reprezintă rezultate reale.
-
-Panoul de administrare (`/admin`) există în `npm run dev` și într-un build făcut cu
-`VITE_ADMIN=1 npm run build` (demo local). În build-ul public, adresele `/admin` dau 404.
-Asta nu este control de acces: autentificarea o face API-ul, pe server.
-
-## Date reale
-
-1. Descarcă rapoartele finale de la ANCE — de exemplu
-   `bac2023_rezultate_finale_licee.pdf` de pe [ance.gov.md](https://ance.gov.md).
-2. Pune-le în `data/raw/`.
-3. Extrage tabelele și construiește setul:
+**Sistemul complet** (site, panou, API, bază de date), cu Docker:
 
 ```bash
-uv run --project backend python scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
-python3 scripts/match.py --randuri data/randuri.json --report
-npm run data:build
+cp .env.example .env              # pune o parolă în POSTGRES_PASSWORD
+docker compose up -d --build      # http://localhost:8080
 ```
 
-Banda de avertisment dispare singură când `provenienta` devine `"ance"`.
+Primul cont de administrator și datele inițiale se creează din terminal, pașii sunt în
+[`docs/prezentare.md`](docs/prezentare.md). Backend-ul pentru dezvoltare: [`docs/backend.md`](docs/backend.md).
 
----
+<details>
+<summary><b>Toate comenzile <code>npm run</code></b></summary>
 
-## De ce există pipeline-ul
-
-Rapoartele ANCE sunt PDF-uri, iar aceeași instituție apare scrisă diferit de la o sesiune
-la alta. Nicăieri nu există un cod de instituție — doar o numerotare care se schimbă anual.
-Identitatea trebuie reconstruită din denumire plus localitate.
-
-Diferențe reale, observate în rapoartele publicate:
-
-| Problemă | Exemplu |
+| Comandă | Ce face |
 |---|---|
-| Diacritice cu sedilă în loc de virgulă | `CHIŞINĂU` vs `CHIȘINĂU` |
-| Forma juridică prezentă sau absentă | `INSTITUŢIA PUBLICĂ LICEUL TEORETIC "SPIRU HARET"` vs `Liceul Teoretic „Spiru Haret"` |
-| Ghilimele duplicate din export CSV | `""Spiru Haret""` |
-| Localitatea lipită de denumire | `CHIŞINĂULICEUL DE CREATIVITATE…` |
-| Prenume abreviat | `"M.EMINESCU"` vs `„Mihai Eminescu"` |
+| `dev` | site-ul și panoul, cu reîncărcare la salvare |
+| `build` | verificare TypeScript + build de producție în `dist/` |
+| `preview` | servește build-ul local |
+| `typecheck` | doar verificarea TypeScript |
+| `data:build` | construiește `public/data/licee.json` |
+| `data:normalize` | arată normalizarea pe exemplele reale |
+| `docs:links` | verifică linkurile din documentație |
+| `db:up` | pornește PostgreSQL în Docker (`127.0.0.1:5433`) |
+| `db:migrate` | aduce schema bazei la zi (Alembic) |
+| `api:dev` | API-ul pe portul 8000, cu reîncărcare |
+| `backend:test` | testele backend-ului (pytest) |
 
-`backend/app/pipeline/normalize.py` reduce fiecare denumire la o cheie stabilă.
-`backend/app/pipeline/match.py` o compară cu registrul, **doar în aceeași localitate**, și clasifică:
+</details>
 
-- **≥ 0,95** — potrivire automată
-- **≥ 0,80** — trimisă la revizuire umană, cu sugestie și motiv
-- **< 0,80** — instituție nouă
+## Structura proiectului
 
-Ce nu se poate decide mecanic ajunge la un om. Nu se ghicește niciodată.
-
-Verifică normalizatorul pe exemplele reale:
-
-```bash
-npm run data:normalize
+```text
+egov4schools/
+├── src/                 site-ul public și panoul admin (React + TypeScript)
+│   ├── pages/           un fișier pe ecran; pages/admin/ pentru panou
+│   ├── components/      bucăți refolosite: antet, subsol, grafice, comparație
+│   ├── lib/             date, router, statistici, formatare în română, tema
+│   └── styles/          app.css, doar cu tokens MUD
+├── backend/             API-ul și prelucrarea datelor (Python + FastAPI)
+│   ├── app/pipeline/    PDF → rânduri → chei → potriviri, bibliotecă pură
+│   ├── app/api/         rutele HTTP
+│   ├── migrations/      schema bazei, pas cu pas (Alembic)
+│   └── tests/           pytest: pipeline, bază, autentificare, API
+├── scripts/             comenzi mici peste backend și pentru build
+├── data/                lista rapoartelor ANCE; PDF-urile stau local în data/raw/
+├── public/data/         setul de date servit de site
+├── deploy/              configurația nginx
+├── docs/                documentația, ghidul testerului, planurile pe etape
+└── .github/             CI, Dependabot, șabloane, imaginile din README
 ```
 
----
+| Folder | Ce face | Unde citești mai mult |
+|---|---|---|
+| [`src/`](src/) | interfața: ecranele publice, panoul admin, logica din browser | [`src/README.md`](src/README.md) |
+| [`backend/`](backend/) | importul rapoartelor, revizuirea, conturile, publicarea | [`backend/README.md`](backend/README.md) |
+| [`scripts/`](scripts/) | extragere, normalizare, potrivire din terminal; copierea MUD | [`scripts/README.md`](scripts/README.md) |
+| [`data/`](data/) | sursele oficiale, cu amprentă SHA-256 pentru fiecare PDF | [`data/README.md`](data/README.md) |
+| [`docs/`](docs/) | tot ce nu încape aici | [`docs/README.md`](docs/README.md) |
+| [`deploy/`](deploy/) | cum servește nginx site-ul, `/admin`, `/data/` și `/api` | [`deploy/README.md`](deploy/README.md) |
 
-## MUD: o notă importantă
+## Documentație
 
-Pachetul `@egov-moldova/mud@1.1.9` **declara în `exports` patru intrări care lipseau din
-arhiva publicată pe npm**:
-
-| Declarat | Există în 1.1.9 |
+| Document | Despre |
 |---|---|
-| `dist/index.js` (intrarea principală) | nu |
-| `dist/index.cjs.js` | nu |
-| `dist/esm/loader.js` (ținta lui `@egov-moldova/mud/loader`) | nu |
-| `dist/components/index.js` | nu |
-| `dist/mud/**` | **da** |
+| [Datele](docs/date.md) | cum ajunge un PDF ANCE pe site și de ce e nevoie de potrivire |
+| [Backend](docs/backend.md) | baza de date, conturile, testele |
+| [API](docs/api.md) | rutele, viața unui raport, publicarea |
+| [MUD](docs/mud.md) | cum e încărcat sistemul de design, tema închisă, regula de stilizare |
+| [Prezentarea](docs/prezentare.md) | sistemul complet pe un calculator, în 15 minute |
+| [Ghidul testerului](docs/qa/ghid-tester.md) | scenariile de testare și cum raportezi o problemă |
+| [Designul backend-ului](docs/superpowers/specs/2026-09-16-backend-design.md) | deciziile și etapele, în detaliu |
 
-Concret: `import { defineCustomElements } from '@egov-moldova/mud/loader'` — varianta din
-README-ul pachetului — nu se putea rezolva, iar build-ul eșua.
+## Stadiul proiectului
 
-Ce livrează pachetul este exact ce documentează `INTEGRATION.md`: folderul `dist/mud/`,
-încărcat din `<head>` ca fișiere statice. Așa îl folosim și noi.
-`scripts/sync-mud.mjs` copiază folderul în `public/mud/` la fiecare `install`, `dev` și `build`,
-iar `index.html` îl încarcă în trei linii.
+- [x] Extragerea din PDF, testată pe toate cele 22 de rapoarte ANCE (2015–2026)
+- [x] Registrul de instituții, cu identificatori stabili și tabel de alias-uri
+- [x] Bază de date, conturi, import, revizuire, publicare versionată
+- [x] Panoul de administrare complet
+- [x] Ecranele publice: acasă, listă, comparație, fișă, situația națională, metodologie
+- [x] Sistemul complet în Docker Compose
+- [ ] Prima publicare cu date oficiale pe un site găzduit public
+- [ ] Prezentarea proiectului la MEC
 
-Folderul se copiază **întreg**: încărcătorul Stencil își găsește chunk-urile și SVG-urile
-prin `import.meta.url`, relativ la `mud.esm.js`. Mutarea fișierelor individuale strică
-rezolvarea la runtime.
-
-Era un bug de împachetare, nu de utilizare. **Din versiunea 1.2.5** (cea instalată acum),
-toate cele patru intrări există în arhivă și `@egov-moldova/mud/loader` se rezolvă.
-Încărcarea statică de mai sus rămâne, pentru că funcționează; trecerea la importul din
-pachet ar fi o schimbare separată.
-
-### Tema închisă
-
-MUD livrează tema închisă ca suprascriere de tokens sub `[data-theme='dark']`.
-`src/lib/useTema.ts` pune atributul pe `<html>` și atât — nu există o a doua foaie de stil
-de întreținut. Preferința se salvează în `localStorage`, cu revenire la setarea sistemului.
-
----
-
-## Structura
-
-```
-src/
-  pages/            ecranele publice: Acasa, LiceeList (listare, filtre, sortare),
-                    Comparatie, FisaLiceu, Situatia (națională), Metodologie, Negasit
-  pages/admin/      panoul: Panou, Import, Revizuire, Institutii, Documente,
-                    Publicari, Jurnal
-  components/       Antet, Subsol, BandaDemo, Grafice, TavaComparatie, ButonCompara, …
-  components/admin/ Cadru (meniul lateral) și Poarta (conectarea)
-  lib/              tipuri, încărcarea datelor, router, statistici, formatare
-                    românească, hook-ul de temă
-  lib/admin/        clientul API-ului și etichetele românești pentru coduri
-  styles/           app.css — doar tokens MUD, nicio valoare scrisă de mână
-backend/
-  app/pipeline/     normalizare, potrivire, extragere PDF — bibliotecă pură, testată
-  app/api/          rutele FastAPI: autentificare, importuri, revizuire, instituții,
-                    publicări, panou
-  app/              logica fiecărei etape: conturi, importuri, validare, potrivire,
-                    revizuire, publicare, statistici, audit
-  migrations/       migrațiile Alembic
-  tests/            pytest: pipeline, bază de date, autentificare, API
-scripts/
-  normalize.py      exemple de normalizare (peste backend/app/pipeline)
-  match.py          potrivirea cu registrul (peste backend/app/pipeline)
-  extract_ance.py   PDF ANCE → rânduri (peste backend/app/pipeline)
-  build_dataset.py  construiește public/data/licee.json
-  sync-mud.mjs      copiază MUD în public/
-deploy/nginx.conf   site-ul static, /admin, /data/ și proxy spre /api
-docs/superpowers/   design și planuri de implementare, pe etape
-docs/qa/            ghidul testerului și rapoartele de test
-data/raw/           aici pui rapoartele ANCE (ignorat de git)
-public/data/        setul generat, servit de aplicație
-```
-
-## Backend
-
-În construcție, pe etape — designul complet e în
-[`docs/superpowers/specs/2026-09-16-backend-design.md`](docs/superpowers/specs/2026-09-16-backend-design.md).
-Python 3.13, gestionat cu [uv](https://docs.astral.sh/uv/).
-
-```bash
-npm run backend:test   # testele backend-ului
-```
-
-Etapa 1 (gata): pipeline-ul de date e bibliotecă în `backend/app/pipeline`, cu teste.
-Scripturile din `scripts/` sunt doar comenzi peste ea.
-
-### Baza de date
-
-Etapa 2 (gata): PostgreSQL 17 în Compose, modelele și migrațiile Alembic, cu invarianții
-impuși de bază, nu doar de cod.
-
-```bash
-cp .env.example .env   # pune o parolă în POSTGRES_PASSWORD
-npm run db:up          # pornește Postgres pe 127.0.0.1:5433
-npm run db:migrate     # aduce schema la zi
-```
-
-Baza ascultă doar pe interfața locală și nu e expusă în afara acestei mașini.
-Parola stă în `.env`, care nu intră în repo.
-
-Ce impune baza, dincolo de coloane: rândurile unui import au poziții unice; un rând
-potrivit trebuie să numească instituția; o excludere cere motiv; orice decizie e datată;
-corecțiile ating doar câmpuri numerice și au explicație; jurnalul de audit se poate doar
-completa, nu modifica. Testele din `backend/tests/db/` le verifică una câte una,
-provocând eroarea și citind numele constrângerii.
-
-Migrațiile se adaugă, nu se rescriu: constrângerile noi intră într-un fișier nou din
-`backend/migrations/versions/`, ca în `0003` și `0005`.
-
-### Conturi
-
-Etapa 3 (gata): parole argon2id, sesiuni, blocare după încercări eșuate, două roluri
-(`operator`, `administrator`) și audit. Nu există înregistrare publică — primul cont se
-creează din terminal:
-
-```bash
-uv run --directory backend python -m app.cli creeaza-utilizator \
-    --email nume@example.md --nume "Nume Complet" --rol administrator
-```
-
-Parola se cere interactiv, niciodată ca argument: un argument ar rămâne în istoricul
-shell-ului și s-ar vedea în lista de procese. Mai există `listeaza-utilizatori`,
-`dezactiveaza-utilizator` și `schimba-parola`.
-
-Ce ține sistemul de la sine:
-
-- Orice autentificare eșuată întoarce același mesaj — parolă greșită, cont inexistent,
-  blocat sau dezactivat, totuna. Motivul real intră doar în jurnalul de audit.
-- O adresă necunoscută e verificată contra unui hash-momeală, ca timpul de răspuns să nu
-  spună dacă adresa există.
-- Cinci eșecuri blochează contul 15 minute; blocarea se citește din ceas, nu dintr-un job.
-- Sesiunile țin 8 ore, iar în bază stă doar `sha256(token)`. Tokenul se întoarce o
-  singură dată, la creare.
-- Contul dezactivat rămâne în bază — jurnalul trimite la el — dar nu se mai autentifică,
-  iar sesiunile lui încetează să mai fie valide.
-- Încercările făcute în paralel se numără toate: contul e blocat pe rând în timpul verificării.
-
-### API și import
-
-Etapa 4 (gata). Pornire locală, cu baza deja migrată:
-
-```bash
-uv run --directory backend uvicorn app.api:creeaza_aplicatie --factory --port 8000
-```
-
-Documentația interactivă e la `http://localhost:8000/api/docs`. Rutele:
-
-| Rută | Ce face |
-|---|---|
-| `POST /api/autentificare` | email + parolă → cookie `sesiune` (HttpOnly, Secure, SameSite=Strict, Path=/api) |
-| `GET /api/autentificare` | contul autentificat |
-| `DELETE /api/autentificare` | închide sesiunea pe server și șterge cookie-ul |
-| `POST /api/importuri` | încarcă un raport (multipart) |
-| `GET /api/importuri` | importurile, cele mai noi întâi (`limita` ≤ 200, implicit 50; `deplasare`) |
-| `GET /api/importuri/{id}` | starea, numărul de rânduri și de probleme |
-| `POST /api/importuri/{id}/reluare` | reia extragerea unui import rămas în `incarcat`, în `eroare` sau blocat în `extragere` de peste 10 minute |
-| `GET /api/importuri/{id}/randuri` | coada de revizuire: `filtru` = `toate` / `nedecise` / `probleme`; `limita` ≤ 500, `deplasare` |
-| `POST /api/importuri/{id}/randuri/{rand}/decizie` | `existenta` (+ `institutie_id`), `noua` (opțional `institutie_noua`), `exclus` (+ `motiv`) |
-| `POST /api/importuri/{id}/randuri/{rand}/corectii` | corectează o valoare citită greșit: `camp`, `valoare`, `motiv` |
-| `POST /api/importuri/{id}/anulare` | anulează un import nepublicat (`motiv`); instituțiile create doar de el și aliasurile învățate din el se șterg |
-| `POST /api/importuri/{id}/pregatit` | `revizuire → pregatit`; 409 cu ce lipsește |
-| `GET /api/institutii` | registrul: `localitate` (orice grafie), `cautare` (denumire sau cheie) |
-| `GET /api/institutii/{id}` | instituția, cu aliasurile ei |
-| `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip`, `profiluri`, `limbi`; identitatea nu se editează |
-| `GET /api/importuri/{id}/statistici` | previzualizarea statisticilor sesiunii, din rândurile decise ale importului |
-| `POST /api/importuri/{id}/publicare` | *administrator*: `pregatit → publicat`, scrie o versiune nouă și o pune live |
-| `GET /api/publicari` | versiunile publicate, cele mai noi întâi, cu sesiunea, raportul și care e live |
-| `GET /api/panou` | sumarul de pe prima pagină a panoului: registru, sesiuni publicate, coada de revizuire, ultimul import |
-| `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100) |
-| `GET /api/conturi` | *administrator*: conturile, cu rol, stare și blocare |
-| `POST /api/conturi/{email}/dezactivare` · `/activare` · `/deblocare` | *administrator*: oprește (închide și sesiunile), repornește, ridică blocarea după parole greșite |
-| `PATCH /api/conturi/{email}` | *administrator*: schimbă rolul (`operator` / `administrator`); nu pe propriul cont |
-| `POST /api/publicari/retragere` | *administrator*: retrage ultima versiune activă (`motiv` obligatoriu); cea anterioară revine live |
-
-**Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
-`url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
-Fișierul e recunoscut după conținut (`%PDF-`), nu după nume, și are cel mult 20 MB. Același
-fișier a doua oară întoarce 409 cu `import_id` al importului existent.
-
-**Unde ajung fișierele:** în `DIRECTOR_DOCUMENTE` (implicit `var/documente/`, ignorat de git),
-numite după amprenta SHA-256. Directorul nu trebuie să fie servit de serverul web.
-
-**Ce urmează după încărcare:** răspunsul vine imediat, cu starea `incarcat`; extragerea rulează
-în fundal: `incarcat → extragere → revizuire` sau `eroare`, cu mesaj pentru operator (peste 300
-de pagini, PDF ilizibil, niciun tabel de rezultate). Un import rămas în `extragere` înseamnă că
-procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
-
-**Validarea** fiecărui rând separă ce oprește publicarea de ce doar atrage atenția:
-
-- blocante: denumire lipsă, valori necitibile, candidați ≠ promovați + respinși, medii în
-  afara [1, 10], media la examen lipsă deși cineva a promovat;
-- avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
-  tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
-
-**Potrivirea** rulează la extragere, doar în aceeași localitate normalizată. Un nume identic
-(fără avertismente de normalizare) sau un alias confirmat acolo e decis de mașină — rândul apare
-cu `decis_automat: true` și poate fi schimbat. Restul așteaptă un om, cu cel mult 3 sugestii.
-
-**Revizuirea**, cât importul e în `revizuire`: fiecare rând primește o instituție existentă, una
-nouă (id stabil, de forma `lt-chisinau-spiru-haret`) sau e exclus cu motiv. Corecțiile păstrează
-valoarea din raport, cer motiv și recalculează problemele rândului. Totul intră în jurnal.
-
-Un import devine `pregatit` doar cu zero rânduri blocante și fiecare rând decis. Atunci numele
-decise devin aliasuri, ca următorul raport care le scrie la fel să se potrivească singur.
-
-**Publicarea** scrie doar din baza de date, în `DIRECTOR_PUBLICARE` (implicit `var/publicat/`):
-`versiuni/v{N}/` cu `licee.json` (schema `Dataset` a site-ului, `provenienta: "ance"`, `versiune`),
-`statistici.json`, `aliasuri.json` și `corectii.json` — date deschise, cu fiecare corecție
-dezvăluită. `curent` e un link către versiunea live, schimbat atomic; serverul web îl servește
-la `/data/`. Un import publicat din nou pentru aceeași sesiune îl înlocuiește pe cel vechi.
-Sesiunile fără medie la examen (nu a promovat nimeni) intră în `licee.json` cu `mediaExamen: null`
-și sunt listate și în `statistici.json` → `fara_medie_examen`; site-ul le arată cu „—” și explicația,
-fără să le pună în clasamentul după medie.
-
-**Panoul admin** (`/admin`, în dezvoltare sau într-un build cu `VITE_ADMIN=1`) lucrează doar cu
-API-ul: conectare, panou, încărcare cu urmărirea extragerii, coada de revizuire (decizii,
-excluderi, corecții, „pregătit”, publicare pentru administrator), registrul de instituții
-(profiluri, limbi, denumirea publică), publicările (cu retragerea versiunii live) și lista
-rapoartelor încărcate; un import nepublicat se poate anula din coadă.
-În dezvoltare pornește API-ul cu `npm run api:dev` (portul 8000) și site-ul cu `npm run dev`; Vite trimite `/api` mai departe,
-deci cookie-ul de sesiune și verificarea `Origin` funcționează ca în producție.
-
-**Sistemul complet în Compose:** `docker compose up -d --build` pornește `db`, `api` (migrațiile
-rulează la pornire; fiecare raport se citește într-un proces separat, cu limite de memorie și
-timp) și `web` (nginx pe <http://localhost:8080>: site-ul, `/admin`, `/data/` din volumul de
-publicare, proxy `/api`). Datele inițiale: `docker compose exec api python -m app.cli
-date-initiale --email <administrator>`. Scenariul de prezentare: [`docs/prezentare.md`](docs/prezentare.md).
-
-Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
-ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
-înainte de a fi citit, chiar și fără autentificare.
-
-Regula pentru CSS: fiecare culoare, spațiere și rază vine dintr-un token MUD.
-Dacă un token lipsește, se adaugă în MUD — nu se scrie o valoare locală.
-
----
-
-## Ce urmează
-
-- [ ] `extract_ance.py` testat pe rapoartele reale, toate sesiunile
-- [x] Registru de instituții cu identificatori stabili + tabel de alias-uri
-- [ ] Ecran de comparație (până la 3 instituții)
-- [ ] Fișa instituției, cu evoluția pe sesiuni
-- [ ] Situația națională
-- [ ] Pagina de date și metodologie, cu limitările declarate
-- [x] Panou de administrare — întâi coada de revizuire, abia apoi încărcarea documentelor
-
-Machetele tuturor acestor ecrane există în Figma, în fișierul „eGov4Schools — MUD",
-în temă deschisă și închisă.
-
----
+Ce s-a schimbat de la o versiune la alta: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Limitări declarate
 
-Se afișează și în interfață, pe pagina de metodologie:
+Apar și pe site, pe pagina de metodologie:
 
-- Datele acoperă **doar liceele**, clasele X–XII. Gimnaziile și școlile primare nu au un
-  examen național comparabil.
-- Media la bacalaureat **nu măsoară calitatea predării** — depinde și de elevii pe care
-  instituția îi primește.
-- O instituție care trimite la examen doar elevii pregătiți poate avea o medie mare și
-  puțini candidați. Numărul de absolvenți se citește împreună cu media.
+- Media la bacalaureat **nu măsoară calitatea predării**: depinde și de elevii admiși.
+- Un liceu care trimite la examen doar elevii pregătiți poate avea medie mare și puțini candidați.
 - O singură sesiune nu este o tendință.
-- Dotarea, cadrele didactice și atmosfera școlii nu se văd în aceste date.
+- Dotarea, profesorii și atmosfera școlii nu se văd în aceste date.
+- Gimnaziile și școlile primare nu apar: nu au un examen național comparabil.
 
----
+## Contribuie
 
-## Echipa
+- 🧪 **Vrei să testezi?** Citește [ghidul testerului](docs/qa/ghid-tester.md) și raportează cu formularul
+  „Problemă găsită la testare” din [Issues](https://github.com/VIK-DD/egov4schools/issues/new/choose).
+- 🛠️ **Vrei să scrii cod?** Regulile sunt în [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- 🔒 **Ai găsit o problemă de securitate?** Nu deschide issue public, vezi [`SECURITY.md`](SECURITY.md).
 
-| Rol | Cine | Ce face |
-|---|---|---|
-| Coordonare, back-end, front-end | inițiatorul proiectului | arhitectura, codul, datele, relația cu MEC |
-| QA — testare | voluntari | testează site-ul și panoul după scenarii și raportează problemele |
-
-**Vrei să testezi?** Testerii voluntari semnează un acord de colaborare neremunerată (cu
-clauză de confidențialitate), primesc un cont pe mediul de test și lucrează după
-[ghidul testerului](docs/qa/ghid-tester.md). Problemele se raportează ca issue, cu formularul
-„Problemă găsită la testare”. Testerii care vor apar aici, cu numele.
+| Rol | Cine |
+|---|---|
+| Coordonare, back-end, front-end, date | [@VIK-DD](https://github.com/VIK-DD) |
+| QA — testare | voluntari, care apar aici cu numele, dacă vor |
 
 ## Licențe
 
-- Codul acestui proiect: MIT.
-- MUD (cod): MIT, © 2026 e-Governance Agency of Moldova —
-  [github.com/egov-moldova/design-system](https://github.com/egov-moldova/design-system)
-- MUD (documentație și materiale vizuale de pe egov.md): CC BY-NC-ND 4.0
-- Datele: rapoarte publice MEC și ANCE, reutilizate cu menționarea sursei.
+- **Codul:** [MIT](LICENSE).
+- **MUD:** cod MIT, © 2026 e-Governance Agency of Moldova, [egov-moldova/design-system](https://github.com/egov-moldova/design-system);
+  documentația și materialele vizuale de pe egov.md: CC BY-NC-ND 4.0.
+- **Datele:** rapoarte publice MEC și ANCE, reutilizate cu menționarea sursei.
+
+Dacă folosești proiectul într-o lucrare, [`CITATION.cff`](CITATION.cff) îți dă citarea gata făcută.
+
+<details>
+<summary><b>🇬🇧 In English</b></summary>
+<br>
+
+**eGov4Schools** is an independent civic project that lets parents in the Republic of Moldova compare
+high schools (*licee*) using the official baccalaureate results published by ANCE, 2015–2026.
+It reads the official PDF reports, rebuilds each school's identity across years (the reports carry no
+institution code), sends uncertain matches to a human reviewer, and publishes a static site plus open data.
+Its distinctive indicator is the gap between a school's own grades and the external exam grade.
+
+Frontend: React 19, TypeScript, Vite, on MUD, Moldova's government design system.
+Backend: Python 3.13, FastAPI, PostgreSQL 17. MIT licensed. Not affiliated with MEC, ANCE or AGE.
+
+</details>
 
 ---
 
-<p align="center">
-  <strong>Calm, capable and yours</strong> · Made in Moldova 🇲🇩
-</p>
+<div align="center">
+
+<b>Calm, capable and yours</b> · Made in Moldova 🇲🇩
+
+</div>
