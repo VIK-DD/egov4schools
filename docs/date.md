@@ -4,18 +4,31 @@
 
 ## Cum pui date reale
 
-1. Descarcă rapoartele finale de la ANCE — de exemplu
-   `bac2023_rezultate_finale_licee.pdf` de pe [ance.gov.md](https://ance.gov.md).
-2. Pune-le în `data/raw/`.
-3. Extrage tabelele și construiește setul:
+1. Descarcă rapoartele de pe [ance.gov.md](https://ance.gov.md), cu numele din
+   [`data/surse.json`](../data/surse.json), și pune-le în `data/raw/` (detalii în [`data/README.md`](../data/README.md)).
+2. Pornește sistemul complet și încarcă-le în bază:
 
 ```bash
-uv run --project backend python scripts/extract_ance.py data/raw/bac2025_rezultate_finale_licee.pdf -o data/randuri.json
-python3 scripts/match.py --randuri data/randuri.json --report
-npm run data:build
+docker compose up -d --build
+docker compose exec api python -m app.cli date-initiale --email <administrator>
 ```
 
-Banda de avertisment dispare singură când `provenienta` devine `"ance"`.
+3. În panou (`/admin`): revizuiești ce n-a putut decide mașina, marchezi importul „pregătit” și îl publici.
+   Site-ul citește versiunea publicată de la `/data/`, iar banda de avertisment dispare singură,
+   pentru că `provenienta` devine `"ance"`.
+
+Pașii, cu ce arăți la fiecare: [`prezentare.md`](prezentare.md).
+
+### Doar extragerea, din terminal
+
+Ca să vezi ce citește pipeline-ul dintr-un raport, fără bază de date:
+
+```bash
+uv run --project backend python scripts/extract_ance.py data/raw/licee_an_curent_2025.pdf -o data/randuri.json
+python3 scripts/match.py --randuri data/randuri.json --report
+```
+
+`npm run data:build` scrie deocamdată doar setul demonstrativ.
 
 ## De ce există pipeline-ul
 
