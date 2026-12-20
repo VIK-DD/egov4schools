@@ -77,6 +77,18 @@ jobs:
       - name: Tests
         run: uv run --frozen pytest -q
 
+  docs:
+    name: Docs — relative links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Every relative link and #anchor in the Markdown files must point somewhere.
+      - name: Check links
+        run: python3 scripts/check_links.py
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

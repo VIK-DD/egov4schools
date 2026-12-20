@@ -13,7 +13,7 @@
 - [ ] Ecranele atinse arată bine în tema deschisă **și** în cea închisă
 - [ ] Nicio valoare CSS scrisă de mână; doar tokens MUD
 - [ ] Nicio dependență nouă (sau a fost discutată într-un issue)
-- [ ] Documentația e la zi (README, `docs/`, README-ul folderului)
+- [ ] Documentația e la zi (README, `docs/`, README-ul folderului) și `npm run docs:links` trece
 
 ## Issue legat
 

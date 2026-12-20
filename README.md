@@ -130,6 +130,7 @@ Primul cont de administrator și datele inițiale se creează din terminal, paș
 | `typecheck` | doar verificarea TypeScript |
 | `data:build` | construiește `public/data/licee.json` |
 | `data:normalize` | arată normalizarea pe exemplele reale |
+| `docs:links` | verifică linkurile din documentație |
 | `db:up` | pornește PostgreSQL în Docker (`127.0.0.1:5433`) |
 | `db:migrate` | aduce schema bazei la zi (Alembic) |
 | `api:dev` | API-ul pe portul 8000, cu reîncărcare |

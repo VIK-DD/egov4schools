@@ -11,6 +11,7 @@ Comenzi mici. Cele în Python sunt doar o ușă spre biblioteca din
 | `normalize.py` | arată cum se reduc la aceeași cheie variantele reale ale unei denumiri | `npm run data:normalize` |
 | `match.py` | potrivește rândurile extrase cu registrul; `--report` dă doar rezumatul | `python3 scripts/match.py --randuri data/randuri.json --report` |
 | `build_dataset.py` | scrie `public/data/licee.json` cu setul demonstrativ (deocamdată doar demo) | `npm run data:build` |
+| `check_links.py` | verifică linkurile relative și ancorele din toate fișierele `.md` | `npm run docs:links` (rulează și în CI) |
 | `sync-mud.mjs` | copiază MUD din `node_modules` în `public/mud/` | singur, la `npm install`, `dev` și `build` |
 
 ## De știut
