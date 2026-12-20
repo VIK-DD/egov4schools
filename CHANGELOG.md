@@ -1,0 +1,53 @@
+# Jurnalul schimbărilor
+
+Tot ce s-a schimbat important în eGov4Schools, de la o versiune la alta.
+Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/), iar versiunile,
+[Semantic Versioning](https://semver.org/lang/ro/).
+
+← [Înapoi la README](README.md)
+
+## [0.1.0] — în pregătire
+
+Prima versiune în care tot fluxul funcționează cap-coadă: raportul ANCE intră în panou,
+un om revizuiește ce nu e sigur, iar site-ul public arată versiunea publicată.
+Data se completează când versiunea primește tag-ul `v0.1.0`.
+
+### Site public
+
+- Ecranele din Figma: acasă, listă, comparație, fișa liceului, situația națională, metodologie (#1).
+- Liceele fără medie la examen apar cu „—” și explicație, nu sunt ascunse (#21).
+- Zece reparații mici în listă, comparație și statistici; clasamentul „cele mai bune rezultate” pe sesiunea anului (#30).
+- Regulile CSS rămase de la machete, scoase (#29).
+
+### Panoul de administrare
+
+- Ecranele din Figma (#2), apoi legate de API-ul real (#17).
+- Instituții (#19), anularea importurilor și Publicări (#20), Jurnal de activitate (#23), Conturi (#31).
+
+### Backend
+
+- Pipeline-ul de date ca bibliotecă, PostgreSQL cu invarianți, conturi și roluri (#5).
+- API, încărcarea PDF-urilor și validarea (#4).
+- Potrivirea și revizuirea (#15); statistici și publicare versionată, cu retragere (#16).
+- Sesiunile se închid când un cont e oprit sau își schimbă parola (#31).
+
+### Infrastructură
+
+- Sistemul complet în Docker Compose: bază, API, nginx, date inițiale (#18).
+- CI: build frontend, teste backend pe PostgreSQL, audit de dependențe; Dependabot săptămânal.
+
+### Calitate
+
+- Primele zece probleme din audit: căderi, accesul la panou, accesibilitate, dependențe (#3).
+- Ghidul testerului, raportul de test și formularul de raportare (#22).
+
+### Documentație
+
+- README-ul rescris ca pagină de prezentare: banner, badge-uri, ce face site-ul și panoul,
+  pornire rapidă, harta folderelor.
+- Manualul tehnic mutat în `docs/`: [date](docs/date.md), [backend](docs/backend.md), [API](docs/api.md), [MUD](docs/mud.md).
+- README scurt în fiecare folder principal: `src/`, `backend/`, `scripts/`, `deploy/`, `docs/`.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`, `publiccode.yml`.
+- Formulare noi de issue („Cifră sau potrivire greșită”, „Idee sau îmbunătățire”) și checklist pentru pull request-uri.
+
+[0.1.0]: https://github.com/VIK-DD/egov4schools/releases/tag/v0.1.0
