@@ -1,0 +1,43 @@
+name: Cifră sau potrivire greșită
+description: O medie, un număr de candidați sau un liceu care nu se potrivește cu raportul ANCE.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mulțumim! Datele vin din rapoartele publice ANCE, așa că cel mai util e să spui unde se vede diferența.
+        Dacă site-ul arată banda galbenă, datele sunt **demonstrative** și cifrele nu sunt reale.
+  - type: input
+    id: liceu
+    attributes:
+      label: Liceul
+      description: Denumirea și localitatea, ca pe site.
+      placeholder: ex. Liceul Teoretic „Spiru Haret”, Chișinău
+    validations:
+      required: true
+  - type: input
+    id: sesiune
+    attributes:
+      label: Sesiunea
+      placeholder: ex. 2025
+    validations:
+      required: true
+  - type: dropdown
+    id: tip
+    attributes:
+      label: Ce pare greșit
+      options:
+        - O cifră (medie, candidați, promovare)
+        - Două licee diferite apar ca unul singur
+        - Același liceu apare de două ori
+        - Denumirea, localitatea sau raionul
+        - Altceva
+    validations:
+      required: true
+  - type: textarea
+    id: detalii
+    attributes:
+      label: Ce vezi pe site și ce scrie în raport
+      description: Adresa paginii de pe site și, dacă îl ai, linkul raportului ANCE cu pagina sau rândul.
+    validations:
+      required: true
