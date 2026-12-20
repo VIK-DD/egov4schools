@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Dacă folosești acest proiect, citează-l astfel."
+title: "eGov4Schools: compararea liceelor din Republica Moldova pe baza rezultatelor la bacalaureat"
+type: software
+authors:
+  - alias: VIK-DD
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/VIK-DD/egov4schools"
+abstract: >-
+  Platformă publică, independentă și neoficială, care citește rapoartele ANCE cu rezultatele la
+  bacalaureat, reconstruiește identitatea liceelor de la un an la altul și le face comparabile
+  pentru părinți. React, TypeScript și MUD în față; Python, FastAPI și PostgreSQL în spate.
+keywords:
+  - bacalaureat
+  - licee
+  - Moldova
+  - date deschise
+  - civic tech
+  - MUD
