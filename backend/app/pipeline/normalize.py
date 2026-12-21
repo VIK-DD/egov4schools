@@ -38,6 +38,8 @@ _TIPURI = (
     ("liceu", r"LICEUL"),
 )
 
+TIPURI = tuple(tip for tip, _ in _TIPURI)
+
 
 @dataclass(frozen=True)
 class Denumire:

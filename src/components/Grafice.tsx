@@ -14,7 +14,8 @@ export interface Coloana {
  */
 export function GraficColoane({ coloane, baza = 0, eticheta }: { coloane: Coloana[]; baza?: number; eticheta: string }) {
   const max = Math.max(...coloane.map((c) => c.valoare))
-  const inaltime = (v: number) => (max <= baza ? 1 : Math.max(0, (v - baza) / (max - baza)))
+  // With nothing above the axis (say, a session with no schools) every bar is empty, not full.
+  const inaltime = (v: number) => (max <= baza ? 0 : Math.max(0, (v - baza) / (max - baza)))
 
   return (
     <ol className="bare" aria-label={eticheta}>

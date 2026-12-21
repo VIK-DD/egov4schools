@@ -5,7 +5,7 @@ import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
 import { useSelectie } from '../lib/comparatie'
 import { diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura } from '../lib/router'
-import { acord, locInClasament, mediiPeDiscipline, ultimulAn } from '../lib/statistici'
+import { acord, agregatNational, locInClasament, mediiPeDiscipline, ultimulAn } from '../lib/statistici'
 import type { Dataset, Liceu, Sesiune } from '../lib/types'
 import { ETICHETE_LIMBA, ETICHETE_PROFIL, undeEste } from '../lib/types'
 import Negasit from './Negasit'
@@ -24,6 +24,22 @@ function Fisa({ date, id }: { date: Dataset; id: string }) {
   return <Continut date={date} liceu={liceu} />
 }
 
+// Same tolerance as the backend's position: within a tenth of a point, a school grades like the rest.
+const TOLERANTA_POZITIE = 0.1
+
+/**
+ * Almost every school's exam average is below its own, so the comparison that tells a parent
+ * something is with the national gap, not with zero. Descriptive, never an accusation.
+ */
+function pozitieNationala(dif: number, nationala: number | null): string {
+  if (nationala === null) return ''
+  const fata = `față de diferența națională (${diferenta(nationala)})`
+  const abatere = dif - nationala
+  if (abatere < -TOLERANTA_POZITIE) return `Școala notează mai indulgent decât media liceelor, ${fata}.`
+  if (abatere > TOLERANTA_POZITIE) return `Școala notează mai sever decât media liceelor, ${fata}.`
+  return `Școala notează apropiat de media liceelor, ${fata}.`
+}
+
 function enumerare(parti: string[]): string {
   return parti.length > 1 ? `${parti.slice(0, -1).join(', ')} și ${parti.at(-1)}` : (parti[0] ?? '')
 }
@@ -36,6 +52,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
   const anterioara = sesiuni.filter((s) => s.an < an).at(-1)
   const loc = useMemo(() => locInClasament(date, liceu.id, an), [date, liceu.id, an])
   const nationale = useMemo(() => mediiPeDiscipline(date, an), [date, an])
+  const nationala = useMemo(() => agregatNational(date, an).diferenta, [date, an])
 
   const profil = liceu.profiluri.map((p) => ETICHETE_PROFIL[p])
   const limba = liceu.limbi.map((x) => ETICHETE_LIMBA[x]).join(', ')
@@ -101,11 +118,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
               <p className="panou__text">
                 La examen, absolvenții au obținut în medie <strong>{diferenta(curenta.diferenta)}</strong> puncte
                 față de media din anii de liceu ({medie(curenta.mediaLiceu)}).{' '}
-                {Math.abs(curenta.diferenta) < 0.15
-                  ? 'Notele din catalog sunt apropiate de rezultatul unui examen extern.'
-                  : curenta.diferenta < 0
-                    ? 'Școala a notat mai indulgent decât a arătat examenul.'
-                    : 'Școala a notat mai sever decât a arătat examenul.'}{' '}
+                {pozitieNationala(curenta.diferenta, nationala)}{' '}
                 Diferența poate reflecta și emoția examenului sau profilul clasei.
               </p>
             </section>

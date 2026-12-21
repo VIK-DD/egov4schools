@@ -26,12 +26,12 @@ Documentația interactivă e la `http://localhost:8000/api/docs`.
 | `POST /api/importuri/{id}/pregatit` | `revizuire → pregatit`; 409 cu ce lipsește |
 | `GET /api/institutii` | registrul: `localitate` (orice grafie), `cautare` (denumire sau cheie) |
 | `GET /api/institutii/{id}` | instituția, cu aliasurile ei |
-| `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip`, `profiluri`, `limbi`; identitatea nu se editează |
+| `PATCH /api/institutii/{id}` | `denumire`, `raion`, `tip` (unul dintre tipurile cunoscute de potrivire, gol = nespecificat), `profiluri`, `limbi`; identitatea nu se editează |
 | `GET /api/importuri/{id}/statistici` | previzualizarea statisticilor sesiunii, din rândurile decise ale importului |
 | `POST /api/importuri/{id}/publicare` | *administrator*: `pregatit → publicat`, scrie o versiune nouă și o pune live |
 | `GET /api/publicari` | versiunile publicate, cele mai noi întâi, cu sesiunea, raportul și care e live |
 | `GET /api/panou` | sumarul de pe prima pagină a panoului: registru, sesiuni publicate, coada de revizuire, ultimul import |
-| `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100) |
+| `GET /api/jurnal` | ultimele acțiuni din jurnalul de audit, cu numele autorului (`limita` ≤ 100); `inainte_de` = id-ul ultimei intrări văzute, pentru pagina următoare |
 | `GET /api/conturi` | *administrator*: conturile, cu rol, stare și blocare |
 | `POST /api/conturi/{email}/dezactivare` · `/activare` · `/deblocare` | *administrator*: oprește (închide și sesiunile), repornește, ridică blocarea după parole greșite |
 | `PATCH /api/conturi/{email}` | *administrator*: schimbă rolul (`operator` / `administrator`); nu pe propriul cont |

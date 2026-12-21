@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
 from app.models import LIMBI, PROFILURI, Institutie, Utilizator
+from app.pipeline.normalize import TIPURI
 
 ENTITATE = "institutie"
 CAMPURI_EDITABILE = ("denumire", "raion", "tip", "profiluri", "limbi")
@@ -20,6 +21,9 @@ def _verifica(campuri: dict[str, Any]) -> None:
     for camp in ("denumire", "raion"):
         if camp in campuri and not (campuri[camp] or "").strip():
             raise EditareInvalida(f"câmpul „{camp}” nu poate fi gol")
+    tip = (campuri.get("tip") or "").strip()
+    if tip and tip not in TIPURI:
+        raise EditareInvalida(f"tip necunoscut: {tip}; permise: {', '.join(TIPURI)}")
     for camp, permise in (("profiluri", PROFILURI), ("limbi", LIMBI)):
         necunoscute = sorted(set(campuri.get(camp) or ()) - set(permise))
         if necunoscute:
@@ -40,6 +44,9 @@ def editeaza_institutie(sesiune: Session, id_institutie: str, campuri: dict[str,
     for camp, valoare in campuri.items():
         if isinstance(valoare, str):
             valoare = valoare.strip()
+        if camp == "tip":
+            # A blank type means "not specified", the same as the matcher leaving it unset.
+            valoare = valoare or None
         if camp in ("profiluri", "limbi"):
             valoare = sorted(set(valoare or ()))
         vechi = getattr(inst, camp)

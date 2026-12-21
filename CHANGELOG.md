@@ -18,11 +18,13 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Liceele fără medie la examen apar cu „—” și explicație, nu sunt ascunse (#21).
 - Zece reparații mici în listă, comparație și statistici; clasamentul „cele mai bune rezultate” pe sesiunea anului (#30).
 - Regulile CSS rămase de la machete, scoase (#29).
+- Fișa descrie notarea școlii față de diferența națională, nu față de zero; liceele dispărute din date nu mai ocupă locuri în comparație (#34).
 
 ### Panoul de administrare
 
 - Ecranele din Figma (#2), apoi legate de API-ul real (#17).
 - Instituții (#19), anularea importurilor și Publicări (#20), Jurnal de activitate (#23), Conturi (#31).
+- Jurnalul se citește pagină cu pagină, nu doar ultimele 100 de intrări (#34).
 
 ### Backend
 
@@ -30,6 +32,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - API, încărcarea PDF-urilor și validarea (#4).
 - Potrivirea și revizuirea (#15); statistici și publicare versionată, cu retragere (#16).
 - Sesiunile se închid când un cont e oprit sau își schimbă parola (#31).
+- Registrul acceptă doar tipurile de instituție cunoscute de potrivire (#34).
 
 ### Infrastructură
 
