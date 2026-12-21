@@ -61,12 +61,21 @@ def test_an_operator_completes_what_the_reports_do_not_say(operator_autentificat
 
 @pytest.mark.parametrize(
     "corp",
-    [{"profiluri": ["tehnic"]}, {"limbi": ["engleza"]}, {"denumire": "  "}, {"cheie": "ALTA"}],
+    [{"profiluri": ["tehnic"]}, {"limbi": ["engleza"]}, {"denumire": "  "}, {"cheie": "ALTA"},
+     {"tip": "scoala_primara"}],
 )
 def test_what_cannot_be_edited_is_refused(operator_autentificat, registru, corp):
     raspuns = operator_autentificat.patch("/api/institutii/lt-chisinau-alfa", json=corp)
 
     assert (raspuns.status_code, raspuns.headers["content-type"]) == (422, PROBLEMA)
+
+
+@pytest.mark.parametrize(("tip", "salvat"), [("liceu_teoretic", "liceu_teoretic"), ("  ", None), (None, None)])
+def test_the_type_is_one_the_matcher_knows_and_a_blank_one_clears_it(operator_autentificat, registru, tip, salvat):
+    raspuns = operator_autentificat.patch("/api/institutii/lt-chisinau-alfa", json={"tip": tip})
+
+    assert raspuns.status_code == 200, raspuns.text
+    assert raspuns.json()["tip"] == salvat
 
 
 def test_the_registry_needs_a_signed_in_operator(client, registru):
