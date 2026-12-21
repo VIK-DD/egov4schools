@@ -59,15 +59,20 @@ def panou(
 @ruter.get("/api/jurnal")
 def jurnal(
     limita: int = Query(20, ge=1, le=100),
+    inainte_de: int | None = Query(None, ge=1),
     _: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
     sesiune: Session = Depends(sesiune_db),
 ) -> list[IntrareJurnal]:
-    randuri = sesiune.execute(
+    """Newest first. The next page starts before the last id seen, so new entries do not shift it."""
+    cerere = (
         select(InregistrareAudit, Utilizator.nume)
         .outerjoin(Utilizator, InregistrareAudit.utilizator_id == Utilizator.id)
         .order_by(InregistrareAudit.id.desc())
         .limit(limita)
-    ).all()
+    )
+    if inainte_de is not None:
+        cerere = cerere.where(InregistrareAudit.id < inainte_de)
+    randuri = sesiune.execute(cerere).all()
     return [
         IntrareJurnal(
             id=i.id, creat_la=i.creat_la, autor=nume or "Sistem", actiune=i.actiune,

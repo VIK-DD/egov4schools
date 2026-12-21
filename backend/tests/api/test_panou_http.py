@@ -1,4 +1,5 @@
 """The dashboard summary and the activity journal the admin panel opens on."""
+from app.audit import scrie_audit
 from tests.api.pdfuri import pdf_cu_tabel, rand_raport
 from tests.api.test_extragere import incarca
 from tests.db.fabrici import adauga, institutie
@@ -33,6 +34,18 @@ def test_the_journal_names_who_did_what_newest_first(operator_autentificat, cont
     assert len(intrari) == 3
     assert intrari[0]["actiune"] == "extragere_incheiata"
     assert {i["autor"] for i in intrari} == {cont.nume}
+
+
+def test_older_journal_entries_come_page_by_page_before_a_given_entry(operator_autentificat, sesiune):
+    for i in range(5):
+        scrie_audit(sesiune, f"actiune_{i}", "test")
+    sesiune.commit()
+
+    prima = operator_autentificat.get("/api/jurnal", params={"limita": 2}).json()
+    a_doua = operator_autentificat.get("/api/jurnal", params={"limita": 2, "inainte_de": prima[-1]["id"]}).json()
+
+    assert [i["actiune"] for i in prima] == ["actiune_4", "actiune_3"]
+    assert [i["actiune"] for i in a_doua] == ["actiune_2", "actiune_1"]
 
 
 def test_both_need_a_signed_in_operator(client):
