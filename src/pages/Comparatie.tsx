@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { CuDate, TitluPagina, useTitlu } from '../components/Pagina'
-import { MAX_COMPARATIE, comuta, elimina, inlocuieste, pastreaza, useSelectie } from '../lib/comparatie'
+import { MAX_COMPARATIE, comuta, elimina, inlocuieste, useSelectie } from '../lib/comparatie'
 import { cheieCautare, diferenta, medie, numar, procent } from '../lib/format'
 import { Legatura, scrieParametri, useRuta } from '../lib/router'
 import { acord, ultimulAn } from '../lib/statistici'
@@ -22,12 +22,11 @@ function Continut({ date }: { date: Dataset }) {
 
   const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
 
-  // A shared link wins over whatever this browser had selected before. Old links and a
-  // regenerated dataset can carry ids that no longer exist; those are dropped either way.
+  // A shared link wins over whatever this browser had selected before. An old link can carry
+  // ids that no longer exist; those are dropped (the saved selection is pruned on load).
   const dinUrl = useRef(cautare.get('licee'))
   useEffect(() => {
     if (dinUrl.current) inlocuieste(dinUrl.current.split(',').filter((id) => dupaId.has(id)))
-    pastreaza((id) => dupaId.has(id))
   }, [dupaId])
 
   useEffect(() => {

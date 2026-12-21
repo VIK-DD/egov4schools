@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { pastreaza } from './comparatie'
 import type { Dataset } from './types'
 
 export type StareDate =
@@ -59,6 +60,10 @@ export function DateProvider({ children }: { children: ReactNode }) {
       })
       .then((brut) => {
         if (!esteDataset(brut)) throw new Error('Fișierul de date are un format neașteptat')
+        // A saved comparison can name schools a newer publication no longer has; they would
+        // hold slots on every page that nobody can see or free.
+        const ids = new Set(brut.licee.map((l) => l.id))
+        pastreaza((id) => ids.has(id))
         setStare({ faza: 'gata', date: brut })
       })
       .catch((e: unknown) => {
