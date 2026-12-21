@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import Cadru from '../../components/admin/Cadru'
 import { Eroare, Incarcare } from '../../components/admin/Poarta'
 import { useTitlu } from '../../components/Pagina'
-import { dataOra, useCerere, type IntrareJurnal } from '../../lib/admin/api'
+import { EroareApi, cere, dataOra, useCerere, type IntrareJurnal } from '../../lib/admin/api'
 import { descrie } from '../../lib/admin/text'
+import { acord } from '../../lib/statistici'
 import type { Tema } from '../../lib/useTema'
 
-// The API caps one request at 100 entries.
+// The API caps one request at 100 entries; older ones come a page at a time.
 const LIMITA = 100
 
 export default function Jurnal({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
@@ -16,12 +18,35 @@ export default function Jurnal({ tema, onTema }: { tema: Tema; onTema: (t: Tema)
     <Cadru titlu="Jurnal de activitate" tema={tema} onTema={onTema}>
       {stare.faza === 'incarcare' && <Incarcare />}
       {stare.faza === 'eroare' && <Eroare mesaj={stare.mesaj} onReincearca={reincarca} />}
-      {stare.faza === 'gata' && <Lista intrari={stare.date} />}
+      {stare.faza === 'gata' && <Lista primele={stare.date} />}
     </Cadru>
   )
 }
 
-function Lista({ intrari }: { intrari: IntrareJurnal[] }) {
+function Lista({ primele }: { primele: IntrareJurnal[] }) {
+  const [vechi, setVechi] = useState<IntrareJurnal[]>([])
+  // A short page means there is nothing older; a full one may be followed by more.
+  const [maiSunt, setMaiSunt] = useState(primele.length === LIMITA)
+  const [ocupat, setOcupat] = useState(false)
+  const [eroare, setEroare] = useState<string | null>(null)
+  const intrari = [...primele, ...vechi]
+
+  async function incarcaMaiVechi() {
+    const ultima = intrari.at(-1)
+    if (!ultima) return
+    setOcupat(true)
+    setEroare(null)
+    try {
+      const pagina = await cere<IntrareJurnal[]>(`/api/jurnal?limita=${LIMITA}&inainte_de=${ultima.id}`)
+      setVechi((v) => [...v, ...pagina])
+      setMaiSunt(pagina.length === LIMITA)
+    } catch (e: unknown) {
+      setEroare(e instanceof EroareApi ? e.message : 'Serverul nu răspunde. Verifică dacă API-ul rulează.')
+    } finally {
+      setOcupat(false)
+    }
+  }
+
   return (
     <>
       <p className="admin__meta">
@@ -54,11 +79,17 @@ function Lista({ intrari }: { intrari: IntrareJurnal[] }) {
       </section>
 
       <p className="admin__subsol">
-        <span>
-          {intrari.length === LIMITA
-            ? `Ultimele ${LIMITA} de intrări, cele mai noi întâi`
+        <span role="status">
+          {maiSunt
+            ? `Ultimele ${acord(intrari.length, 'intrare', 'intrări')}, cele mai noi întâi`
             : 'Toate intrările, cele mai noi întâi'}
+          {eroare && ` · ${eroare}`}
         </span>
+        {maiSunt && (
+          <button type="button" className="buton buton--secundar buton--mic" disabled={ocupat} onClick={() => void incarcaMaiVechi()}>
+            {ocupat ? 'Se încarcă…' : 'Intrări mai vechi'}
+          </button>
+        )}
       </p>
     </>
   )
