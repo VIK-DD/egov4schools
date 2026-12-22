@@ -54,6 +54,8 @@ function Continut({ date }: { date: Dataset }) {
             an,
           ),
         }))
+        // A raion whose schools all lack this session would show a row of zeros that reads as a result.
+        .filter((r) => r.licee > 0)
         .sort((a, b) => b.mediaExamen - a.mediaExamen),
     [date, an],
   )
@@ -97,7 +99,7 @@ function Continut({ date }: { date: Dataset }) {
             Rata de promovare la bacalaureat
           </h2>
           <p className="panou__sub">
-            Procent din candidați care au promovat, sesiunile {evolutie[0].an}–{an}. Sursa: ANCE.
+            Procent din candidați care au promovat, sesiunile {evolutie[0].an}–{an}. {date.provenienta === 'demo' ? 'Date demonstrative.' : 'Sursa: ANCE.'}
           </p>
           <GraficColoane
             eticheta="Rata de promovare pe sesiuni"

@@ -24,6 +24,7 @@ function Continut({ date }: { date: Dataset }) {
   return (
     <>
       <Erou
+        demo={date.provenienta === 'demo'}
         raioane={[...grupe].map((g) => g.nume).sort((a, b) => a.localeCompare(b, 'ro'))}
         scurtaturi={grupe.slice(0, SCURTATURI).map((g) => g.nume)}
       />
@@ -128,7 +129,7 @@ function Continut({ date }: { date: Dataset }) {
   )
 }
 
-function Erou({ raioane, scurtaturi }: { raioane: string[]; scurtaturi: string[] }) {
+function Erou({ demo, raioane, scurtaturi }: { demo: boolean; raioane: string[]; scurtaturi: string[] }) {
   const { navigheaza } = useRuta()
   const [raion, setRaion] = useState('')
   const [cautare, setCautare] = useState('')
@@ -149,9 +150,12 @@ function Erou({ raioane, scurtaturi }: { raioane: string[]; scurtaturi: string[]
           Ce liceu alegi pentru copilul tău?
         </h1>
         <p className="erou__sub">
-          Compară rezultatele reale la bacalaureat ale liceelor din Republica Moldova.
+          {/* With demo data the hero must not call the figures real; the banner says why. */}
+          {demo
+            ? 'Compară rezultatele la bacalaureat ale liceelor din Republica Moldova.'
+            : 'Compară rezultatele reale la bacalaureat ale liceelor din Republica Moldova.'}
           <br />
-          Date oficiale MEC și ANCE. Gratuit, fără cont.
+          {demo ? 'Acum vezi date demonstrative. Gratuit, fără cont.' : 'Date oficiale MEC și ANCE. Gratuit, fără cont.'}
         </p>
 
         <form className="cautare" role="search" onSubmit={trimite}>

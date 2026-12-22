@@ -19,12 +19,14 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Zece reparații mici în listă, comparație și statistici; clasamentul „cele mai bune rezultate” pe sesiunea anului (#30).
 - Regulile CSS rămase de la machete, scoase (#29).
 - Fișa descrie notarea școlii față de diferența națională, nu față de zero; liceele dispărute din date nu mai ocupă locuri în comparație (#34).
+- Pe date demonstrative, acasă, lista și graficele nu mai spun „date oficiale” sau „Sursa: ANCE”; banda galbenă nu mai arată comenzi de dezvoltare; raioanele fără rezultate în sesiune nu mai apar ca rânduri de zerouri (#37).
 
 ### Panoul de administrare
 
 - Ecranele din Figma (#2), apoi legate de API-ul real (#17).
 - Instituții (#19), anularea importurilor și Publicări (#20), Jurnal de activitate (#23), Conturi (#31).
 - Jurnalul se citește pagină cu pagină, nu doar ultimele 100 de intrări (#34).
+- După retragerea unei versiuni, formularul nu mai rămâne deschis pentru următoarea (#37).
 
 ### Backend
 
