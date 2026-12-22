@@ -75,7 +75,8 @@ function Lista({ publicari, onRetrasa }: { publicari: PublicareApi[]; onRetrasa:
         {publicari.length === 0 && <p className="gol">Nimic publicat încă. Se publică din coada de revizuire, după „Marchează pregătit”.</p>}
       </section>
 
-      {live && cont.rol === 'administrator' && <Retragere live={live} onRetrasa={onRetrasa} />}
+      {/* Keyed by version: once one is retired, the next one starts closed, not as an open form. */}
+      {live && cont.rol === 'administrator' && <Retragere key={live.versiune} live={live} onRetrasa={onRetrasa} />}
 
       <p className="admin__subsol">
         <span>{acord(publicari.length, 'versiune', 'versiuni')} · se retrage doar versiunea live; cea dinainte revine pe site</span>
@@ -92,6 +93,7 @@ function Retragere({ live, onRetrasa }: { live: PublicareApi; onRetrasa: () => v
   async function laTrimitere(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setOcupat(true)
+    setEroare(null)
     try {
       await cere('/api/publicari/retragere', { metoda: 'POST', corp: { motiv: new FormData(e.currentTarget).get('motiv') } })
       onRetrasa()
