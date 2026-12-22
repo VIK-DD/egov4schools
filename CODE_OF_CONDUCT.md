@@ -27,6 +27,6 @@ pe [breabin.victor@usm.md](mailto:breabin.victor@usm.md). Raportul rămâne conf
 
 ## Unde se aplică
 
-În repo (issue-uri, pull request-uri, discuții), pe Discord-ul proiectului și oriunde vorbești în numele lui.
+În repo (issue-uri, pull request-uri, discuții), în mesajele despre proiect și oriunde vorbești în numele lui.
 
 Inspirat din [Contributor Covenant](https://www.contributor-covenant.org).
