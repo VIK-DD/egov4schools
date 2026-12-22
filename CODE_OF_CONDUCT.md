@@ -23,7 +23,7 @@ fără să se teamă că va fi tratat urât.
 
 Coordonatorul proiectului poate șterge comentarii, închide discuții și bloca pe cine
 încalcă aceste reguli. Raportezi o problemă privat, coordonatorului, [@VIK-DD](https://github.com/VIK-DD),
-pe Discord-ul din README. Raportul rămâne confidențial.
+pe [breabin.victor@usm.md](mailto:breabin.victor@usm.md). Raportul rămâne confidențial.
 
 ## Unde se aplică
 

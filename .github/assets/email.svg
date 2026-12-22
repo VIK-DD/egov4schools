@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="44" viewBox="0 0 250 44" role="img" aria-label="Scrie pe breabin.victor@usm.md">
+  <title>Scrie pe breabin.victor@usm.md</title>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="250" height="44" rx="22" fill="#0058D2"/>
+  <rect width="250" height="44" rx="22" fill="url(#g)"/>
+  <g transform="translate(18 12)" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="1" y="2" width="22" height="16" rx="3"/>
+    <path d="M2 4l10 7 10-7"/>
+  </g>
+  <text x="52" y="27.5" font-family="Onest,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#fff">breabin.victor@usm.md</text>
+</svg>

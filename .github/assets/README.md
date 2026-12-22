@@ -7,7 +7,7 @@ Imaginile folosite de README-ul principal. Toate sunt SVG scrise de mână, făr
 |---|---|
 | `banner-light.svg`, `banner-dark.svg` | antetul README-ului; GitHub îl alege după tema cititorului |
 | `stack-light.svg`, `stack-dark.svg` | secțiunea „Stack” |
-| `discord.svg` | butonul de Discord |
+| `email.svg` | butonul de contact pe email |
 | `social-preview.svg`, `social-preview.png` | imaginea care apare când linkul repo-ului e distribuit (1280×640) |
 
 Graficul din banner e decorativ: barele nu sunt date reale.
