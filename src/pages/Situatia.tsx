@@ -97,7 +97,7 @@ function Continut({ date }: { date: Dataset }) {
             Rata de promovare la bacalaureat
           </h2>
           <p className="panou__sub">
-            Procent din candidați care au promovat, sesiunile {evolutie[0].an}–{an}. Sursa: ANCE.
+            Procent din candidați care au promovat, sesiunile {evolutie[0].an}–{an}. {date.provenienta === 'demo' ? 'Date demonstrative.' : 'Sursa: ANCE.'}
           </p>
           <GraficColoane
             eticheta="Rata de promovare pe sesiuni"

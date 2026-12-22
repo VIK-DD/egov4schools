@@ -106,7 +106,7 @@ function Continut({ date, liceu }: { date: Dataset; liceu: Liceu }) {
             <p className="gol">Instituția nu are rezultate în sesiunea {an}.</p>
           )}
 
-          <Evolutie sesiuni={sesiuni.slice(-SESIUNI_GRAFIC)} an={an} />
+          <Evolutie sesiuni={sesiuni.slice(-SESIUNI_GRAFIC)} an={an} demo={date.provenienta === 'demo'} />
 
           {curenta?.discipline?.length ? <Discipline sesiune={curenta} nationale={nationale} /> : null}
 
@@ -190,7 +190,7 @@ function Camp({ eticheta, valoare }: { eticheta: string; valoare: string }) {
   )
 }
 
-function Evolutie({ sesiuni: toate, an }: { sesiuni: Sesiune[]; an: number }) {
+function Evolutie({ sesiuni: toate, an, demo }: { sesiuni: Sesiune[]; an: number; demo: boolean }) {
   // Sessions where nobody passed have no exam average to draw.
   const sesiuni = toate.filter((s): s is Sesiune & { mediaExamen: number } => s.mediaExamen !== null)
   if (sesiuni.length < 2) return null
@@ -206,7 +206,7 @@ function Evolutie({ sesiuni: toate, an }: { sesiuni: Sesiune[]; an: number }) {
         Evoluția mediei la bacalaureat
       </h2>
       <p className="panou__sub">
-        Media pe instituție, sesiunile {sesiuni[0].an}–{sesiuni.at(-1)?.an}. Axa nu pornește de la zero. Sursa: ANCE.
+        Media pe instituție, sesiunile {sesiuni[0].an}–{sesiuni.at(-1)?.an}. Axa nu pornește de la zero. {demo ? 'Date demonstrative.' : 'Sursa: ANCE.'}
       </p>
       <GraficColoane
         eticheta="Media pe sesiuni"

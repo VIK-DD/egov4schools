@@ -144,7 +144,7 @@ function Lista({ date }: { date: Dataset }) {
       <TitluPagina
         fir={[{ eticheta: 'Licee din Republica Moldova' }]}
         titlu="Licee din Republica Moldova"
-        sub={`${acord(date.licee.length, 'liceu', 'licee')} · rezultate BAC ${ultimulAn(date)}, date MEC/ANCE`}
+        sub={`${acord(date.licee.length, 'liceu', 'licee')} · rezultate BAC ${ultimulAn(date)}, ${date.provenienta === 'demo' ? 'date demonstrative' : 'date MEC/ANCE'}`}
       />
 
       <div className="continut lista">
