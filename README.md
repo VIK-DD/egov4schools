@@ -22,7 +22,7 @@
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL%2017-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](docs/backend.md#baza-de-date)
 [![Docker](https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](docker-compose.yml)
 
-<a href="https://discord.gg/CbDy3GyhWm"><img src=".github/assets/discord.svg" height="40" alt="Intră pe Discord"></a>
+<a href="mailto:breabin.victor@usm.md"><img src=".github/assets/email.svg" height="40" alt="Scrie pe breabin.victor@usm.md"></a>
 
 **[Despre](#despre)** · **[Ce poți face](#ce-poți-face)** · **[Pornire rapidă](#pornire-rapidă)** · **[Structura](#structura-proiectului)** · **[Documentație](#documentație)** · **[Contribuie](#contribuie)**
 

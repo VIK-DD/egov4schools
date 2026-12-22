@@ -8,8 +8,8 @@
 
 Raportează-o privat, din tabul **Security** al repo-ului → **Report a vulnerability**
 (raportarea privată de pe GitHub). Dacă butonul nu apare, scrie-i coordonatorului,
-[@VIK-DD](https://github.com/VIK-DD), pe Discord-ul din README și cere un canal privat;
-nu pune detaliile în mesajul public.
+[@VIK-DD](https://github.com/VIK-DD), pe [breabin.victor@usm.md](mailto:breabin.victor@usm.md);
+nu pune detaliile într-un mesaj public.
 
 Spune, pe cât poți:
 

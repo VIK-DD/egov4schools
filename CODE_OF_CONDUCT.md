@@ -23,10 +23,10 @@ fără să se teamă că va fi tratat urât.
 
 Coordonatorul proiectului poate șterge comentarii, închide discuții și bloca pe cine
 încalcă aceste reguli. Raportezi o problemă privat, coordonatorului, [@VIK-DD](https://github.com/VIK-DD),
-pe Discord-ul din README. Raportul rămâne confidențial.
+pe [breabin.victor@usm.md](mailto:breabin.victor@usm.md). Raportul rămâne confidențial.
 
 ## Unde se aplică
 
-În repo (issue-uri, pull request-uri, discuții), pe Discord-ul proiectului și oriunde vorbești în numele lui.
+În repo (issue-uri, pull request-uri, discuții), în mesajele despre proiect și oriunde vorbești în numele lui.
 
 Inspirat din [Contributor Covenant](https://www.contributor-covenant.org).
