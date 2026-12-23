@@ -41,7 +41,8 @@ function esteSortare(x: string | null): x is Sortare {
 
 function lista<T extends string>(brut: string | null, permise: readonly T[]): T[] {
   if (!brut) return []
-  return brut.split(',').filter((x): x is T => (permise as readonly string[]).includes(x))
+  // A hand-edited link can repeat a value; each filter counts once and one click clears it.
+  return [...new Set(brut.split(','))].filter((x): x is T => (permise as readonly string[]).includes(x))
 }
 
 const PROFILURI = Object.keys(ETICHETE_PROFIL) as Profil[]
