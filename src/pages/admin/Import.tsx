@@ -149,6 +149,9 @@ function Procesare({ initial }: { initial: ImportApi }) {
   const { navigheaza } = useRuta()
   const [imp, setImp] = useState(initial)
   const [eroareRetea, setEroareRetea] = useState<string | null>(null)
+  // A failed poll leaves `imp` unchanged, so without this counter the effect would not run
+  // again and the "reîncerc" promise would never be kept.
+  const [incercare, setIncercare] = useState(0)
 
   useEffect(() => {
     if (!IN_LUCRU.has(imp.stare)) return
@@ -158,10 +161,13 @@ function Procesare({ initial }: { initial: ImportApi }) {
           setImp(i)
           setEroareRetea(null)
         })
-        .catch(() => setEroareRetea('Legătura cu serverul s-a întrerupt; reîncerc.'))
+        .catch(() => {
+          setEroareRetea('Legătura cu serverul s-a întrerupt; reîncerc.')
+          setIncercare((n) => n + 1)
+        })
     }, INTERVAL_URMARIRE)
     return () => clearTimeout(t)
-  }, [imp])
+  }, [imp, incercare])
 
   async function reia() {
     setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
