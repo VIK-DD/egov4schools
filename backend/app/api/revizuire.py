@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.api.dependinte import cere_rol, sesiune_db
+from app.api.dependinte import Motiv, cere_rol, sesiune_db
 from app.api.erori import Problema
 from app.importuri import StareNepotrivita
 from app.models import CAMPURI_NUMERICE, Corectie, DecizieRand, Import, Institutie, RandImport, Rol, Utilizator
@@ -90,14 +90,14 @@ class InstitutieNouaCerere(BaseModel):
 class DecizieCerere(BaseModel):
     decizie: DecizieRand
     institutie_id: str | None = None
-    motiv: str | None = None
+    motiv: Motiv | None = None
     institutie_noua: InstitutieNouaCerere | None = None
 
 
 class CorectieCerere(BaseModel):
     camp: str
     valoare: Decimal
-    motiv: str
+    motiv: Motiv
 
 
 def _f(valoare: Decimal | None) -> float | None:

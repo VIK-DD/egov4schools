@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import stocare
-from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
+from app.api.dependinte import Motiv, cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
 from app.importuri import (
@@ -162,7 +162,7 @@ def reia(
 
 
 class AnulareCerere(BaseModel):
-    motiv: str
+    motiv: Motiv
 
 
 @ruter.post("/{id_import}/anulare")
