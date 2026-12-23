@@ -21,6 +21,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Fișa descrie notarea școlii față de diferența națională, nu față de zero; liceele dispărute din date nu mai ocupă locuri în comparație (#34).
 - Pe date demonstrative, acasă, lista și graficele nu mai spun „date oficiale” sau „Sursa: ANCE”; banda galbenă nu mai arată comenzi de dezvoltare; raioanele fără rezultate în sesiune nu mai apar ca rânduri de zerouri (#37).
 - Focusul trece pe rezultate la schimbarea paginii; butonul „Compară” dezactivat își spune motivul și cititoarelor de ecran; pe date reale, Metodologia oferă `aliasuri.json` (#39).
+- Mediile se compară așa cum sunt afișate (insigna „cel mai bun”, locul în clasament, filtrul de medie, distribuția); la egalitate, ordinea e după nume; Comparația și Situația națională tratează corect o singură sesiune; Escape închide meniul de pe telefon (#41).
 
 ### Panoul de administrare
 
