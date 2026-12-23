@@ -92,7 +92,7 @@ export function clasament(licee: Liceu[], an: number): { liceu: Liceu; sesiune: 
       (a, b) =>
         (b.sesiune.mediaExamen ?? 0) - (a.sesiune.mediaExamen ?? 0) ||
         // Equal averages keep a fixed order, so a ranking reads the same on every visit.
-        a.liceu.denumire.localeCompare(b.liceu.denumire, 'ro'),
+        a.liceu.denumire.localeCompare(b.liceu.denumire, 'ro', { numeric: true }),
     )
 }
 
