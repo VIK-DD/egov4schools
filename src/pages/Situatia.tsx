@@ -56,7 +56,7 @@ function Continut({ date }: { date: Dataset }) {
         }))
         // A raion whose schools all lack this session would show a row of zeros that reads as a result.
         .filter((r) => r.licee > 0)
-        .sort((a, b) => b.mediaExamen - a.mediaExamen),
+        .sort((a, b) => b.mediaExamen - a.mediaExamen || a.nume.localeCompare(b.nume, 'ro')),
     [date, an],
   )
 
