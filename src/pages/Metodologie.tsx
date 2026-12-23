@@ -244,17 +244,35 @@ function Continut({ date }: { date: Dataset }) {
               </a>
             </article>
 
-            <article className="card-info card-info--compact card-info--inactiv">
-              <span className="insigna insigna--neutru insigna--patrat">CSV</span>
-              <h3 className="card-info__titlu">alias-institutii.csv</h3>
-              <p className="card-info__text card-info__text--slab">
-                Toate denumirile brute și instituția căreia îi aparțin. Se publică odată cu primul registru construit
-                din rapoartele ANCE.
-              </p>
-              <button type="button" className="buton buton--secundar buton--mic" disabled>
-                În pregătire
-              </button>
-            </article>
+            {/* Every published version writes aliasuri.json next to licee.json; the demo build has none. */}
+            {date.provenienta === 'ance' ? (
+              <article className="card-info card-info--compact">
+                <span className="insigna insigna--brand insigna--patrat">JSON</span>
+                <h3 className="card-info__titlu">aliasuri.json</h3>
+                <p className="card-info__text card-info__text--slab">
+                  Toate denumirile brute din rapoartele ANCE și instituția căreia îi aparțin
+                </p>
+                <a
+                  className="buton buton--secundar buton--mic"
+                  href={`${import.meta.env.BASE_URL}data/aliasuri.json`}
+                  download="aliasuri.json"
+                >
+                  Descarcă
+                </a>
+              </article>
+            ) : (
+              <article className="card-info card-info--compact card-info--inactiv">
+                <span className="insigna insigna--neutru insigna--patrat">JSON</span>
+                <h3 className="card-info__titlu">aliasuri.json</h3>
+                <p className="card-info__text card-info__text--slab">
+                  Toate denumirile brute și instituția căreia îi aparțin. Se publică odată cu primul registru construit
+                  din rapoartele ANCE.
+                </p>
+                <button type="button" className="buton buton--secundar buton--mic" disabled>
+                  În pregătire
+                </button>
+              </article>
+            )}
           </div>
 
           <p className="metodologie__licenta">
