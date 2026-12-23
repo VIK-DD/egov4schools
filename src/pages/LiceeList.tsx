@@ -128,6 +128,9 @@ function Lista({ date }: { date: Dataset }) {
     setPagina(p)
     const sus = rezultate.current?.getBoundingClientRect().top ?? 0
     if (sus < 0) rezultate.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Keyboard and screen-reader users land on the new page, not on a button that may now be
+    // disabled (‹ on page 1) or gone (a number that left the window).
+    rezultate.current?.focus({ preventScroll: true })
   }
 
   function reseteaza() {
@@ -251,7 +254,7 @@ function Lista({ date }: { date: Dataset }) {
           </fieldset>
         </aside>
 
-        <section className="rezultate" aria-label="Rezultate" ref={rezultate}>
+        <section className="rezultate" aria-label="Rezultate" ref={rezultate} tabIndex={-1}>
           <div className="rezultate__bara">
             <p role="status" className="rezultate__numar">
               {areFiltre
