@@ -18,7 +18,9 @@ function Continut({ date }: { date: Dataset }) {
   const { cautare } = useRuta()
   const selectie = useSelectie()
   const an = ultimulAn(date)
-  const anStart = Math.max(Math.min(...date.sesiuni), an - ANI_EVOLUTIE)
+  // The earliest session within the window that the data actually has: a missing year
+  // (no comparable report) would otherwise leave the whole row at "—".
+  const anStart = Math.min(...date.sesiuni.filter((a) => a >= an - ANI_EVOLUTIE))
 
   const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
 
@@ -138,17 +140,20 @@ function Continut({ date }: { date: Dataset }) {
                   valori={licee.map((l) => l.limbi.map((x) => ETICHETE_LIMBA[x]).join(', '))}
                   libere={libere}
                 />
-                <tr>
-                  <th scope="row">
-                    Evoluție {anStart} → {an}
-                  </th>
-                  {licee.map((l) => (
-                    <td key={l.id}>
-                      <Evolutie de={din(l, anStart)} la={din(l, an)} />
-                    </td>
-                  ))}
-                  <Libere n={libere} />
-                </tr>
+                {/* With a single session there is no change to show, only "2025 → 2025". */}
+                {anStart < an && (
+                  <tr>
+                    <th scope="row">
+                      Evoluție {anStart} → {an}
+                    </th>
+                    {licee.map((l) => (
+                      <td key={l.id}>
+                        <Evolutie de={din(l, anStart)} la={din(l, an)} />
+                      </td>
+                    ))}
+                    <Libere n={libere} />
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -195,7 +200,9 @@ function Rand({
 }) {
   const definite = valori.filter((v): v is number => v !== undefined)
   const maxim = evidentiaza && definite.length > 1 ? Math.max(...definite) : undefined
-  const unic = maxim !== undefined && definite.filter((v) => v === maxim).length === 1
+  // Ties are judged on what is shown: 7.354 and 7.351 both read "7,35", so neither is "the best".
+  const afisat = maxim === undefined ? undefined : format(maxim)
+  const unic = afisat !== undefined && definite.filter((v) => format(v) === afisat).length === 1
 
   return (
     <tr>
@@ -273,8 +280,10 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
       setDeschis(true)
       setActiv((a) => Math.min(a + 1, rezultate.length - 1))
     } else if (e.key === 'ArrowUp' && rezultate.length) {
+      // Like ArrowDown, it reopens a list closed with Escape; from nothing selected it starts at the last.
       e.preventDefault()
-      setActiv((a) => Math.max(a - 1, 0))
+      setDeschis(true)
+      setActiv((a) => (a < 0 ? rezultate.length - 1 : Math.max(a - 1, 0)))
     } else if (e.key === 'Enter' && optiune) {
       e.preventDefault()
       alege(optiune)

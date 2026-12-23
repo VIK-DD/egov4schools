@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Legatura, cuTranzitie, useRuta, type Ruta } from '../lib/router'
 import type { Tema } from '../lib/useTema'
 
@@ -18,7 +18,21 @@ export default function Antet({ tema, onTema }: Props) {
   const { ruta } = useRuta()
   const [meniu, setMeniu] = useState(false)
 
+  const buton = useRef<HTMLButtonElement>(null)
+
   useEffect(() => setMeniu(false), [ruta])
+
+  // The open menu covers the page on small screens; Escape closes it and returns to its button.
+  useEffect(() => {
+    if (!meniu) return
+    function laTasta(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+      setMeniu(false)
+      buton.current?.focus()
+    }
+    document.addEventListener('keydown', laTasta)
+    return () => document.removeEventListener('keydown', laTasta)
+  }, [meniu])
 
   function schimbaTema(t: Tema, e: MouseEvent<HTMLButtonElement>) {
     if (t === tema) return
@@ -34,6 +48,7 @@ export default function Antet({ tema, onTema }: Props) {
         </Legatura>
 
         <button
+          ref={buton}
           type="button"
           className="antet__meniu"
           aria-expanded={meniu}

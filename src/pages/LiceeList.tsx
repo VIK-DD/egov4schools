@@ -41,7 +41,8 @@ function esteSortare(x: string | null): x is Sortare {
 
 function lista<T extends string>(brut: string | null, permise: readonly T[]): T[] {
   if (!brut) return []
-  return brut.split(',').filter((x): x is T => (permise as readonly string[]).includes(x))
+  // A hand-edited link can repeat a value; each filter counts once and one click clears it.
+  return [...new Set(brut.split(','))].filter((x): x is T => (permise as readonly string[]).includes(x))
 }
 
 const PROFILURI = Object.keys(ETICHETE_PROFIL) as Profil[]
@@ -86,7 +87,8 @@ function Lista({ date }: { date: Dataset }) {
         if (raion && l.raion !== raion) return false
         if (profiluri.length && !profiluri.some((p) => l.profiluri.includes(p))) return false
         if (limbi.length && !limbi.some((x) => l.limbi.includes(x))) return false
-        if (prag > 0 && (ultimaSesiune(l)?.mediaExamen ?? 0) < prag) return false
+        // Compared as shown: a school listed at 8,00 (7.996) passes "at least 8".
+        if (prag > 0 && Math.round((ultimaSesiune(l)?.mediaExamen ?? 0) * 100) < prag * 100) return false
         if (q && !cheieCautare(`${l.denumire} ${l.localitate} ${l.raion}`).includes(q)) return false
         return true
       })

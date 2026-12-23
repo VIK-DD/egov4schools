@@ -34,7 +34,9 @@ const TOLERANTA_POZITIE = 0.1
 function pozitieNationala(dif: number, nationala: number | null): string {
   if (nationala === null) return ''
   const fata = `față de diferența națională (${diferenta(nationala)})`
-  const abatere = dif - nationala
+  // Rounded to the printed precision: in floating point 0.4 − 0.3 is 0.10000000000000003,
+  // which would put a school exactly at the tolerance past it, unlike the backend's Decimal.
+  const abatere = Math.round((dif - nationala) * 100) / 100
   if (abatere < -TOLERANTA_POZITIE) return `Școala notează mai indulgent decât media liceelor, ${fata}.`
   if (abatere > TOLERANTA_POZITIE) return `Școala notează mai sever decât media liceelor, ${fata}.`
   return `Școala notează apropiat de media liceelor, ${fata}.`
