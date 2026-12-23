@@ -32,7 +32,8 @@ function Continut({ date }: { date: Dataset }) {
 
   const distributie = useMemo(() => {
     const medii = date.licee.flatMap((l) =>
-      l.sesiuni.flatMap((s) => (s.an === an && s.mediaExamen !== null ? [s.mediaExamen] : [])),
+      // Binned as printed: a school shown at 7,00 (6.996) belongs in 7–8, not 6–7.
+      l.sesiuni.flatMap((s) => (s.an === an && s.mediaExamen !== null ? [Math.round(s.mediaExamen * 100) / 100] : [])),
     )
     const intervale = INTERVALE.map((de) => ({
       cheie: de,
