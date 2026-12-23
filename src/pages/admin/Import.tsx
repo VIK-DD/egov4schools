@@ -55,7 +55,9 @@ function Pasi({ curent }: { curent: number }) {
 function Incarcare({ onIncarcat }: { onIncarcat: (i: ImportApi) => void }) {
   const [eroare, setEroare] = useState<string | null>(null)
   const [trimite, setTrimite] = useState(false)
-  const azi = new Date().toISOString().slice(0, 10)
+  // The operator's own date: toISOString() is UTC, which in Chișinău is still yesterday until 02:00 or 03:00.
+  const acum = new Date()
+  const azi = `${acum.getFullYear()}-${String(acum.getMonth() + 1).padStart(2, '0')}-${String(acum.getDate()).padStart(2, '0')}`
 
   async function laTrimitere(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
