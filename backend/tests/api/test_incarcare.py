@@ -95,6 +95,14 @@ def test_a_pdf_with_its_metadata_creates_an_import(operator_autentificat, cont, 
     assert salvat.creat_de == cont.id
 
 
+def test_a_very_long_file_name_is_shortened_and_a_blank_one_gets_a_default(operator_autentificat):
+    lung = incarca(operator_autentificat, nume="r" * 400 + ".pdf")
+    assert len(lung.json()["document"]["nume_fisier"]) == 255
+
+    gol = incarca(operator_autentificat, continut=PDF + b"%alt\n", nume="   ")
+    assert gol.json()["document"]["nume_fisier"] == "document.pdf"
+
+
 def test_the_file_lands_in_the_documents_directory_named_after_its_hash(operator_autentificat, director, sesiune):
     incarca(operator_autentificat)
 

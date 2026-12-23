@@ -32,6 +32,7 @@ from app.revizuire import AnulareInvalida, anuleaza_import
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 ruter = APIRouter(prefix="/api/importuri")
+LUNGIME_NUME_FISIER = 255
 
 
 class DocumentRaspuns(BaseModel):
@@ -233,8 +234,8 @@ def incarca(
         importul = creeaza_import(
             sesiune,
             stocat,
-            # Kept as text for the operator; never used as a path.
-            nume_fisier=fisier.filename or "document.pdf",
+            # Kept as text for the operator; never used as a path. Capped like a file system would.
+            nume_fisier=(fisier.filename or "").strip()[:LUNGIME_NUME_FISIER] or "document.pdf",
             sesiune_an=sesiune_an,
             url_sursa=url_sursa,
             descarcat_la=descarcat_la,
