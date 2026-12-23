@@ -54,8 +54,9 @@ procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
 
 **Validarea** fiecărui rând separă ce oprește publicarea de ce doar atrage atenția:
 
-- blocante: denumire lipsă, valori necitibile, candidați ≠ promovați + respinși, medii în
-  afara [1, 10], media la examen lipsă deși cineva a promovat;
+- blocante: denumire lipsă, valori necitibile, numere de candidați negative sau fracționare,
+  candidați ≠ promovați + respinși, medii în afara [1, 10], rata de promovare în afara
+  [0, 100], media la examen lipsă deși cineva a promovat;
 - avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
   tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
 
