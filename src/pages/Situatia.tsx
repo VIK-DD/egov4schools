@@ -71,7 +71,7 @@ function Continut({ date }: { date: Dataset }) {
       <TitluPagina
         fir={[{ eticheta: 'Situația națională' }]}
         titlu="Situația națională"
-        sub={`Rezultatele la bacalaureat în Republica Moldova — sesiunea ${an}, comparate cu sesiunile anterioare.`}
+        sub={`Rezultatele la bacalaureat în Republica Moldova — sesiunea ${an}${anterior ? ', comparate cu sesiunile anterioare' : ''}.`}
       />
 
       <div className="continut national">
@@ -99,7 +99,8 @@ function Continut({ date }: { date: Dataset }) {
             Rata de promovare la bacalaureat
           </h2>
           <p className="panou__sub">
-            Procent din candidați care au promovat, sesiunile {evolutie[0].an}–{an}. {date.provenienta === 'demo' ? 'Date demonstrative.' : 'Sursa: ANCE.'}
+            Procent din candidați care au promovat,{' '}
+            {evolutie[0].an < an ? `sesiunile ${evolutie[0].an}–${an}` : `sesiunea ${an}`}. {date.provenienta === 'demo' ? 'Date demonstrative.' : 'Sursa: ANCE.'}
           </p>
           <GraficColoane
             eticheta="Rata de promovare pe sesiuni"
