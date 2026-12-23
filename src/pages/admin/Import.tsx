@@ -169,8 +169,18 @@ function Procesare({ initial }: { initial: ImportApi }) {
     return () => clearTimeout(t)
   }, [imp, incercare])
 
+  const [reiau, setReiau] = useState(false)
+
   async function reia() {
-    setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
+    setReiau(true)
+    setEroareRetea(null)
+    try {
+      setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
+    } catch (e) {
+      setEroareRetea(e instanceof EroareApi ? e.message : 'Serverul nu răspunde. Verifică dacă API-ul rulează.')
+    } finally {
+      setReiau(false)
+    }
   }
 
   const extras = !IN_LUCRU.has(imp.stare) && imp.stare !== 'eroare'
@@ -226,11 +236,15 @@ function Procesare({ initial }: { initial: ImportApi }) {
           </ol>
 
           {imp.mesaj_eroare && <p className="steag-atentie">{imp.mesaj_eroare}</p>}
-          {eroareRetea && <p className="admin__meta">{eroareRetea}</p>}
+          {eroareRetea && (
+            <p className="admin__meta" role="status">
+              {eroareRetea}
+            </p>
+          )}
 
           {imp.stare === 'eroare' ? (
-            <button type="button" className="buton buton--secundar buton--lat" onClick={() => void reia()}>
-              Reia extragerea
+            <button type="button" className="buton buton--secundar buton--lat" disabled={reiau} onClick={() => void reia()}>
+              {reiau ? 'Se reia…' : 'Reia extragerea'}
             </button>
           ) : extras ? (
             <button
