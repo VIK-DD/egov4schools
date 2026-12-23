@@ -217,6 +217,9 @@ def incarca(
     # One day of slack: operators date in Moldova time, the server clock may be UTC.
     if descarcat_la > date.today() + timedelta(days=1):
         raise Problema(422, "data descărcării nu poate fi în viitor")
+    # A session's report is published after its exam, so it cannot be downloaded in an earlier year.
+    if descarcat_la.year < sesiune_an:
+        raise Problema(422, f"raportul sesiunii {sesiune_an} nu putea fi descărcat în {descarcat_la.year}")
 
     try:
         stocat = stocheaza_document(fisier.file, director=setari.director_documente)

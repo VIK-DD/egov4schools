@@ -162,6 +162,14 @@ def test_implausible_metadata_is_refused_with_422(operator_autentificat, directo
     assert fisiere(director) == []
 
 
+def test_a_report_downloaded_before_its_session_year_is_refused(operator_autentificat, director):
+    raspuns = incarca(operator_autentificat, sesiune_an="2026", descarcat_la="2025-12-31")
+
+    assert raspuns.status_code == 422
+    assert "2026" in raspuns.json()["detail"]
+    assert fisiere(director) == []
+
+
 def test_a_download_dated_tomorrow_is_accepted_for_operators_ahead_of_the_server_clock(operator_autentificat):
     maine = (date.today() + timedelta(days=1)).isoformat()
 
