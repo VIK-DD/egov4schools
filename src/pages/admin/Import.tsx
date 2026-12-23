@@ -95,7 +95,7 @@ function Incarcare({ onIncarcat }: { onIncarcat: (i: ImportApi) => void }) {
         </div>
         <label className="formular__camp">
           <span className="formular__eticheta">Adresa de unde a fost descărcat</span>
-          <input className="camp" name="url_sursa" type="url" placeholder="https://ance.gov.md/…" pattern="https?://.+" required />
+          <input className="camp" name="url_sursa" type="url" placeholder="https://ance.gov.md/…" pattern="https?://.+" maxLength={2000} required />
         </label>
         {eroare && (
           <p className="steag-atentie" role="alert">

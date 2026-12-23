@@ -210,12 +210,12 @@ function Fisa({ id, onSalvat }: { id: string; onSalvat: (i: InstitutieApi) => vo
 
         <label className="formular__camp">
           <span className="formular__eticheta">Denumire, cum o vede publicul</span>
-          <input className="camp" name="denumire" defaultValue={inst.denumire} required />
+          <input className="camp" name="denumire" defaultValue={inst.denumire} maxLength={200} required />
         </label>
         <div className="grila grila--2">
           <label className="formular__camp">
             <span className="formular__eticheta">Raion</span>
-            <input className="camp" name="raion" defaultValue={inst.raion} required />
+            <input className="camp" name="raion" defaultValue={inst.raion} maxLength={200} required />
           </label>
           <label className="formular__camp">
             <span className="formular__eticheta">Tip</span>

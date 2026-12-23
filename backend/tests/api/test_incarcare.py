@@ -95,6 +95,14 @@ def test_a_pdf_with_its_metadata_creates_an_import(operator_autentificat, cont, 
     assert salvat.creat_de == cont.id
 
 
+def test_a_very_long_file_name_is_shortened_and_a_blank_one_gets_a_default(operator_autentificat):
+    lung = incarca(operator_autentificat, nume="r" * 400 + ".pdf")
+    assert len(lung.json()["document"]["nume_fisier"]) == 255
+
+    gol = incarca(operator_autentificat, continut=PDF + b"%alt\n", nume="   ")
+    assert gol.json()["document"]["nume_fisier"] == "document.pdf"
+
+
 def test_the_file_lands_in_the_documents_directory_named_after_its_hash(operator_autentificat, director, sesiune):
     incarca(operator_autentificat)
 
@@ -151,12 +159,22 @@ def test_missing_metadata_is_refused_with_422(operator_autentificat, director, l
 
 @pytest.mark.parametrize(
     "camp, valoare",
-    [("sesiune_an", "1999"), ("url_sursa", "ftp://ance.gov.md/raport.pdf"), ("descarcat_la", "2999-01-01")],
+    [("sesiune_an", "1999"), ("url_sursa", "ftp://ance.gov.md/raport.pdf"), ("descarcat_la", "2999-01-01"),
+     ("url_sursa", "https://"), ("url_sursa", "https://ance.gov.md/raport 2025.pdf"),
+     ("url_sursa", "https://ance.gov.md/" + "a" * 2000)],
 )
 def test_implausible_metadata_is_refused_with_422(operator_autentificat, director, camp, valoare):
     raspuns = incarca(operator_autentificat, **{camp: valoare})
 
     assert raspuns.status_code == 422
+    assert fisiere(director) == []
+
+
+def test_a_report_downloaded_before_its_session_year_is_refused(operator_autentificat, director):
+    raspuns = incarca(operator_autentificat, sesiune_an="2026", descarcat_la="2025-12-31")
+
+    assert raspuns.status_code == 422
+    assert "2026" in raspuns.json()["detail"]
     assert fisiere(director) == []
 
 

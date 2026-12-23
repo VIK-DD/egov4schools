@@ -37,6 +37,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Potrivirea și revizuirea (#15); statistici și publicare versionată, cu retragere (#16).
 - Sesiunile se închid când un cont e oprit sau își schimbă parola (#31).
 - Registrul acceptă doar tipurile de instituție cunoscute de potrivire (#34).
+- Validarea blochează numerele de candidați fracționare și ratele în afara 0–100 %; încărcarea verifică adresa sursei și anul descărcării; textele operatorului și credențialele au lungimi maxime (#40).
 
 ### Infrastructură
 
@@ -47,6 +48,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 
 - Primele zece probleme din audit: căderi, accesul la panou, accesibilitate, dependențe (#3).
 - Ghidul testerului, raportul de test și formularul de raportare (#22).
+- Un test arată că extragerea nu încarcă `PIL.ImageMath`, partea din pillow afectată de CVE-2026-137940, care nu are încă versiune reparată (#40).
 
 ### Documentație
 

@@ -115,6 +115,7 @@ jobs:
           uv export --frozen --no-hashes --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
           # TEMPORARY: CVE-2026-137940 in pillow 13.0.0 (pulled in by pdfplumber) had no fixed
           # release when it was published on 2026-12-22. Remove this ignore as soon as Dependabot
-          # proposes a fixed pillow; every other advisory still fails the job.
+          # proposes a fixed pillow; every other advisory still fails the job. The flaw is in
+          # PIL.ImageMath, which test_extraction_never_loads_pillow_image_math shows we never load.
           pip-audit -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip \
             --ignore-vuln CVE-2026-137940

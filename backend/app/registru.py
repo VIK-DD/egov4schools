@@ -11,6 +11,8 @@ from app.pipeline.normalize import TIPURI
 
 ENTITATE = "institutie"
 CAMPURI_EDITABILE = ("denumire", "raion", "tip", "profiluri", "limbi")
+# Far longer than any school name; past it, the edit is a paste gone wrong.
+LUNGIME_MAXIMA = 200
 
 
 class EditareInvalida(ValueError):
@@ -21,6 +23,8 @@ def _verifica(campuri: dict[str, Any]) -> None:
     for camp in ("denumire", "raion"):
         if camp in campuri and not (campuri[camp] or "").strip():
             raise EditareInvalida(f"câmpul „{camp}” nu poate fi gol")
+        if camp in campuri and len((campuri[camp] or "").strip()) > LUNGIME_MAXIMA:
+            raise EditareInvalida(f"câmpul „{camp}” are peste {LUNGIME_MAXIMA} de caractere")
     tip = (campuri.get("tip") or "").strip()
     if tip and tip not in TIPURI:
         raise EditareInvalida(f"tip necunoscut: {tip}; permise: {', '.join(TIPURI)}")

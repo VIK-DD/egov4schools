@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.dependinte import COOKIE_SESIUNE, sesiune_db, setari_aplicatie, utilizator_curent
@@ -15,6 +15,7 @@ from app.autentificare import (
     inchide_sesiune,
 )
 from app.config import Setari
+from app.securitate import LUNGIME_MAXIMA
 from app.models import Rol, Utilizator
 
 CALE_COOKIE = "/api"
@@ -23,8 +24,9 @@ ruter = APIRouter(prefix="/api/autentificare")
 
 
 class Credentiale(BaseModel):
-    email: str
-    parola: str
+    # Bounded so an oversized password is refused before argon2 spends time hashing it.
+    email: str = Field(max_length=320)
+    parola: str = Field(max_length=LUNGIME_MAXIMA)
 
 
 class ContCurent(BaseModel):

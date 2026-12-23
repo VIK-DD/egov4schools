@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import stocare
-from app.api.dependinte import cere_rol, sesiune_db, setari_aplicatie
+from app.api.dependinte import Motiv, cere_rol, sesiune_db, setari_aplicatie
 from app.api.erori import Problema
 from app.config import Setari
 from app.importuri import (
@@ -32,6 +32,7 @@ from app.revizuire import AnulareInvalida, anuleaza_import
 from app.stocare import DocumentPreaMare, NuEstePdf, stocheaza_document
 
 ruter = APIRouter(prefix="/api/importuri")
+LUNGIME_NUME_FISIER = 255
 
 
 class DocumentRaspuns(BaseModel):
@@ -161,7 +162,7 @@ def reia(
 
 
 class AnulareCerere(BaseModel):
-    motiv: str
+    motiv: Motiv
 
 
 @ruter.post("/{id_import}/anulare")
@@ -207,7 +208,8 @@ def incarca(
     fundal: BackgroundTasks,
     fisier: UploadFile,
     sesiune_an: int = Form(ge=2000, le=2100),
-    url_sursa: str = Form(pattern=r"^https?://"),
+    # A host after the scheme, no spaces, and short enough to be an address rather than a paste.
+    url_sursa: str = Form(pattern=r"^https?://[^\s/]+\S*$", max_length=2000),
     descarcat_la: date = Form(),
     cont: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
     sesiune: Session = Depends(sesiune_db),
@@ -216,6 +218,9 @@ def incarca(
     # One day of slack: operators date in Moldova time, the server clock may be UTC.
     if descarcat_la > date.today() + timedelta(days=1):
         raise Problema(422, "data descărcării nu poate fi în viitor")
+    # A session's report is published after its exam, so it cannot be downloaded in an earlier year.
+    if descarcat_la.year < sesiune_an:
+        raise Problema(422, f"raportul sesiunii {sesiune_an} nu putea fi descărcat în {descarcat_la.year}")
 
     try:
         stocat = stocheaza_document(fisier.file, director=setari.director_documente)
@@ -229,8 +234,8 @@ def incarca(
         importul = creeaza_import(
             sesiune,
             stocat,
-            # Kept as text for the operator; never used as a path.
-            nume_fisier=fisier.filename or "document.pdf",
+            # Kept as text for the operator; never used as a path. Capped like a file system would.
+            nume_fisier=(fisier.filename or "").strip()[:LUNGIME_NUME_FISIER] or "document.pdf",
             sesiune_an=sesiune_an,
             url_sursa=url_sursa,
             descarcat_la=descarcat_la,

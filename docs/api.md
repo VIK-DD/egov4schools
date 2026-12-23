@@ -40,7 +40,9 @@ Documentația interactivă e la `http://localhost:8000/api/docs`.
 ## Viața unui raport, de la încărcare la publicare
 
 **Ce cere o încărcare:** câmpul `fisier` (PDF) și metadatele `sesiune_an` (2000–2100),
-`url_sursa` (adresa http(s) de unde s-a descărcat) și `descarcat_la` (data, nu în viitor).
+`url_sursa` (adresa http(s) de unde s-a descărcat, cu domeniu, fără spații, cel mult 2000 de
+caractere) și `descarcat_la` (data, nu în viitor și nu dintr-un an dinaintea sesiunii). Numele
+fișierului se păstrează doar ca text, tăiat la 255 de caractere.
 Fișierul e recunoscut după conținut (`%PDF-`), nu după nume, și are cel mult 20 MB. Același
 fișier a doua oară întoarce 409 cu `import_id` al importului existent.
 
@@ -54,8 +56,9 @@ procesul s-a oprit la mijloc; `actualizat_la` spune când a început.
 
 **Validarea** fiecărui rând separă ce oprește publicarea de ce doar atrage atenția:
 
-- blocante: denumire lipsă, valori necitibile, candidați ≠ promovați + respinși, medii în
-  afara [1, 10], media la examen lipsă deși cineva a promovat;
+- blocante: denumire lipsă, valori necitibile, numere de candidați negative sau fracționare,
+  candidați ≠ promovați + respinși, medii în afara [1, 10], rata de promovare în afara
+  [0, 100], media la examen lipsă deși cineva a promovat;
 - avertismente: rata de promovare diferă cu peste 0,1 p.p. de cea calculată, diferența
   tipărită nu e distanța dintre cele două medii (ANCE o tipărește fără semn).
 
@@ -102,3 +105,7 @@ date-initiale --email <administrator>`. Scenariul de prezentare: [`prezentare.md
 Toate erorile vin ca `application/problem+json`, cu `detail` în română. Cererile care modifică
 ceva trebuie să poarte antetul `Origin` egal cu `ORIGINE_PERMISA`; corpul cererii e limitat
 înainte de a fi citit, chiar și fără autentificare.
+
+Textele scrise de operator au o lungime maximă, verificată pe server: motivele și nota publicării
+1000 de caractere, denumirea, raionul și localitatea unei instituții 200, emailul la autentificare
+320, parola 1024 (o parolă nouă are între 12 și 1024 de caractere). Peste limită, răspunsul e 422.

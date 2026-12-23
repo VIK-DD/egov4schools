@@ -22,9 +22,11 @@ export function procent(n: number, zecimale = 1): string {
 /** 0.11 → "+0,11"; −0.06 → "−0,06" (minus tipografic, nu cratimă). */
 export function diferenta(n: number | null): string {
   if (n === null || Number.isNaN(n)) return '—'
-  const s = Math.abs(n).toFixed(2).replace('.', ',')
-  if (n > 0) return `+${s}`
-  if (n < 0) return `−${s}`
+  // Sign the value as shown: 0.004 rounds to "0,00", which is neither more nor less.
+  const rotunjit = Math.round(n * 100) / 100
+  const s = Math.abs(rotunjit).toFixed(2).replace('.', ',')
+  if (rotunjit > 0) return `+${s}`
+  if (rotunjit < 0) return `−${s}`
   return s
 }
 

@@ -28,11 +28,11 @@ from app.conturi import (
 from app.config import setari
 from app.db import creeaza_motor
 from app.models import Rol
-from app.securitate import LUNGIME_MINIMA
+from app.securitate import LUNGIME_MAXIMA, LUNGIME_MINIMA
 
 
 def _cere_parola() -> str:
-    parola = getpass(f"Parolă (minimum {LUNGIME_MINIMA} caractere): ")
+    parola = getpass(f"Parolă ({LUNGIME_MINIMA}–{LUNGIME_MAXIMA} caractere): ")
     if parola != getpass("Repetă parola: "):
         raise SystemExit("Parolele nu coincid.")
     return parola
