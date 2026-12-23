@@ -117,7 +117,8 @@ export function mediiPeDiscipline(date: Dataset, an: number): Map<string, number
 export function locInClasament(date: Dataset, id: string, an: number): { loc: number; din: number } | null {
   const medii = date.licee.flatMap((l) => {
     const s = l.sesiuni.find((x) => x.an === an)
-    return s && s.mediaExamen !== null ? [{ id: l.id, medie: s.mediaExamen }] : []
+    // Ranked on the average as printed (two decimals): two schools both shown at 7,35 share a place.
+    return s && s.mediaExamen !== null ? [{ id: l.id, medie: Math.round(s.mediaExamen * 100) }] : []
   })
   // Without an exam average a school has no place in a ranking by it.
   const proprie = medii.find((m) => m.id === id)
