@@ -151,7 +151,9 @@ def test_missing_metadata_is_refused_with_422(operator_autentificat, director, l
 
 @pytest.mark.parametrize(
     "camp, valoare",
-    [("sesiune_an", "1999"), ("url_sursa", "ftp://ance.gov.md/raport.pdf"), ("descarcat_la", "2999-01-01")],
+    [("sesiune_an", "1999"), ("url_sursa", "ftp://ance.gov.md/raport.pdf"), ("descarcat_la", "2999-01-01"),
+     ("url_sursa", "https://"), ("url_sursa", "https://ance.gov.md/raport 2025.pdf"),
+     ("url_sursa", "https://ance.gov.md/" + "a" * 2000)],
 )
 def test_implausible_metadata_is_refused_with_422(operator_autentificat, director, camp, valoare):
     raspuns = incarca(operator_autentificat, **{camp: valoare})

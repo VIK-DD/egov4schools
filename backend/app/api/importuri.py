@@ -207,7 +207,8 @@ def incarca(
     fundal: BackgroundTasks,
     fisier: UploadFile,
     sesiune_an: int = Form(ge=2000, le=2100),
-    url_sursa: str = Form(pattern=r"^https?://"),
+    # A host after the scheme, no spaces, and short enough to be an address rather than a paste.
+    url_sursa: str = Form(pattern=r"^https?://[^\s/]+\S*$", max_length=2000),
     descarcat_la: date = Form(),
     cont: Utilizator = Depends(cere_rol(Rol.OPERATOR)),
     sesiune: Session = Depends(sesiune_db),
