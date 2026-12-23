@@ -55,7 +55,9 @@ function Pasi({ curent }: { curent: number }) {
 function Incarcare({ onIncarcat }: { onIncarcat: (i: ImportApi) => void }) {
   const [eroare, setEroare] = useState<string | null>(null)
   const [trimite, setTrimite] = useState(false)
-  const azi = new Date().toISOString().slice(0, 10)
+  // The operator's own date: toISOString() is UTC, which in Chișinău is still yesterday until 02:00 or 03:00.
+  const acum = new Date()
+  const azi = `${acum.getFullYear()}-${String(acum.getMonth() + 1).padStart(2, '0')}-${String(acum.getDate()).padStart(2, '0')}`
 
   async function laTrimitere(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -149,6 +151,9 @@ function Procesare({ initial }: { initial: ImportApi }) {
   const { navigheaza } = useRuta()
   const [imp, setImp] = useState(initial)
   const [eroareRetea, setEroareRetea] = useState<string | null>(null)
+  // A failed poll leaves `imp` unchanged, so without this counter the effect would not run
+  // again and the "reîncerc" promise would never be kept.
+  const [incercare, setIncercare] = useState(0)
 
   useEffect(() => {
     if (!IN_LUCRU.has(imp.stare)) return
@@ -158,13 +163,26 @@ function Procesare({ initial }: { initial: ImportApi }) {
           setImp(i)
           setEroareRetea(null)
         })
-        .catch(() => setEroareRetea('Legătura cu serverul s-a întrerupt; reîncerc.'))
+        .catch(() => {
+          setEroareRetea('Legătura cu serverul s-a întrerupt; reîncerc.')
+          setIncercare((n) => n + 1)
+        })
     }, INTERVAL_URMARIRE)
     return () => clearTimeout(t)
-  }, [imp])
+  }, [imp, incercare])
+
+  const [reiau, setReiau] = useState(false)
 
   async function reia() {
-    setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
+    setReiau(true)
+    setEroareRetea(null)
+    try {
+      setImp(await cere<ImportApi>(`/api/importuri/${imp.id}/reluare`, { metoda: 'POST' }))
+    } catch (e) {
+      setEroareRetea(e instanceof EroareApi ? e.message : 'Serverul nu răspunde. Verifică dacă API-ul rulează.')
+    } finally {
+      setReiau(false)
+    }
   }
 
   const extras = !IN_LUCRU.has(imp.stare) && imp.stare !== 'eroare'
@@ -220,11 +238,15 @@ function Procesare({ initial }: { initial: ImportApi }) {
           </ol>
 
           {imp.mesaj_eroare && <p className="steag-atentie">{imp.mesaj_eroare}</p>}
-          {eroareRetea && <p className="admin__meta">{eroareRetea}</p>}
+          {eroareRetea && (
+            <p className="admin__meta" role="status">
+              {eroareRetea}
+            </p>
+          )}
 
           {imp.stare === 'eroare' ? (
-            <button type="button" className="buton buton--secundar buton--lat" onClick={() => void reia()}>
-              Reia extragerea
+            <button type="button" className="buton buton--secundar buton--lat" disabled={reiau} onClick={() => void reia()}>
+              {reiau ? 'Se reia…' : 'Reia extragerea'}
             </button>
           ) : extras ? (
             <button

@@ -25,6 +25,7 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
   const [maiSunt, setMaiSunt] = useState(false)
   const [stare, setStare] = useState<'incarcare' | 'gata' | string>('incarcare')
   const [ales, setAles] = useState<string | null>(null)
+  const [runda, setRunda] = useState(0)
 
   // Ask the API a quarter of a second after the last keystroke, not on every one.
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
       })
       .catch((e: unknown) => !control.signal.aborted && setStare(mesaj(e)))
     return () => control.abort()
-  }, [cautare])
+  }, [cautare, runda])
 
   function incarca(deplasare: number, semnal?: AbortSignal) {
     const p = new URLSearchParams({ limita: String(PAGINA), deplasare: String(deplasare) })
@@ -83,12 +84,14 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
         </label>
         <label className="bifa">
           <input type="checkbox" checked={doarIncomplete} onChange={(e) => setDoarIncomplete(e.target.checked)} />
-          Doar cele de completat ({numar(incomplete)})
+          {/* Counted over the schools loaded so far; with more pages to fetch the count is a minimum. */}
+          Doar cele de completat ({numar(incomplete)}
+          {maiSunt && '+'})
         </label>
       </div>
 
       {stare === 'incarcare' && <Incarcare />}
-      {stare !== 'incarcare' && stare !== 'gata' && <Eroare mesaj={stare} />}
+      {stare !== 'incarcare' && stare !== 'gata' && <Eroare mesaj={stare} onReincearca={() => setRunda((n) => n + 1)} />}
       {stare === 'gata' && (
         <div className="revizuire">
           <ul className="coada" aria-label="Instituții din registru">
@@ -248,7 +251,7 @@ function Fisa({ id, onSalvat }: { id: string; onSalvat: (i: InstitutieApi) => vo
           </fieldset>
         </div>
 
-        <p className="admin__meta">Necompletate, site-ul public afișează „nespecificat”, nu o valoare ghicită.</p>
+        <p className="admin__meta">Necompletate, site-ul public afișează „—”, nu o valoare ghicită.</p>
         {eroare && (
           <p className="steag-atentie" role="alert">
             {eroare}

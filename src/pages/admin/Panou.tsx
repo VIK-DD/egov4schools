@@ -1,7 +1,7 @@
 import Cadru from '../../components/admin/Cadru'
 import { Eroare, Incarcare } from '../../components/admin/Poarta'
 import { useTitlu } from '../../components/Pagina'
-import { dataOra, useCerere, type IntrareJurnal, type PanouApi } from '../../lib/admin/api'
+import { dataOra, useCerere, type IntrareJurnal, type PanouApi, type Stare } from '../../lib/admin/api'
 import { STARI_IMPORT, descrie, ora } from '../../lib/admin/text'
 import { numar } from '../../lib/format'
 import { Legatura } from '../../lib/router'
@@ -17,12 +17,12 @@ export default function Panou({ tema, onTema }: { tema: Tema; onTema: (t: Tema) 
     <Cadru titlu="Panou" tema={tema} onTema={onTema}>
       {stare.faza === 'incarcare' && <Incarcare />}
       {stare.faza === 'eroare' && <Eroare mesaj={stare.mesaj} onReincearca={reincarca} />}
-      {stare.faza === 'gata' && <Continut panou={stare.date} jurnal={jurnal.faza === 'gata' ? jurnal.date : []} />}
+      {stare.faza === 'gata' && <Continut panou={stare.date} jurnal={jurnal} />}
     </Cadru>
   )
 }
 
-function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: IntrareJurnal[] }) {
+function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: Stare<IntrareJurnal[]> }) {
   const sesiuni = panou.sesiuni_publicate
   const imp = panou.ultimul_import
 
@@ -76,8 +76,11 @@ function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: IntrareJurnal[] 
           <h2 id="titlu-jurnal" className="panou__subtitlu">
             Jurnal de activitate
           </h2>
+          {/* A failed or empty journal says so, instead of an empty box that looks like nothing happened. */}
+          {jurnal.faza === 'eroare' && <p className="admin__meta">Jurnalul nu a putut fi încărcat: {jurnal.mesaj}</p>}
+          {jurnal.faza === 'gata' && jurnal.date.length === 0 && <p className="admin__meta">Nicio acțiune înregistrată încă.</p>}
           <ol className="jurnal">
-            {jurnal.map((j) => (
+            {(jurnal.faza === 'gata' ? jurnal.date : []).map((j) => (
               <li key={j.id} className="jurnal__intrare">
                 <span className="jurnal__ora">{ora(j.creat_la)}</span>
                 <span className="jurnal__text">

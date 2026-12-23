@@ -19,7 +19,12 @@ export default function ButonCompara({ liceu, mare = false }: { liceu: Liceu; ma
     >
       <span className="buton__bifa" aria-hidden="true" />
       {mare ? (ales ? 'Adăugat la comparație' : 'Adaugă la comparație') : ales ? 'Adăugat' : 'Compară'}
-      <span className="sr-only"> {liceu.denumire}</span>
+      <span className="sr-only">
+        {' '}
+        {liceu.denumire}
+        {/* `title` is not read by most screen readers, so the reason the button does nothing is said here too. */}
+        {plin && `, indisponibil: poți compara cel mult ${MAX_COMPARATIE} licee`}
+      </span>
     </button>
   )
 }
