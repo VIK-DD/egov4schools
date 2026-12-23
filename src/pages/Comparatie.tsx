@@ -278,8 +278,10 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
       setDeschis(true)
       setActiv((a) => Math.min(a + 1, rezultate.length - 1))
     } else if (e.key === 'ArrowUp' && rezultate.length) {
+      // Like ArrowDown, it reopens a list closed with Escape; from nothing selected it starts at the last.
       e.preventDefault()
-      setActiv((a) => Math.max(a - 1, 0))
+      setDeschis(true)
+      setActiv((a) => (a < 0 ? rezultate.length - 1 : Math.max(a - 1, 0)))
     } else if (e.key === 'Enter' && optiune) {
       e.preventDefault()
       alege(optiune)
