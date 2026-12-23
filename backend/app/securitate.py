@@ -5,6 +5,8 @@ from argon2 import PasswordHasher
 from argon2.exceptions import Argon2Error
 
 LUNGIME_MINIMA = 12
+# Sign-in refuses anything longer, so a longer password could be set but never used.
+LUNGIME_MAXIMA = 1024
 
 _hasher = PasswordHasher()
 
@@ -22,7 +24,7 @@ def verifica_parola(hash_stocat: str, parola: str) -> bool:
 
 
 def parola_valida(parola: str) -> bool:
-    return len(parola) >= LUNGIME_MINIMA
+    return LUNGIME_MINIMA <= len(parola) <= LUNGIME_MAXIMA
 
 
 # Verified against when the account does not exist, so answering takes the same time

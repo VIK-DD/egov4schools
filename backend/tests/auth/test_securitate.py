@@ -39,3 +39,8 @@ def test_passwords_under_twelve_characters_are_refused(scurta):
 
 def test_twelve_characters_are_enough():
     assert parola_valida("a" * 12)
+
+
+def test_a_password_longer_than_sign_in_accepts_is_refused():
+    assert parola_valida("a" * 1024)
+    assert not parola_valida("a" * 1025)

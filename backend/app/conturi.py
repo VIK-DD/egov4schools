@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.audit import scrie_audit
 from app.models import Rol, SesiuneAutentificare, Utilizator
-from app.securitate import LUNGIME_MINIMA, hash_parola, parola_valida
+from app.securitate import LUNGIME_MAXIMA, LUNGIME_MINIMA, hash_parola, parola_valida
 
 ENTITATE = "utilizator"
 
@@ -54,7 +54,7 @@ def _cere_cont(sesiune: Session, email: str) -> Utilizator:
 
 def _cere_parola_buna(parola: str) -> None:
     if not parola_valida(parola):
-        raise ParolaSlaba(f"parola trebuie să aibă cel puțin {LUNGIME_MINIMA} caractere")
+        raise ParolaSlaba(f"parola trebuie să aibă între {LUNGIME_MINIMA} și {LUNGIME_MAXIMA} de caractere")
 
 
 def creeaza_cont(
