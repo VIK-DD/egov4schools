@@ -310,7 +310,7 @@ function Exclude({ ocupat, onExclude }: { ocupat: boolean; onExclude: (motiv: st
     >
       <label className="formular__camp">
         <span className="sr-only">Motivul excluderii</span>
-        <input className="camp" name="motiv" placeholder="Motivul excluderii (ex. rând de total)" required autoFocus />
+        <input className="camp" name="motiv" maxLength={1000} placeholder="Motivul excluderii (ex. rând de total)" required autoFocus />
       </label>
       <button type="submit" className="buton buton--secundar buton--mic" disabled={ocupat}>
         Exclude
@@ -354,7 +354,7 @@ function Corectie({ imp, rand, onCorectat }: { imp: ImportApi; rand: RandApi; on
       </label>
       <label className="formular__camp">
         <span className="sr-only">Motivul corecției</span>
-        <input className="camp" name="motiv" placeholder="motivul corecției" required />
+        <input className="camp" name="motiv" maxLength={1000} placeholder="motivul corecției" required />
       </label>
       <button type="submit" className="buton buton--secundar buton--mic">
         Corectează
@@ -451,7 +451,7 @@ function AnuleazaImport({ imp, onAnulat }: { imp: ImportApi; onAnulat: () => voi
       </p>
       <label className="formular__camp">
         <span className="sr-only">Motivul anulării</span>
-        <input className="camp" name="motiv" placeholder="Motivul anulării (ex. raport de test)" required autoFocus />
+        <input className="camp" name="motiv" maxLength={1000} placeholder="Motivul anulării (ex. raport de test)" required autoFocus />
       </label>
       <button type="submit" className="buton buton--secundar buton--mic">
         Anulează definitiv

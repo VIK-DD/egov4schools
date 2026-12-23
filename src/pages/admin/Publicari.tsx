@@ -123,7 +123,7 @@ function Retragere({ live, onRetrasa }: { live: PublicareApi; onRetrasa: () => v
       </p>
       <label className="formular__camp">
         <span className="formular__eticheta">Motivul retragerii (apare în jurnal)</span>
-        <input className="camp" name="motiv" required autoFocus />
+        <input className="camp" name="motiv" maxLength={1000} required autoFocus />
       </label>
       {eroare && (
         <p className="steag-atentie" role="alert">
