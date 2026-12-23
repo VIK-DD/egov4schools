@@ -138,17 +138,20 @@ function Continut({ date }: { date: Dataset }) {
                   valori={licee.map((l) => l.limbi.map((x) => ETICHETE_LIMBA[x]).join(', '))}
                   libere={libere}
                 />
-                <tr>
-                  <th scope="row">
-                    Evoluție {anStart} → {an}
-                  </th>
-                  {licee.map((l) => (
-                    <td key={l.id}>
-                      <Evolutie de={din(l, anStart)} la={din(l, an)} />
-                    </td>
-                  ))}
-                  <Libere n={libere} />
-                </tr>
+                {/* With a single session there is no change to show, only "2025 → 2025". */}
+                {anStart < an && (
+                  <tr>
+                    <th scope="row">
+                      Evoluție {anStart} → {an}
+                    </th>
+                    {licee.map((l) => (
+                      <td key={l.id}>
+                        <Evolutie de={din(l, anStart)} la={din(l, an)} />
+                      </td>
+                    ))}
+                    <Libere n={libere} />
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
