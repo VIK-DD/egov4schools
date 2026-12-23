@@ -18,7 +18,9 @@ function Continut({ date }: { date: Dataset }) {
   const { cautare } = useRuta()
   const selectie = useSelectie()
   const an = ultimulAn(date)
-  const anStart = Math.max(Math.min(...date.sesiuni), an - ANI_EVOLUTIE)
+  // The earliest session within the window that the data actually has: a missing year
+  // (no comparable report) would otherwise leave the whole row at "—".
+  const anStart = Math.min(...date.sesiuni.filter((a) => a >= an - ANI_EVOLUTIE))
 
   const dupaId = useMemo(() => new Map(date.licee.map((l) => [l.id, l])), [date.licee])
 
