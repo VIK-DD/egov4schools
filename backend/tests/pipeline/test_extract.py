@@ -165,3 +165,25 @@ def test_sources_list_one_report_per_session_type_and_population():
     chei = [(s["sesiune"], s["tip"], s["populatie"]) for s in SURSE]
     assert len(chei) == len(set(chei))
     assert all(s["url"].startswith("https://ance.gov.md/") for s in SURSE)
+
+
+def test_extraction_never_loads_pillow_image_math(tmp_path):
+    # Pillow comes in only through pdfplumber. CVE-2026-137940 lives in PIL.ImageMath, which has
+    # no fixed release yet; this guards the claim that our extraction never reaches it.
+    import subprocess
+    import sys
+
+    raport = tmp_path / "raport.pdf"
+    raport.write_bytes(pdf_gol(1))
+    cod = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from app.pipeline.extract import extrage\n"
+        f"extrage(Path({str(raport)!r}))\n"
+        "print('PIL.ImageMath' in sys.modules)\n"
+    )
+    rezultat = subprocess.run(
+        [sys.executable, "-c", cod], capture_output=True, text=True, check=True,
+        cwd=RADACINA / "backend",
+    )
+    assert rezultat.stdout.strip() == "False"
