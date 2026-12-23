@@ -14,9 +14,12 @@ const esteNumar = (x: unknown): x is number => typeof x === 'number' && Number.i
 function esteSesiune(x: unknown): boolean {
   if (typeof x !== 'object' || x === null) return false
   const s = x as Record<string, unknown>
+  const numarSauNull = (v: unknown) => v === null || esteNumar(v)
+  // Every field a page formats: a string here would reach toFixed and crash the page.
   return (
-    [s.an, s.candidati, s.promovati, s.rataPromovare].every(esteNumar) &&
-    (s.mediaExamen === null || esteNumar(s.mediaExamen))
+    [s.an, s.candidati, s.promovati, s.respinsi, s.rataPromovare].every(esteNumar) &&
+    [s.mediaExamen, s.mediaLiceu, s.diferenta].every(numarSauNull) &&
+    (s.note910 === undefined || esteNumar(s.note910))
   )
 }
 
