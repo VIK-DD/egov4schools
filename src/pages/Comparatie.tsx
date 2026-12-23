@@ -195,7 +195,9 @@ function Rand({
 }) {
   const definite = valori.filter((v): v is number => v !== undefined)
   const maxim = evidentiaza && definite.length > 1 ? Math.max(...definite) : undefined
-  const unic = maxim !== undefined && definite.filter((v) => v === maxim).length === 1
+  // Ties are judged on what is shown: 7.354 and 7.351 both read "7,35", so neither is "the best".
+  const afisat = maxim === undefined ? undefined : format(maxim)
+  const unic = afisat !== undefined && definite.filter((v) => format(v) === afisat).length === 1
 
   return (
     <tr>
