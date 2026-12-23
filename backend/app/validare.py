@@ -54,6 +54,9 @@ def valideaza_rand(rand: RandExtras) -> list[Problema]:
     for nume, valoare in (("candidați", candidati), ("promovați", promovati), ("respinși", respinsi)):
         if valoare is not None and valoare < 0:
             probleme.append(Problema("numar_negativ", f"{nume} ({valoare:f}) nu poate fi negativ", True))
+        # A count read as 62,5 is a misread cell (often a rate in the wrong column), not people.
+        if valoare is not None and valoare != valoare.to_integral_value():
+            probleme.append(Problema("numar_fractionar", f"{nume} ({valoare:f}) nu e un număr întreg", True))
 
     # With nobody passing, ANCE leaves the exam average empty; otherwise it must be there.
     if examen is None and promovati is not None and promovati > 0:

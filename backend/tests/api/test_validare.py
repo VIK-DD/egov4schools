@@ -85,6 +85,15 @@ def test_a_negative_count_blocks(camp):
     assert ("numar_negativ", True) in coduri(valideaza_rand(dataclasses.replace(rand, **{camp: -5.0})))
 
 
+@pytest.mark.parametrize("camp", ["candidati", "promovati", "respinsi"])
+def test_a_fractional_count_blocks(camp):
+    assert ("numar_fractionar", True) in coduri(valideaza_rand(cu(**{camp: getattr(BUN, camp) + 0.5})))
+
+
+def test_a_whole_count_written_as_a_float_is_fine():
+    assert valideaza_rand(cu(candidati=50.0, promovati=40.0, respinsi=10.0)) == []
+
+
 def test_an_unreadable_exam_average_blocks_when_someone_passed():
     assert ("numar_necitibil", True) in coduri(valideaza_rand(cu(media_examen=None)))
 
