@@ -84,7 +84,9 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
         </label>
         <label className="bifa">
           <input type="checkbox" checked={doarIncomplete} onChange={(e) => setDoarIncomplete(e.target.checked)} />
-          Doar cele de completat ({numar(incomplete)})
+          {/* Counted over the schools loaded so far; with more pages to fetch the count is a minimum. */}
+          Doar cele de completat ({numar(incomplete)}
+          {maiSunt && '+'})
         </label>
       </div>
 
@@ -249,7 +251,7 @@ function Fisa({ id, onSalvat }: { id: string; onSalvat: (i: InstitutieApi) => vo
           </fieldset>
         </div>
 
-        <p className="admin__meta">Necompletate, site-ul public afișează „nespecificat”, nu o valoare ghicită.</p>
+        <p className="admin__meta">Necompletate, site-ul public afișează „—”, nu o valoare ghicită.</p>
         {eroare && (
           <p className="steag-atentie" role="alert">
             {eroare}
