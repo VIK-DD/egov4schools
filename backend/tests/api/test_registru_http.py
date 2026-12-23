@@ -62,6 +62,7 @@ def test_an_operator_completes_what_the_reports_do_not_say(operator_autentificat
 @pytest.mark.parametrize(
     "corp",
     [{"profiluri": ["tehnic"]}, {"limbi": ["engleza"]}, {"denumire": "  "}, {"cheie": "ALTA"},
+     {"denumire": "L" * 201}, {"raion": "R" * 201},
      {"tip": "scoala_primara"}],
 )
 def test_what_cannot_be_edited_is_refused(operator_autentificat, registru, corp):
