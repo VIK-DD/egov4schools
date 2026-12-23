@@ -87,7 +87,8 @@ function Lista({ date }: { date: Dataset }) {
         if (raion && l.raion !== raion) return false
         if (profiluri.length && !profiluri.some((p) => l.profiluri.includes(p))) return false
         if (limbi.length && !limbi.some((x) => l.limbi.includes(x))) return false
-        if (prag > 0 && (ultimaSesiune(l)?.mediaExamen ?? 0) < prag) return false
+        // Compared as shown: a school listed at 8,00 (7.996) passes "at least 8".
+        if (prag > 0 && Math.round((ultimaSesiune(l)?.mediaExamen ?? 0) * 100) < prag * 100) return false
         if (q && !cheieCautare(`${l.denumire} ${l.localitate} ${l.raion}`).includes(q)) return false
         return true
       })
