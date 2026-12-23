@@ -4,7 +4,7 @@ from pydantic import ValidationError
 
 from app.api.importuri import AnulareCerere
 from app.api.publicari import PublicareCerere, RetragereCerere
-from app.api.revizuire import CorectieCerere, DecizieCerere
+from app.api.revizuire import CorectieCerere, DecizieCerere, InstitutieNouaCerere
 
 LUNG = "x" * 1001
 
@@ -26,3 +26,9 @@ def test_a_reason_or_note_over_1000_characters_is_refused(model, campuri):
 
 def test_a_reason_of_1000_characters_is_accepted():
     assert RetragereCerere.model_validate({"motiv": "x" * 1000}).motiv == "x" * 1000
+
+
+@pytest.mark.parametrize("camp", ["denumire", "raion", "localitate"])
+def test_a_new_institution_field_over_200_characters_is_refused(camp):
+    with pytest.raises(ValidationError):
+        InstitutieNouaCerere.model_validate({camp: "x" * 201})

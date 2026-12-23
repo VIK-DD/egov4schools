@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.api.dependinte import Motiv, cere_rol, sesiune_db
+from app.api.dependinte import Motiv, Nume, cere_rol, sesiune_db
 from app.api.erori import Problema
 from app.importuri import StareNepotrivita
 from app.models import CAMPURI_NUMERICE, Corectie, DecizieRand, Import, Institutie, RandImport, Rol, Utilizator
@@ -82,9 +82,9 @@ class RandRaspuns(BaseModel):
 
 
 class InstitutieNouaCerere(BaseModel):
-    denumire: str | None = None
-    raion: str | None = None
-    localitate: str | None = None
+    denumire: Nume | None = None
+    raion: Nume | None = None
+    localitate: Nume | None = None
 
 
 class DecizieCerere(BaseModel):

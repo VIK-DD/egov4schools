@@ -59,3 +59,5 @@ def cere_rol(rol: Rol) -> Callable[..., Utilizator]:
 # Free text an operator types (a reason, a note) ends up in the audit trail and, for corrections,
 # in the public dataset. Long enough for any explanation, short of a pasted document.
 Motiv = Annotated[str, Field(max_length=1000)]
+# A name, district or locality typed by an operator; the same bound as the registry edit.
+Nume = Annotated[str, Field(max_length=200)]
