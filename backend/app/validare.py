@@ -76,6 +76,8 @@ def valideaza_rand(rand: RandExtras) -> list[Problema]:
             probleme.append(Problema("medie_in_afara_scalei", f"{nume} {_format(medie)} nu e între 1 și 10", True))
 
     rata = _d(rand.rata_promovare)
+    if rata is not None and not Decimal(0) <= rata <= Decimal(100):
+        probleme.append(Problema("rata_in_afara_scalei", f"rata de promovare {_format(rata)} % nu e între 0 și 100", True))
     if None not in (rata, promovati, candidati) and candidati > 0:
         calculata = promovati / candidati * 100
         if abs(calculata - rata) > _TOLERANTA_RATA:

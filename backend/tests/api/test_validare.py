@@ -118,6 +118,11 @@ def test_a_pass_rate_more_than_a_tenth_of_a_point_off_is_advisory():
     assert coduri(probleme) == [("rata_diferita", False)]
 
 
+@pytest.mark.parametrize("rata", [-1.0, 100.5, 735.0])
+def test_a_pass_rate_outside_zero_to_hundred_blocks(rata):
+    assert ("rata_in_afara_scalei", True) in coduri(valideaza_rand(cu(rata_promovare=rata)))
+
+
 def test_a_pass_rate_within_rounding_is_accepted():
     # 41 / 51 = 80.392…: printed as 80.39.
     assert valideaza_rand(cu(candidati=51.0, promovati=41.0, respinsi=10.0, rata_promovare=80.39)) == []
