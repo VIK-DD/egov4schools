@@ -130,3 +130,12 @@ def test_an_unknown_route_answers_404_as_a_problem(client):
 
     assert raspuns.status_code == 404
     assert raspuns.headers["content-type"].startswith(PROBLEMA)
+
+
+def test_an_oversized_password_is_refused_before_it_is_checked(client, cont, sesiune):
+    raspuns = client.post("/api/autentificare", json={"email": cont.email, "parola": "x" * 1025})
+
+    assert raspuns.status_code == 422
+    sesiune.refresh(cont)
+    # Refused as malformed, not counted as a wrong password.
+    assert cont.esecuri_autentificare == 0
