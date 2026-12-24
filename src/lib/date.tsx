@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { pastreaza } from './comparatie'
 import type { Dataset } from './types'
+import { ETICHETE_LIMBA, ETICHETE_PROFIL } from './types'
 
 export type StareDate =
   | { faza: 'incarcare' }
@@ -70,6 +71,12 @@ export function DateProvider({ children }: { children: ReactNode }) {
       })
       .then((brut) => {
         if (!esteDataset(brut)) throw new Error('Fișierul de date are un format neașteptat')
+        // A profile or language this build has no label for (added by a newer publication) would
+        // print as "undefined" on the school page; it is left out rather than refusing the file.
+        for (const l of brut.licee) {
+          l.profiluri = l.profiluri.filter((p) => p in ETICHETE_PROFIL)
+          l.limbi = l.limbi.filter((x) => x in ETICHETE_LIMBA)
+        }
         // A saved comparison can name schools a newer publication no longer has; they would
         // hold slots on every page that nobody can see or free.
         const ids = new Set(brut.licee.map((l) => l.id))
