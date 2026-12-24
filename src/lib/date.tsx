@@ -11,6 +11,12 @@ const Context = createContext<StareDate>({ faza: 'incarcare' })
 
 const esteNumar = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 
+function esteDisciplina(x: unknown): boolean {
+  if (typeof x !== 'object' || x === null) return false
+  const d = x as Record<string, unknown>
+  return typeof d.disciplina === 'string' && esteNumar(d.medie)
+}
+
 function esteSesiune(x: unknown): boolean {
   if (typeof x !== 'object' || x === null) return false
   const s = x as Record<string, unknown>
@@ -19,7 +25,8 @@ function esteSesiune(x: unknown): boolean {
   return (
     [s.an, s.candidati, s.promovati, s.respinsi, s.rataPromovare].every(esteNumar) &&
     [s.mediaExamen, s.mediaLiceu, s.diferenta].every(numarSauNull) &&
-    (s.note910 === undefined || esteNumar(s.note910))
+    (s.note910 === undefined || esteNumar(s.note910)) &&
+    (s.discipline === undefined || (Array.isArray(s.discipline) && s.discipline.every(esteDisciplina)))
   )
 }
 
