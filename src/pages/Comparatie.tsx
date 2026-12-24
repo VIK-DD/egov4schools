@@ -312,7 +312,8 @@ function Adauga({ date, exclus, compact = false }: { date: Dataset; exclus: stri
               onClick={() => alege(l)}
             >
               <span>{l.denumire}</span>
-              <span className="adauga__loc">{l.raion}</span>
+              {/* Two schools with one name in one raion differ only by locality. */}
+              <span className="adauga__loc">{undeEste(l)}</span>
             </button>
           </li>
         ))}
