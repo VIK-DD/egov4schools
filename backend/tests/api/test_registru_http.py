@@ -36,6 +36,12 @@ def test_institutions_are_found_by_name(operator_autentificat, registru, cautare
     ]
 
 
+def test_blank_search_fields_do_not_filter(operator_autentificat, registru):
+    toate = ids(operator_autentificat.get("/api/institutii"))
+
+    assert ids(operator_autentificat.get("/api/institutii", params={"localitate": "  ", "cautare": " "})) == toate
+
+
 def test_a_search_for_a_wildcard_is_taken_literally(operator_autentificat, registru):
     assert ids(operator_autentificat.get("/api/institutii", params={"cautare": "%"})) == []
 

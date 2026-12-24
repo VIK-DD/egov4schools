@@ -173,7 +173,8 @@ function Kpi({ valoare, eticheta, nota, slab = false }: { valoare: string; etich
 function Delta({ d, fata, unitate, zecimale = 2 }: { d: number; fata: number; unitate?: string; zecimale?: number }) {
   const r = Number(d.toFixed(zecimale))
   const sageata = r > 0 ? '↑' : r < 0 ? '↓' : '→'
-  const text = zecimale === 2 ? diferenta(r) : `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}`
+  // Any precision gets the decimal comma; Math.abs(r) alone would print 2.5 with a dot.
+  const text = zecimale === 2 ? diferenta(r) : `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(zecimale).replace('.', ',')}`
   return (
     <>
       <span aria-hidden="true">{sageata} </span>

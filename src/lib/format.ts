@@ -16,6 +16,8 @@ export function medie(n: number | null): string {
 
 /** 64.48 → "64,5%" */
 export function procent(n: number, zecimale = 1): string {
+  // A rate over zero candidates is NaN; like a missing average, it reads as a dash.
+  if (!Number.isFinite(n)) return '—'
   return `${n.toFixed(zecimale).replace('.', ',')}%`
 }
 
