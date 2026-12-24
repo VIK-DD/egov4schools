@@ -65,10 +65,13 @@ def cauta(
 ) -> list[InstitutieRaspuns]:
     """By locality (any spelling) and by name, matched on the display name or the matching key."""
     cerere = select(Institutie).order_by(Institutie.id)
+    # A blank field from the search form means "any", not "an empty locality" (which matches nothing).
+    localitate = (localitate or "").strip()
+    cautare = (cautare or "").strip()
     if localitate:
         cerere = cerere.where(Institutie.localitate_cheie == normalizeaza_localitate(localitate))
     if cautare:
-        conditii = [Institutie.denumire.icontains(cautare.strip(), autoescape=True)]
+        conditii = [Institutie.denumire.icontains(cautare, autoescape=True)]
         cheie = re.sub(r"[^A-Z0-9]+", "", fara_diacritice(cautare).upper())
         if cheie:
             conditii.append(Institutie.cheie.contains(cheie))
