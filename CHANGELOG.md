@@ -22,6 +22,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Pe date demonstrative, acasă, lista și graficele nu mai spun „date oficiale” sau „Sursa: ANCE”; banda galbenă nu mai arată comenzi de dezvoltare; raioanele fără rezultate în sesiune nu mai apar ca rânduri de zerouri (#37).
 - Focusul trece pe rezultate la schimbarea paginii; butonul „Compară” dezactivat își spune motivul și cititoarelor de ecran; pe date reale, Metodologia oferă `aliasuri.json` (#39).
 - Mediile se compară așa cum sunt afișate (insigna „cel mai bun”, locul în clasament, filtrul de medie, distribuția); la egalitate, ordinea e după nume; Comparația și Situația națională tratează corect o singură sesiune; Escape închide meniul de pe telefon (#41).
+- Fișierul de date e verificat și pentru mediile pe discipline; profilurile necunoscute nu mai apar ca „undefined”; căutarea din Comparație arată localitatea (#42).
 
 ### Panoul de administrare
 
@@ -30,6 +31,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Jurnalul se citește pagină cu pagină, nu doar ultimele 100 de intrări (#34).
 - După retragerea unei versiuni, formularul nu mai rămâne deschis pentru următoarea (#37).
 - Importul reîncearcă după o eroare de rețea și spune de ce n-a mers reluarea; data descărcării e ziua locală; registrul și jurnalul de pe Panou au stări de eroare și de gol (#39).
+- Jurnalul numește toate acțiunile, acordă numerele și arată anul la intrările vechi; coada de revizuire și autentificarea arată când așteaptă sau au eșuat (#43).
 
 ### Backend
 
@@ -39,6 +41,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Sesiunile se închid când un cont e oprit sau își schimbă parola (#31).
 - Registrul acceptă doar tipurile de instituție cunoscute de potrivire (#34).
 - Validarea blochează numerele de candidați fracționare și ratele în afara 0–100 %; încărcarea verifică adresa sursei și anul descărcării; textele operatorului și credențialele au lungimi maxime (#40).
+- `ORIGINE_PERMISA` acceptă bara finală; limitele de timp și de memorie ale extragerii trebuie să fie pozitive (#43).
 
 ### Infrastructură
 
