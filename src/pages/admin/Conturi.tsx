@@ -21,6 +21,14 @@ export default function Conturi({ tema, onTema }: { tema: Tema; onTema: (t: Tema
   )
 }
 
+/** The hour alone, or the date and hour when the lock ends on another day (just before midnight). */
+function panaLa(iso: string): string {
+  const d = new Date(iso)
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
+    : dataOra(iso)
+}
+
 function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => void }) {
   const { cont: eu } = useCont()
   const [eroare, setEroare] = useState<string | null>(null)
@@ -78,29 +86,21 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
                       <div className="admin__meta">{c.email}</div>
                     </th>
                     <td>
-                      <label className="filtru-admin">
-                        <span className="sr-only">Rolul lui {c.nume}</span>
-                        <select
-                          className="camp camp--select"
-                          value={c.rol}
-                          disabled={sine || blocat}
-                          title={sine ? 'Rolul tău îl schimbă alt administrator' : undefined}
-                          onChange={(e) => void actiune(c.email, '', { rol: e.target.value })}
-                        >
-                          {Object.entries(ROLURI).map(([cod, eticheta]) => (
-                            <option key={cod} value={cod}>
-                              {eticheta}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <AlegeRol
+                        // Reset to the saved role whenever it changes on the server.
+                        key={c.rol}
+                        cont={c}
+                        dezactivat={sine || blocat}
+                        sine={sine}
+                        onSalveaza={(rol) => void actiune(c.email, '', { rol })}
+                      />
                     </td>
                     <td>
                       {!c.activ ? (
                         <span className="insigna insigna--neutru">dezactivat</span>
                       ) : c.blocat ? (
                         <span className="insigna insigna--atentie">
-                          blocat până la {new Date(c.blocat_pana_la ?? '').toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })}
+                          blocat până la {panaLa(c.blocat_pana_la ?? '')}
                         </span>
                       ) : (
                         <span className="insigna insigna--pozitiv">activ</span>
@@ -111,18 +111,18 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
                       <div className="admin__actiuni">
                         {c.blocat && c.activ && (
                           <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/deblocare')}>
-                            Deblochează
+                            Deblochează<span className="sr-only"> contul lui {c.nume}</span>
                           </button>
                         )}
                         {c.activ ? (
                           !sine && (
                             <button type="button" className="buton buton--fantoma buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/dezactivare')}>
-                              Dezactivează
+                              Dezactivează<span className="sr-only"> contul lui {c.nume}</span>
                             </button>
                           )
                         ) : (
                           <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/activare')}>
-                            Reactivează
+                            Reactivează<span className="sr-only"> contul lui {c.nume}</span>
                           </button>
                         )}
                       </div>
@@ -142,5 +142,49 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
         </span>
       </p>
     </>
+  )
+}
+
+/**
+ * The role changes only on "Salvează". Saving on every change of the select meant that moving
+ * through it with the arrow keys, which some browsers report as changes, granted or removed
+ * administrator rights one keystroke at a time.
+ */
+function AlegeRol({
+  cont,
+  dezactivat,
+  sine,
+  onSalveaza,
+}: {
+  cont: ContApi
+  dezactivat: boolean
+  sine: boolean
+  onSalveaza: (rol: Rol) => void
+}) {
+  const [rol, setRol] = useState<Rol>(cont.rol)
+  return (
+    <div className="admin__actiuni">
+      <label className="filtru-admin">
+        <span className="sr-only">Rolul lui {cont.nume}</span>
+        <select
+          className="camp camp--select"
+          value={rol}
+          disabled={dezactivat}
+          title={sine ? 'Rolul tău îl schimbă alt administrator' : undefined}
+          onChange={(e) => setRol(e.target.value as Rol)}
+        >
+          {Object.entries(ROLURI).map(([cod, eticheta]) => (
+            <option key={cod} value={cod}>
+              {eticheta}
+            </option>
+          ))}
+        </select>
+      </label>
+      {rol !== cont.rol && (
+        <button type="button" className="buton buton--secundar buton--mic" disabled={dezactivat} onClick={() => onSalveaza(rol)}>
+          Salvează<span className="sr-only"> rolul lui {cont.nume}</span>
+        </button>
+      )}
+    </div>
   )
 }
