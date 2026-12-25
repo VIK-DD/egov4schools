@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -32,8 +32,10 @@ class Setari(BaseSettings):
     # Each report is read in a child process with these limits, so a hostile PDF cannot take
     # the API down with it. Off only in tests, which need the extraction inside their transaction.
     extragere_izolata: bool = True
-    extragere_timp_s: int = 120
-    extragere_memorie_mb: int = 1024
+    # Zero stops every extraction at once; a negative memory limit is rejected by setrlimit and
+    # so silently means no limit at all.
+    extragere_timp_s: int = Field(120, gt=0)
+    extragere_memorie_mb: int = Field(1024, gt=0)
 
     @field_validator("origine_permisa")
     @classmethod
