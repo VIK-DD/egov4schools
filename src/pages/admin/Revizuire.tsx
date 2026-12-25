@@ -16,22 +16,26 @@ function mesaj(e: unknown): string {
 }
 
 /** The import under review: the one named in ?import=, else the newest waiting for review. */
-function useImportul(): { id: string | null; gol: boolean } {
+function useImportul(): { id: string | null; gol: boolean; eroare: string | null; reincarca: () => void } {
   const dinAdresa = new URLSearchParams(location.search).get('import')
-  const { stare } = useCerere<ImportApi[]>(dinAdresa ? null : '/api/importuri?limita=50')
-  if (dinAdresa) return { id: dinAdresa, gol: false }
-  if (stare.faza !== 'gata') return { id: null, gol: false }
+  const { stare, reincarca } = useCerere<ImportApi[]>(dinAdresa ? null : '/api/importuri?limita=50')
+  if (dinAdresa) return { id: dinAdresa, gol: false, eroare: null, reincarca }
+  // Without this, a failed list left the screen on "Se încarcă…" for good.
+  if (stare.faza === 'eroare') return { id: null, gol: false, eroare: stare.mesaj, reincarca }
+  if (stare.faza !== 'gata') return { id: null, gol: false, eroare: null, reincarca }
   const id = stare.date.find((i) => i.stare === 'revizuire')?.id ?? null
-  return { id, gol: id === null }
+  return { id, gol: id === null, eroare: null, reincarca }
 }
 
 export default function Revizuire({ tema, onTema }: { tema: Tema; onTema: (t: Tema) => void }) {
   useTitlu('Coadă de revizuire · Administrare')
-  const { id, gol } = useImportul()
+  const { id, gol, eroare, reincarca } = useImportul()
 
   return (
     <Cadru titlu="Coadă de revizuire" tema={tema} onTema={onTema}>
-      {gol ? (
+      {eroare ? (
+        <Eroare mesaj={eroare} onReincearca={reincarca} />
+      ) : gol ? (
         <div className="gol">
           <p>Niciun import nu așteaptă revizuire.</p>
         </div>
