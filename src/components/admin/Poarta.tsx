@@ -60,11 +60,11 @@ function Conectare({ onConectat }: { onConectat: () => void }) {
         </div>
         <label className="formular__camp">
           <span className="formular__eticheta">E-mail</span>
-          <input className="camp" name="email" type="email" autoComplete="username" required />
+          <input className="camp" name="email" type="email" autoComplete="username" maxLength={320} required />
         </label>
         <label className="formular__camp">
           <span className="formular__eticheta">Parolă</span>
-          <input className="camp" name="parola" type="password" autoComplete="current-password" required />
+          <input className="camp" name="parola" type="password" autoComplete="current-password" maxLength={1024} required />
         </label>
         {eroare && (
           <p className="steag-atentie" role="alert">
