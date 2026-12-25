@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -34,6 +34,12 @@ class Setari(BaseSettings):
     extragere_izolata: bool = True
     extragere_timp_s: int = 120
     extragere_memorie_mb: int = 1024
+
+    @field_validator("origine_permisa")
+    @classmethod
+    def _fara_bara_finala(cls, valoare: str) -> str:
+        # Browsers send Origin without a trailing slash; "https://site.md/" would refuse every write.
+        return valoare.strip().rstrip("/")
 
     @property
     def database_url(self) -> URL:
