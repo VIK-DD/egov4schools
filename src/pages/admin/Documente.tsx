@@ -111,7 +111,7 @@ function Lista({ importuri }: { importuri: ImportApi[] }) {
                   <td>
                     <span className={`insigna insigna--${STARI_IMPORT[i.stare].ton}`}>{STARI_IMPORT[i.stare].eticheta}</span>
                   </td>
-                  <td className="tabel-admin__slab">{new Date(i.document.descarcat_la).toLocaleDateString('ro-MD')}</td>
+                  <td className="tabel-admin__slab">{zi(i.document.descarcat_la)}</td>
                   <td>
                     <Sursa url={i.document.url_sursa} />
                   </td>
@@ -134,6 +134,15 @@ function Lista({ importuri }: { importuri: ImportApi[] }) {
       </p>
     </>
   )
+}
+
+/**
+ * "2026-11-10" → "10.11.2026". new Date() reads a bare date as UTC midnight, which is the
+ * evening before anywhere west of Greenwich; the day is shown as stored instead.
+ */
+function zi(data: string): string {
+  const [an, luna, z] = data.split('-')
+  return an && luna && z ? `${z}.${luna}.${an}` : data
 }
 
 function Sursa({ url }: { url: string }) {

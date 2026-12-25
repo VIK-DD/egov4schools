@@ -1,4 +1,5 @@
 /** Romanian labels for what the API returns as codes. */
+import { acord } from '../statistici'
 import type { IntrareJurnal, StareImport } from './api'
 
 export const STARI_IMPORT: Record<StareImport, { eticheta: string; ton: 'pozitiv' | 'atentie' | 'negativ' | 'neutru' }> = {
@@ -16,7 +17,8 @@ export const STARI_IMPORT: Record<StareImport, { eticheta: string; ton: 'pozitiv
 const ACTIUNI: Record<string, (d: Record<string, unknown>, id: string | null) => string> = {
   import_creat: (d) => `a încărcat ${String(d.nume_fisier ?? 'un raport')}`,
   extragere_pornita: () => 'a pornit extragerea unui raport',
-  extragere_incheiata: (d) => `a extras ${String(d.randuri ?? '')} rânduri dintr-un raport`,
+  extragere_incheiata: (d) =>
+    typeof d.randuri === 'number' ? `a extras ${acord(d.randuri, 'rând', 'rânduri')} dintr-un raport` : 'a extras un raport',
   extragere_esuata: (d) => `extragerea a eșuat: ${String(d.mesaj ?? '')}`,
   extragere_reluata: () => 'a reluat extragerea unui raport',
   rand_decis: (d) =>
@@ -30,6 +32,13 @@ const ACTIUNI: Record<string, (d: Record<string, unknown>, id: string | null) =>
   publicare_retrasa: (d, id) => `a retras versiunea v${id ?? ''}: ${String(d.motiv ?? '')}`,
   autentificare: () => 'a intrat în cont',
   autentificare_esuata: () => 'încercare de autentificare eșuată',
+  import_anulat: (d) => `a anulat un import: ${String(d.motiv ?? '')}`,
+  cont_creat: (d) => `a creat contul ${String(d.email ?? '')}`,
+  rol_schimbat: (d) => `a schimbat rolul contului ${String(d.email ?? '')}`,
+  parola_schimbata: (d) => `a schimbat parola contului ${String(d.email ?? '')}`,
+  cont_dezactivat: (d) => `a dezactivat contul ${String(d.email ?? '')}`,
+  cont_reactivat: (d) => `a reactivat contul ${String(d.email ?? '')}`,
+  cont_deblocat: (d) => `a deblocat contul ${String(d.email ?? '')}`,
 }
 
 export function descrie(i: IntrareJurnal): string {
@@ -38,10 +47,14 @@ export function descrie(i: IntrareJurnal): string {
 
 export function ora(iso: string): string {
   const d = new Date(iso)
-  const azi = new Date().toDateString() === d.toDateString()
-  return azi
-    ? d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('ro-MD', { day: 'numeric', month: 'short' })
+  const acum = new Date()
+  if (acum.toDateString() === d.toDateString()) return d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
+  // "5 dec." alone could be any year; an entry from another year says which.
+  return d.toLocaleDateString('ro-MD', {
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() === acum.getFullYear() ? {} : { year: 'numeric' }),
+  })
 }
 
 /** The institution types normalize.py recognises; `null` means it could not tell. */

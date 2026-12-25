@@ -42,3 +42,21 @@ def test_password_never_appears_in_repr(monkeypatch):
 def test_password_is_required():
     with pytest.raises(ValidationError):
         Setari(_env_file=None)
+
+
+@pytest.mark.parametrize("scris", ["https://licee.md/", "https://licee.md", " https://licee.md/ "])
+def test_the_allowed_origin_matches_the_origin_header_whatever_its_trailing_slash(monkeypatch, scris):
+    monkeypatch.setenv("POSTGRES_PASSWORD", "x")
+    monkeypatch.setenv("ORIGINE_PERMISA", scris)
+
+    assert Setari(_env_file=None).origine_permisa == "https://licee.md"
+
+
+@pytest.mark.parametrize("variabila", ["EXTRAGERE_TIMP_S", "EXTRAGERE_MEMORIE_MB"])
+@pytest.mark.parametrize("valoare", ["0", "-5"])
+def test_extraction_limits_must_be_positive(monkeypatch, variabila, valoare):
+    monkeypatch.setenv("POSTGRES_PASSWORD", "x")
+    monkeypatch.setenv(variabila, valoare)
+
+    with pytest.raises(ValidationError):
+        Setari(_env_file=None)

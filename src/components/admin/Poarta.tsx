@@ -60,11 +60,11 @@ function Conectare({ onConectat }: { onConectat: () => void }) {
         </div>
         <label className="formular__camp">
           <span className="formular__eticheta">E-mail</span>
-          <input className="camp" name="email" type="email" autoComplete="username" required />
+          <input className="camp" name="email" type="email" autoComplete="username" maxLength={320} required />
         </label>
         <label className="formular__camp">
           <span className="formular__eticheta">Parolă</span>
-          <input className="camp" name="parola" type="password" autoComplete="current-password" required />
+          <input className="camp" name="parola" type="password" autoComplete="current-password" maxLength={1024} required />
         </label>
         {eroare && (
           <p className="steag-atentie" role="alert">
@@ -72,7 +72,8 @@ function Conectare({ onConectat }: { onConectat: () => void }) {
           </p>
         )}
         <button type="submit" className="buton buton--primar buton--lat" disabled={trimite}>
-          Intră în cont
+          {/* Hashing takes a moment on the server; the label says the click was taken. */}
+          {trimite ? 'Se verifică…' : 'Intră în cont'}
         </button>
       </form>
     </main>
