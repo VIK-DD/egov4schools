@@ -78,22 +78,14 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
                       <div className="admin__meta">{c.email}</div>
                     </th>
                     <td>
-                      <label className="filtru-admin">
-                        <span className="sr-only">Rolul lui {c.nume}</span>
-                        <select
-                          className="camp camp--select"
-                          value={c.rol}
-                          disabled={sine || blocat}
-                          title={sine ? 'Rolul tău îl schimbă alt administrator' : undefined}
-                          onChange={(e) => void actiune(c.email, '', { rol: e.target.value })}
-                        >
-                          {Object.entries(ROLURI).map(([cod, eticheta]) => (
-                            <option key={cod} value={cod}>
-                              {eticheta}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <AlegeRol
+                        // Reset to the saved role whenever it changes on the server.
+                        key={c.rol}
+                        cont={c}
+                        dezactivat={sine || blocat}
+                        sine={sine}
+                        onSalveaza={(rol) => void actiune(c.email, '', { rol })}
+                      />
                     </td>
                     <td>
                       {!c.activ ? (
@@ -142,5 +134,49 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
         </span>
       </p>
     </>
+  )
+}
+
+/**
+ * The role changes only on "Salvează". Saving on every change of the select meant that moving
+ * through it with the arrow keys, which some browsers report as changes, granted or removed
+ * administrator rights one keystroke at a time.
+ */
+function AlegeRol({
+  cont,
+  dezactivat,
+  sine,
+  onSalveaza,
+}: {
+  cont: ContApi
+  dezactivat: boolean
+  sine: boolean
+  onSalveaza: (rol: Rol) => void
+}) {
+  const [rol, setRol] = useState<Rol>(cont.rol)
+  return (
+    <div className="admin__actiuni">
+      <label className="filtru-admin">
+        <span className="sr-only">Rolul lui {cont.nume}</span>
+        <select
+          className="camp camp--select"
+          value={rol}
+          disabled={dezactivat}
+          title={sine ? 'Rolul tău îl schimbă alt administrator' : undefined}
+          onChange={(e) => setRol(e.target.value as Rol)}
+        >
+          {Object.entries(ROLURI).map(([cod, eticheta]) => (
+            <option key={cod} value={cod}>
+              {eticheta}
+            </option>
+          ))}
+        </select>
+      </label>
+      {rol !== cont.rol && (
+        <button type="button" className="buton buton--secundar buton--mic" disabled={dezactivat} onClick={() => onSalveaza(rol)}>
+          Salvează<span className="sr-only"> rolul lui {cont.nume}</span>
+        </button>
+      )}
+    </div>
   )
 }
