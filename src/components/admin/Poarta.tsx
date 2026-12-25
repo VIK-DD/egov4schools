@@ -72,7 +72,8 @@ function Conectare({ onConectat }: { onConectat: () => void }) {
           </p>
         )}
         <button type="submit" className="buton buton--primar buton--lat" disabled={trimite}>
-          Intră în cont
+          {/* Hashing takes a moment on the server; the label says the click was taken. */}
+          {trimite ? 'Se verifică…' : 'Intră în cont'}
         </button>
       </form>
     </main>
