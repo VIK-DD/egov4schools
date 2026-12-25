@@ -30,6 +30,13 @@ const ACTIUNI: Record<string, (d: Record<string, unknown>, id: string | null) =>
   publicare_retrasa: (d, id) => `a retras versiunea v${id ?? ''}: ${String(d.motiv ?? '')}`,
   autentificare: () => 'a intrat în cont',
   autentificare_esuata: () => 'încercare de autentificare eșuată',
+  import_anulat: (d) => `a anulat un import: ${String(d.motiv ?? '')}`,
+  cont_creat: (d) => `a creat contul ${String(d.email ?? '')}`,
+  rol_schimbat: (d) => `a schimbat rolul contului ${String(d.email ?? '')}`,
+  parola_schimbata: (d) => `a schimbat parola contului ${String(d.email ?? '')}`,
+  cont_dezactivat: (d) => `a dezactivat contul ${String(d.email ?? '')}`,
+  cont_reactivat: (d) => `a reactivat contul ${String(d.email ?? '')}`,
+  cont_deblocat: (d) => `a deblocat contul ${String(d.email ?? '')}`,
 }
 
 export function descrie(i: IntrareJurnal): string {
