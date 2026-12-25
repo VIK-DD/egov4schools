@@ -1,4 +1,5 @@
 /** Romanian labels for what the API returns as codes. */
+import { acord } from '../statistici'
 import type { IntrareJurnal, StareImport } from './api'
 
 export const STARI_IMPORT: Record<StareImport, { eticheta: string; ton: 'pozitiv' | 'atentie' | 'negativ' | 'neutru' }> = {
@@ -16,7 +17,8 @@ export const STARI_IMPORT: Record<StareImport, { eticheta: string; ton: 'pozitiv
 const ACTIUNI: Record<string, (d: Record<string, unknown>, id: string | null) => string> = {
   import_creat: (d) => `a încărcat ${String(d.nume_fisier ?? 'un raport')}`,
   extragere_pornita: () => 'a pornit extragerea unui raport',
-  extragere_incheiata: (d) => `a extras ${String(d.randuri ?? '')} rânduri dintr-un raport`,
+  extragere_incheiata: (d) =>
+    typeof d.randuri === 'number' ? `a extras ${acord(d.randuri, 'rând', 'rânduri')} dintr-un raport` : 'a extras un raport',
   extragere_esuata: (d) => `extragerea a eșuat: ${String(d.mesaj ?? '')}`,
   extragere_reluata: () => 'a reluat extragerea unui raport',
   rand_decis: (d) =>
