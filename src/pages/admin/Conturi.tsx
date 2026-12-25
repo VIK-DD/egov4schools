@@ -103,18 +103,18 @@ function Lista({ conturi, onSchimbat }: { conturi: ContApi[]; onSchimbat: () => 
                       <div className="admin__actiuni">
                         {c.blocat && c.activ && (
                           <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/deblocare')}>
-                            Deblochează
+                            Deblochează<span className="sr-only"> contul lui {c.nume}</span>
                           </button>
                         )}
                         {c.activ ? (
                           !sine && (
                             <button type="button" className="buton buton--fantoma buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/dezactivare')}>
-                              Dezactivează
+                              Dezactivează<span className="sr-only"> contul lui {c.nume}</span>
                             </button>
                           )
                         ) : (
                           <button type="button" className="buton buton--secundar buton--mic" disabled={blocat} onClick={() => void actiune(c.email, '/activare')}>
-                            Reactivează
+                            Reactivează<span className="sr-only"> contul lui {c.nume}</span>
                           </button>
                         )}
                       </div>
