@@ -47,10 +47,14 @@ export function descrie(i: IntrareJurnal): string {
 
 export function ora(iso: string): string {
   const d = new Date(iso)
-  const azi = new Date().toDateString() === d.toDateString()
-  return azi
-    ? d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('ro-MD', { day: 'numeric', month: 'short' })
+  const acum = new Date()
+  if (acum.toDateString() === d.toDateString()) return d.toLocaleTimeString('ro-MD', { hour: '2-digit', minute: '2-digit' })
+  // "5 dec." alone could be any year; an entry from another year says which.
+  return d.toLocaleDateString('ro-MD', {
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() === acum.getFullYear() ? {} : { year: 'numeric' }),
+  })
 }
 
 /** The institution types normalize.py recognises; `null` means it could not tell. */
