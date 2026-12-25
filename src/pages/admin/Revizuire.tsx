@@ -46,15 +46,17 @@ export default function Revizuire({ tema, onTema }: { tema: Tema; onTema: (t: Te
 
 function Coada({ id }: { id: string }) {
   const { stare: imp, reincarca: reincarcaImport } = useCerere<ImportApi>(`/api/importuri/${id}`)
-  const { stare: randuri } = useCerere<RandApi[]>(`/api/importuri/${id}/randuri?filtru=nedecise&limita=500`)
+  const { stare: randuri, reincarca: reincarcaRanduri } = useCerere<RandApi[]>(
+    `/api/importuri/${id}/randuri?filtru=nedecise&limita=500`,
+  )
   const [coada, setCoada] = useState<RandApi[] | null>(null)
 
   useEffect(() => {
     if (randuri.faza === 'gata') setCoada(randuri.date)
   }, [randuri])
 
-  if (imp.faza === 'eroare') return <Eroare mesaj={imp.mesaj} />
-  if (randuri.faza === 'eroare') return <Eroare mesaj={randuri.mesaj} />
+  if (imp.faza === 'eroare') return <Eroare mesaj={imp.mesaj} onReincearca={reincarcaImport} />
+  if (randuri.faza === 'eroare') return <Eroare mesaj={randuri.mesaj} onReincearca={reincarcaRanduri} />
   if (imp.faza !== 'gata' || coada === null) return <Incarcare />
 
   const scoate = (r: RandApi) => {
