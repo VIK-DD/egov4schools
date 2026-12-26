@@ -76,7 +76,15 @@ function Lista({ publicari, onRetrasa }: { publicari: PublicareApi[]; onRetrasa:
       </section>
 
       {/* Keyed by version: once one is retired, the next one starts closed, not as an open form. */}
-      {live && cont.rol === 'administrator' && <Retragere key={live.versiune} live={live} onRetrasa={onRetrasa} />}
+      {live && cont.rol === 'administrator' && (
+        <Retragere
+          key={live.versiune}
+          live={live}
+          // The newest version still standing once this one goes; none means the demo data comes back.
+          urmatoarea={publicari.find((p) => !p.retrasa && p.versiune < live.versiune)?.versiune ?? null}
+          onRetrasa={onRetrasa}
+        />
+      )}
 
       <p className="admin__subsol">
         <span>{acord(publicari.length, 'versiune', 'versiuni')} · se retrage doar versiunea live; cea dinainte revine pe site</span>
@@ -85,7 +93,15 @@ function Lista({ publicari, onRetrasa }: { publicari: PublicareApi[]; onRetrasa:
   )
 }
 
-function Retragere({ live, onRetrasa }: { live: PublicareApi; onRetrasa: () => void }) {
+function Retragere({
+  live,
+  urmatoarea,
+  onRetrasa,
+}: {
+  live: PublicareApi
+  urmatoarea: number | null
+  onRetrasa: () => void
+}) {
   const [deschis, setDeschis] = useState(false)
   const [eroare, setEroare] = useState<string | null>(null)
   const [ocupat, setOcupat] = useState(false)
@@ -119,7 +135,9 @@ function Retragere({ live, onRetrasa }: { live: PublicareApi; onRetrasa: () => v
       </h2>
       <p className="admin__meta">
         Importul sesiunii {live.sesiune_an} trece în „retras”; dacă a înlocuit un import mai vechi, acela redevine publicat.
-        Site-ul revine la versiunea anterioară.
+        {urmatoarea !== null
+          ? `Site-ul revine la versiunea v${urmatoarea}.`
+          : 'Nu rămâne nicio altă versiune: site-ul revine la datele demonstrative, cu banda de avertisment.'}
       </p>
       <label className="formular__camp">
         <span className="formular__eticheta">Motivul retragerii (apare în jurnal)</span>
@@ -132,9 +150,18 @@ function Retragere({ live, onRetrasa }: { live: PublicareApi; onRetrasa: () => v
       )}
       <div className="admin__actiuni">
         <button type="submit" className="buton buton--primar" disabled={ocupat}>
-          Retrage definitiv
+          {ocupat ? 'Se retrage…' : 'Retrage definitiv'}
         </button>
-        <button type="button" className="buton buton--fantoma" onClick={() => setDeschis(false)}>
+        {/* Once sent, the retraction happens whatever this form does; cancelling would only hide it. */}
+        <button
+          type="button"
+          className="buton buton--fantoma"
+          disabled={ocupat}
+          onClick={() => {
+            setDeschis(false)
+            setEroare(null)
+          }}
+        >
           Renunță
         </button>
       </div>
