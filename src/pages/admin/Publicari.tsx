@@ -150,9 +150,18 @@ function Retragere({
       )}
       <div className="admin__actiuni">
         <button type="submit" className="buton buton--primar" disabled={ocupat}>
-          Retrage definitiv
+          {ocupat ? 'Se retrage…' : 'Retrage definitiv'}
         </button>
-        <button type="button" className="buton buton--fantoma" onClick={() => setDeschis(false)}>
+        {/* Once sent, the retraction happens whatever this form does; cancelling would only hide it. */}
+        <button
+          type="button"
+          className="buton buton--fantoma"
+          disabled={ocupat}
+          onClick={() => {
+            setDeschis(false)
+            setEroare(null)
+          }}
+        >
           Renunță
         </button>
       </div>
