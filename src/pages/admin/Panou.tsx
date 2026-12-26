@@ -73,8 +73,16 @@ function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: Stare<IntrareJur
             )}
           </div>
           {imp ? <UltimulImport imp={imp} /> : <p className="admin__meta">Niciun raport încărcat încă.</p>}
-          <Legatura className="buton buton--primar buton--lat" la={imp ? '/admin/revizuire' : '/admin/import'}>
-            {imp ? `Deschide coada de revizuire (${numar(panou.randuri_nedecise)})` : 'Încarcă primul raport'}
+          {/* An empty queue has nothing to open; the documents list is where the import then lives. */}
+          <Legatura
+            className="buton buton--primar buton--lat"
+            la={!imp ? '/admin/import' : panou.importuri_in_revizuire ? '/admin/revizuire' : '/admin/documente'}
+          >
+            {!imp
+              ? 'Încarcă primul raport'
+              : panou.importuri_in_revizuire
+                ? `Deschide coada de revizuire (${numar(panou.randuri_nedecise)})`
+                : 'Vezi documentele'}
           </Legatura>
         </section>
 
