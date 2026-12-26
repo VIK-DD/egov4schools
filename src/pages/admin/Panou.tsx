@@ -38,7 +38,13 @@ function Continut({ panou, jurnal }: { panou: PanouApi; jurnal: Stare<IntrareJur
         <Stat
           valoare={numar(sesiuni.length)}
           eticheta="sesiuni publicate"
-          nota={sesiuni.length ? `${sesiuni[0]} – ${sesiuni[sesiuni.length - 1]}` : 'niciuna încă'}
+          nota={
+            sesiuni.length === 0
+              ? 'niciuna încă'
+              : sesiuni.length === 1
+                ? `sesiunea ${sesiuni[0]}`
+                : `${sesiuni[0]} – ${sesiuni[sesiuni.length - 1]}`
+          }
           slab
         />
         <Stat
