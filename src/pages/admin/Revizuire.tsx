@@ -427,9 +427,14 @@ function Final({ imp, onSchimbat }: { imp: ImportApi; onSchimbat: () => void }) 
 function AnuleazaImport({ imp, onAnulat }: { imp: ImportApi; onAnulat: () => void }) {
   const [deschis, setDeschis] = useState(false)
   const [eroare, setEroare] = useState<string | null>(null)
+  const [ocupat, setOcupat] = useState(false)
 
   async function laTrimitere(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    // A second submit would reach an import already cancelled and come back as a 409.
+    if (ocupat) return
+    setOcupat(true)
+    setEroare(null)
     try {
       await cere(`/api/importuri/${imp.id}/anulare`, {
         metoda: 'POST',
@@ -438,6 +443,8 @@ function AnuleazaImport({ imp, onAnulat }: { imp: ImportApi; onAnulat: () => voi
       onAnulat()
     } catch (err) {
       setEroare(mesaj(err))
+    } finally {
+      setOcupat(false)
     }
   }
 
@@ -460,13 +467,17 @@ function AnuleazaImport({ imp, onAnulat }: { imp: ImportApi; onAnulat: () => voi
         <span className="sr-only">Motivul anulării</span>
         <input className="camp" name="motiv" maxLength={1000} placeholder="Motivul anulării (ex. raport de test)" required autoFocus />
       </label>
-      <button type="submit" className="buton buton--secundar buton--mic">
-        Anulează definitiv
+      <button type="submit" className="buton buton--secundar buton--mic" disabled={ocupat}>
+        {ocupat ? 'Se anulează…' : 'Anulează definitiv'}
       </button>
-      <button type="button" className="buton buton--fantoma buton--mic" onClick={() => setDeschis(false)}>
+      <button type="button" className="buton buton--fantoma buton--mic" disabled={ocupat} onClick={() => setDeschis(false)}>
         Renunță
       </button>
-      {eroare && <p className="steag-atentie">{eroare}</p>}
+      {eroare && (
+        <p className="steag-atentie" role="alert">
+          {eroare}
+        </p>
+      )}
     </form>
   )
 }
