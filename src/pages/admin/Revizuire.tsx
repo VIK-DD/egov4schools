@@ -407,13 +407,14 @@ function Final({ imp, onSchimbat }: { imp: ImportApi; onSchimbat: () => void }) 
       {(imp.stare === 'revizuire' || imp.stare === 'pregatit') && <AnuleazaImport imp={imp} onAnulat={onSchimbat} />}
       {imp.stare === 'revizuire' && (
         <button type="button" className="buton buton--primar" disabled={ocupat} onClick={() => void actiune(`/api/importuri/${imp.id}/pregatit`)}>
-          Marchează pregătit de publicare
+          {ocupat ? 'Se marchează…' : 'Marchează pregătit de publicare'}
         </button>
       )}
       {imp.stare === 'pregatit' &&
         (cont.rol === 'administrator' ? (
           <button type="button" className="buton buton--primar" disabled={ocupat} onClick={() => void actiune(`/api/importuri/${imp.id}/publicare`)}>
-            Publică sesiunea {imp.sesiune_an}
+            {/* Publishing writes and switches a whole version; it takes a moment. */}
+            {ocupat ? 'Se publică…' : `Publică sesiunea ${imp.sesiune_an}`}
           </button>
         ) : (
           <p className="admin__meta">Publicarea o face un administrator.</p>
