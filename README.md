@@ -156,6 +156,7 @@ egov4schools/
 ├── data/                lista rapoartelor ANCE; PDF-urile stau local în data/raw/
 ├── public/data/         setul de date servit de site
 ├── deploy/              configurația nginx
+├── bot-telegram/        botul pentru testerii open beta (Telegram Serverless)
 ├── docs/                documentația, ghidul testerului, planurile pe etape
 └── .github/             CI, Dependabot, șabloane, imaginile din README
 ```
@@ -168,6 +169,7 @@ egov4schools/
 | [`data/`](data/) | sursele oficiale, cu amprentă SHA-256 pentru fiecare PDF | [`data/README.md`](data/README.md) |
 | [`docs/`](docs/) | tot ce nu încape aici | [`docs/README.md`](docs/README.md) |
 | [`deploy/`](deploy/) | cum servește nginx site-ul, `/admin`, `/data/` și `/api` | [`deploy/README.md`](deploy/README.md) |
+| [`bot-telegram/`](bot-telegram/) | înscrierea testerilor, misiunile, rapoartele | [`bot-telegram/README.md`](bot-telegram/README.md) |
 
 ## Documentație
 

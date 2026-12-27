@@ -56,6 +56,10 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Ghidul testerului, raportul de test și formularul de raportare (#22).
 - Un test arată că extragerea nu încarcă `PIL.ImageMath`, partea din pillow afectată de CVE-2026-137940, care nu are încă versiune reparată (#40).
 
+### Open beta
+
+- Bot de Telegram pentru testeri: înscriere, misiuni din ghid, rapoarte cu răspuns, anunțuri. Rulează pe Telegram Serverless.
+
 ### Documentație
 
 - README-ul rescris ca pagină de prezentare: banner, badge-uri, ce face site-ul și panoul,

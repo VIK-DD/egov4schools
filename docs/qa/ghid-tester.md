@@ -8,6 +8,9 @@ Tu testezi două lucruri: **site-ul public** (cum îl vede un părinte) și **pa
 administrare** (cum lucrează operatorul care încarcă rapoartele). Scopul e să găsești ce nu merge,
 ce e greu de înțeles și ce arată greșit.
 
+Ghidul e pentru testerii cu acord și cont. În open beta se testează doar site-ul public, prin
+[botul de Telegram](../../bot-telegram/README.md), fără acord și fără cont.
+
 ## Înainte de a începe
 
 - Semnezi acordul de colaborare; primești de la organizator adresa mediului de test și un cont.

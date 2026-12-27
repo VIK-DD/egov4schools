@@ -23,6 +23,7 @@ Tot ce nu încape în [README](../README.md), pe teme.
 |---|---|
 | [`qa/ghid-tester.md`](qa/ghid-tester.md) | scenariile pentru site și panou, cum raportezi o problemă |
 | [`qa/raport-test-import.pdf`](qa/raport-test-import.pdf) | raportul de test pentru panou: 9 rânduri inventate, nu date reale |
+| [`../bot-telegram/`](../bot-telegram/README.md) | botul pentru open beta: pornire, lansare, comenzi, texte pentru canal |
 
 ## Design și planuri
 
