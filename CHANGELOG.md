@@ -33,6 +33,7 @@ Data se completează când versiunea primește tag-ul `v0.1.0`.
 - Importul reîncearcă după o eroare de rețea și spune de ce n-a mers reluarea; data descărcării e ziua locală; registrul și jurnalul de pe Panou au stări de eroare și de gol (#39).
 - Jurnalul numește toate acțiunile, acordă numerele și arată anul la intrările vechi; coada de revizuire și autentificarea arată când așteaptă sau au eșuat (#43).
 - Conturi: rolul se schimbă doar după „Salvează”; butoanele numesc contul pentru cititoarele de ecran; o blocare care trece de miezul nopții își arată data (#44).
+- Formularul de retragere spune ce rămâne pe site după (altă versiune sau datele demonstrative) și arată progresul; Panoul nu mai trimite la o coadă de revizuire goală (#45).
 
 ### Backend
 
