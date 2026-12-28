@@ -283,7 +283,7 @@ function Fisa({ id, onSalvat }: { id: string; onSalvat: (i: InstitutieApi) => vo
         )}
         <div className="admin__actiuni">
           <button type="submit" className="buton buton--primar" disabled={ocupat}>
-            Salvează
+            {ocupat ? 'Se salvează…' : 'Salvează'}
           </button>
         </div>
       </form>
