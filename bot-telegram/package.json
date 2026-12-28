@@ -1,0 +1,16 @@
+{
+  "name": "egov4schools-bot-telegram",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Botul de Telegram pentru testerii open beta eGov4Schools. Rulează pe Telegram Serverless.",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --import ./tests/inregistreaza.js --test tests/bot.test.js",
+    "login": "npx --yes @tgcloud/cli@0.3.0 login",
+    "status": "npx --yes @tgcloud/cli@0.3.0 status",
+    "deploy": "npx --yes @tgcloud/cli@0.3.0 push",
+    "migrate": "npx --yes @tgcloud/cli@0.3.0 migrate"
+  }
+}

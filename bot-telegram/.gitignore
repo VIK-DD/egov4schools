@@ -1,0 +1,3 @@
+# tokenul și starea CLI-ului Telegram; nu ajung niciodată în repo
+.tgcloud/
+node_modules/

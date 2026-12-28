@@ -3,6 +3,7 @@
 node_modules
 dist
 backend
+bot-telegram
 var
 data/raw
 .env
