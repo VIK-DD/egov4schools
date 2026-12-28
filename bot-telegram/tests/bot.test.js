@@ -110,7 +110,7 @@ test('launch needs a link, reaches everyone once and reports the count', async (
     assert.equal(m.length, 1)
     assert.equal(butoane(m[0])[0].url, 'https://beta.exemplu.md')
   }
-  assert.match(texte(VIK), /Gata: 45 au primit mesajul, la 0/)
+  assert.match(texte(VIK), /ajunse: 45\. Neajunse: 0/)
 })
 
 test('a broadcast waits out a 429 without skipping anyone, and drops who blocked the bot', async () => {
@@ -129,7 +129,7 @@ test('a broadcast waits out a 429 without skipping anyone, and drops who blocked
   await ruleazaCoada()
   assert.equal(texte(ION), '[copie 77]')
   assert.equal(texte(4), '[copie 77]')
-  assert.match(texte(VIK), /Gata: 2 au primit mesajul, la 1/)
+  assert.match(texte(VIK), /ajunse: 2\. Neajunse: 1/)
   assert.equal((await db.get(sql`SELECT activ FROM testeri WHERE id = ${ANA}`)).activ, 0)
 })
 

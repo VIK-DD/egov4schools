@@ -44,5 +44,5 @@ export default async function (input) {
   }
   await db.run(sql`UPDATE difuzari SET stare = 'gata' WHERE id = ${id}`)
   await trimite(Number(await citesteSetare('proprietar')),
-    `Gata: ${difuzare.trimise} au primit mesajul, la ${difuzare.esuate} nu a ajuns.`)
+    `Gata. Mesaje ajunse: ${difuzare.trimise}. Neajunse: ${difuzare.esuate}.`)
 }
