@@ -26,6 +26,8 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
   const [stare, setStare] = useState<'incarcare' | 'gata' | string>('incarcare')
   const [ales, setAles] = useState<string | null>(null)
   const [runda, setRunda] = useState(0)
+  const [incarcMaiMulte, setIncarcMaiMulte] = useState(false)
+  const [eroareMaiMulte, setEroareMaiMulte] = useState<string | null>(null)
 
   // Ask the API a quarter of a second after the last keystroke, not on every one.
   useEffect(() => {
@@ -55,11 +57,18 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
   }
 
   async function incarcaMaiMulte() {
+    // A second click before the page arrives would ask for the same offset and list it twice.
+    if (incarcMaiMulte) return
+    setIncarcMaiMulte(true)
+    setEroareMaiMulte(null)
     try {
       const urmatoarea = await incarca(lista.length)
-      setLista((l) => [...l, ...urmatoarea])
+      setLista((l) => [...l, ...urmatoarea.filter((i) => !l.some((x) => x.id === i.id))])
     } catch (e) {
-      setStare(mesaj(e))
+      // The schools already loaded stay on screen; only the next page failed.
+      setEroareMaiMulte(mesaj(e))
+    } finally {
+      setIncarcMaiMulte(false)
     }
   }
 
@@ -120,9 +129,19 @@ export default function Institutii({ tema, onTema }: { tema: Tema; onTema: (t: T
             {vizibile.length === 0 && <li className="coada__meta">Nicio instituție nu corespunde căutării.</li>}
             {maiSunt && (
               <li>
-                <button type="button" className="buton buton--fantoma buton--lat" onClick={() => void incarcaMaiMulte()}>
-                  Încarcă următoarele {PAGINA}
+                <button
+                  type="button"
+                  className="buton buton--fantoma buton--lat"
+                  disabled={incarcMaiMulte}
+                  onClick={() => void incarcaMaiMulte()}
+                >
+                  {incarcMaiMulte ? 'Se încarcă…' : `Încarcă următoarele ${PAGINA}`}
                 </button>
+                {eroareMaiMulte && (
+                  <p className="steag-atentie" role="alert">
+                    {eroareMaiMulte}
+                  </p>
+                )}
               </li>
             )}
           </ul>
